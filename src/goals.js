@@ -31,4 +31,5 @@ module.exports = {
   'L-engnear': 'Yutan mum kayıplarının yarısı hedefin yarısını görüp döndü; hedefi yaklaştırıp kârı almak.',
   'L-btcatr': 'L-btc kayıplarının yarısı 15 dakikada stop oldu; stopu ATR ile gürültünün dışına koymak.',
   'L-engrsi': 'Yutan mumu yalnız RSI aşırı değilken almak; uzamış harekete geç girişi elemek.',
+  'L-engbtcatr': 'Aktif L-engatr ile BTC filtresini birleştirmek: L-engbtc PF 2.31 > L-engulf PF 1.34 farkını ATR stopuna taşımak.',
 };
