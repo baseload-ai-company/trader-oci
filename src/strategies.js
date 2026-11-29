@@ -9,6 +9,7 @@ const EX_STD = { sl_atr_k: 1, sl_min: 0.8, sl_max: 2.5, tp_mult: 3, max_hold_h: 
 const EX_WIDE = { sl_atr_k: 1.5, sl_min: 1.2, sl_max: 4, tp_mult: 2, max_hold_h: 12 };
 const EX_ATR15 = { sl_atr_k: 1.5, sl_min: 1.5, sl_max: 15, tp_mult: 1.5, max_hold_h: 8 }; // stop outside 1h noise, nearer target; lev follows the stop
 const EX_NEAR = { sl_atr_k: 1, sl_min: 0.8, sl_max: 2.5, tp_mult: 1.5, max_hold_h: 8 }; // nearer target: losses that saw half the TP then reversed
+const EX_ATR2 = { sl_atr_k: 1.5, sl_min: 1.5, sl_max: 15, tp_mult: 2, max_hold_h: 12 }; // ATR15 stop, farther target for winners
 const EX_ATR = { sl_atr_k: 1, sl_min: 0.8, sl_max: 12, tp_mult: 2, max_hold_h: 12 }; // stop follows real ATR; leverageFor() lowers lev to keep SL inside liq
 
 const STRATEGIES = [
@@ -82,6 +83,12 @@ const STRATEGIES = [
     desc: 'L-engulf girişleri, RSI(14) 40–65 (short 35–60): uzamış harekette geç girişi ele' },
   { id: 'L-engbtcatr', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['btc.ch1h', '>', 0]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['btc.ch1h', '<', 0]], exit: EX_ATR15, cooldownH: 12,
     desc: 'L-engatr girişleri + BTC son saat aynı yönde; ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
+  // [2026-11-29 07:00] Lab refill (2 slots): ATR15 stop lifted engulf PF 1.34 → 3.09; L-engnear lost 83.3 % of losses to
+  // 15-min stops with a fixed 2.5 % stop → carry the ATR stop to the EMA-cross family (L-tfema PF 4.16) and test a farther TP on engulf.
+  { id: 'L-tfatr', long: [['tf4h', '==', 1], ['emaX', '==', 1], ['ema50', '==', 1]], short: [['tf4h', '==', -1], ['emaX', '==', -1], ['ema50', '==', -1]], exit: EX_ATR15, cooldownH: 12,
+    desc: 'L-tfema girişleri, ATR stopu: SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
+  { id: 'L-engatr2', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2]], exit: EX_ATR2, cooldownH: 12,
+    desc: 'L-engatr girişleri, uzak hedef: SL = ATR1h ×1,5 (1,5–15 %), TP = 2×SL, 12 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
