@@ -89,6 +89,10 @@ const STRATEGIES = [
     desc: 'L-tfema girişleri, ATR stopu: SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
   { id: 'L-engatr2', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2]], exit: EX_ATR2, cooldownH: 12,
     desc: 'L-engatr girişleri, uzak hedef: SL = ATR1h ×1,5 (1,5–15 %), TP = 2×SL, 12 saat' },
+  // [2026-11-29 hourly] Lab refill (1 slot): on BTC-filtered momentum the capped wide stop won (L-btcwide PF 2.31) and the
+  // uncapped ATR15 stop lost (L-btcatr PF 0.80, retired) → test the capped wide stop on the engulf + BTC entry (L-engbtc PF 2.77).
+  { id: 'L-engbtcwide', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['btc.ch1h', '>', 0]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['btc.ch1h', '<', 0]], exit: EX_WIDE, cooldownH: 12,
+    desc: 'L-engbtc girişleri, geniş stop: SL = ATR1h ×1,5 (1,2–4 %), TP = 2×SL, 12 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };

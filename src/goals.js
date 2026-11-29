@@ -34,4 +34,5 @@ module.exports = {
   'L-engbtcatr': 'Aktif L-engatr ile BTC filtresini birleştirmek: L-engbtc PF 2.31 > L-engulf PF 1.34 farkını ATR stopuna taşımak.',
   'L-tfatr': 'En yüksek PF ile EMA kesişimi (L-tfema) girişine, yutan mumda PF değerini 1.34 → 3.09 yapan ATR stopunu taşımak.',
   'L-engatr2': 'Aktif L-engatr kazançları kayıplardan büyük (WSR %75.5); hedefi 2×SL düzeyine uzatıp kazancı büyütmek.',
+  'L-engbtcwide': 'BTC filtreli momentumda sınırlı geniş stop kazandı (L-btcwide PF 2.31), sınırsız ATR stopu kaybetti (L-btcatr PF 0.80); bu stopu yutan mum + BTC girişinde (L-engbtc PF 2.77) denemek.',
 };
