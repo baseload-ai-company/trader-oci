@@ -107,6 +107,8 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#18202f}
 .rail::-webkit-scrollbar-track,html::-webkit-scrollbar-track,.feed::-webkit-scrollbar-track,.modal .card::-webkit-scrollbar-track{background:transparent}
 .rail::-webkit-scrollbar-thumb,html::-webkit-scrollbar-thumb,.feed::-webkit-scrollbar-thumb,.modal .card::-webkit-scrollbar-thumb{background:#2a3346;border-radius:4px}
 @media(min-width:1101px){.hero5{grid-template-columns:1.2fr 1fr 1fr 1fr 1fr}}
+.c24h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-4px 0 8px}.c24now{flex:1;min-width:240px;font-size:13px}.c24p{margin:0;padding:4px 12px;font-size:12px}
+.c24c{display:flex;flex-wrap:wrap;gap:5px;width:100%}.chip{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);cursor:pointer;transition:all .2s}.chip:hover{color:var(--tx)}.chip.on{color:#0b0e13;background:var(--c);border-color:var(--c);font-weight:600}
 /* ---- v2 (30 Kas): sıralanabilir/filtrelenebilir tablolar, treemap, animasyonlar ---- */
 .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-2px 0 10px}
 .fbar input,.fbar select{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:6px 10px;font:13px Inter,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
@@ -124,7 +126,7 @@ thead th{position:sticky;top:0;background:var(--panel);z-index:1}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #2fd18b99}70%{box-shadow:0 0 0 9px #2fd18b00}100%{box-shadow:0 0 0 0 #2fd18b00}}
-[data-view]:not([hidden]){animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+main [data-view]:not([hidden]){animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
 .hero>.card,.kpis>.card,.grid2>.card,.grid3>.card{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
 .hero>.card:nth-child(2),.grid2>.card:nth-child(2),.grid3>.card:nth-child(2),.kpis>.card:nth-child(2){animation-delay:.06s}
 .hero>.card:nth-child(3),.grid3>.card:nth-child(3),.kpis>.card:nth-child(3){animation-delay:.12s}
@@ -142,7 +144,7 @@ thead th{position:sticky;top:0;background:var(--panel);z-index:1}
 .grid2e{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
 #opn{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:13px;line-height:1.6}#opn ul{margin:6px 0 0;padding-left:18px}#opn li{margin:3px 0;animation:rise .45s both}#opn .op-h{font-weight:600}
 @media(max-width:1100px){.grid2e{grid-template-columns:1fr}.tm{height:300px}}
-@media(prefers-reduced-motion:reduce){[data-view]:not([hidden]),.hero>.card,.kpis>.card,.grid2>.card,.grid3>.card,.tm .tile,.hero .card::before,.live,#opn li{animation:none!important}}
+@media(prefers-reduced-motion:reduce){main [data-view]:not([hidden]),.hero>.card,.kpis>.card,.grid2>.card,.grid3>.card,.tm .tile,.hero .card::before,.live,#opn li{animation:none!important}}
 </style>
 </head>
 <body>
@@ -236,12 +238,13 @@ thead th{position:sticky;top:0;background:var(--panel);z-index:1}
   </section>
   <section class="card" data-view="pas"><h2>Strateji laboratuvarı · kâr sıralaması</h2><div class="sub" style="margin:-4px 0 10px">Her 5 dakikada tüm stratejilerin (aktif, aday) kuralları piyasaya uygulanır; tutan sinyaller kasaya dokunmadan izlenir. İlk 10 (net, USDT): <b>gerçek</b> = kasayla açılan işlemler (sürüm bazında), <b>lab</b> = gölge işlemler.</div><div class="chart"><canvas id="cRank"></canvas></div></section>
   <section class="grid2e" data-view="pas">
-    <div class="card"><h2>Son 24 saat · kümülatif gölge net (USDT)</h2><div class="chart" style="height:380px"><canvas id="c24"></canvas></div><div class="sub" style="margin-top:8px">Canlı stratejiler; her çizgi 24 saat önce 0'dan başlar ve her kapanan gölge işlemle basamak atlar.</div></div>
+    <div class="card"><h2>Son 24 saat · kümülatif gölge net (USDT)</h2><div class="c24h" id="c24h"></div><div class="chart" style="height:330px"><canvas id="c24"></canvas></div><div class="sub" style="margin-top:8px">Stratejiler EV sırasıyla (en iyi ilk) tek tek çizilir; o anki renkli, öncekiler gri. Çipe tıkla = o stratejiye git.</div></div>
     <div class="card"><h2>Strateji sırası zaman içinde (EV, son 7 gün)</h2><div class="chart" style="height:380px"><canvas id="cRk"></canvas></div><div class="sub" style="margin-top:8px">Saatlik sıra, 1 = en iyi. Ölçü geçiş kuralıyla aynı: son 20 gölge işlemin ortalama net'i (EV, USDT/işlem).</div></div>
   </section>
-  <section class="card" data-view="pas"><h2>1 · Aktif ve önceden aktif olanlar</h2><div class="scroll"><table id="tLab1"></table></div></section>
-  <section class="card" data-view="pas"><h2>2 · Adaylar</h2><div class="scroll"><table id="tLab2"></table></div></section>
-  <section class="card" data-view="pas"><h2>3 · Emekliler</h2><div class="scroll"><table id="tLab3"></table></div></section>
+  <section class="card" data-view="pas"><h2>1 · Aktif strateji ve pas geçtikleri</h2><div class="scroll"><table id="tLab1"></table></div><div class="sub" id="tLab1s" style="margin:14px 0 8px">Aktif stratejinin sinyal verip kasanın açmadığı işlemler (aktif olduğu andan beri; 10 pozisyon sınırı ya da aynı coinde açık pozisyon):</div><div class="scroll"><table id="tLab1P"></table></div></section>
+  <section class="card" data-view="pas"><h2>2 · Yeni</h2><div class="sub" style="margin:-4px 0 10px" id="newNote">Yeni yazılan stratejiler: henüz geçiş eşiği kadar (10) sonuçlanan gölge işlemi yok, aktif olamazlar.</div><div class="scroll"><table id="tLab2"></table></div></section>
+  <section class="card" data-view="pas"><h2>3 · Adaylar</h2><div class="sub" style="margin:-4px 0 10px">Eşiği geçmiş, EV'si yeterince yükselirse aktif olabilecek stratejiler.</div><div class="scroll"><table id="tLab3"></table></div></section>
+  <section class="card" data-view="pas"><h2>4 · Emekliler</h2><div class="scroll"><table id="tLab4"></table></div></section>
   <section class="card" data-view="pas"><h2>İzlenen pas geçilen adaylar</h2><div class="scroll"><table id="tPasOpen"></table></div></section>
   <section class="card" data-view="pas"><h2>Sonuçlanan pas geçilen adaylar</h2><div class="scroll" style="max-height:640px"><table id="tPas"></table></div></section>
 
@@ -322,8 +325,8 @@ function stats(tr) {
 
 PHR.push(['Cüzdan saat saat (USDT) · 24 saat projeksiyon', 'Wallet hour by hour (USDT) · 24h projection'], ['Karar günlüğü · son 2 saat', 'Decision log · last 2 hours'], ['Daha eski kararlar: Arşiv ›', 'Older decisions: Archive ›'],
   ['Çıkış nedeni (|PnL| ağırlıklı)', 'Exit reason (|PnL| weighted)'], ['Coin haritası · alan = işlem hacmi, renk = net PnL', 'Coin map · area = traded volume, colour = net PnL'],
-  ['Son 24 saat · kümülatif gölge net (USDT)', 'Last 24h · cumulative shadow net (USDT)'], ['Strateji sırası zaman içinde (EV, son 7 gün)', 'Strategy rank over time (EV, last 7 days)'],
-  ['1 · Aktif ve önceden aktif olanlar', '1 · Active and formerly active'], ['2 · Adaylar', '2 · Candidates'], ['3 · Emekliler', '3 · Retired'], ['Karar arşivi', 'Decision archive'], ['Arşiv', 'Archive'],
+  ['Son 24 saat · kümülatif gölge net (USDT)', 'Last 24h · cumulative shadow net (USDT)'], ['⏸ Durdur', '⏸ Pause'], ['▶ Oynat', '▶ Play'], ['Strateji sırası zaman içinde (EV, son 7 gün)', 'Strategy rank over time (EV, last 7 days)'],
+  ['1 · Aktif strateji ve pas geçtikleri', '1 · Active strategy and its skipped signals'], ['2 · Yeni', '2 · New'], ['3 · Adaylar', '3 · Candidates'], ['4 · Emekliler', '4 · Retired'], ['Karar arşivi', 'Decision archive'], ['Arşiv', 'Archive'],
   ['Denenen stratejiler', 'Tried strategies'], ['Daha fazla göster', 'Show more'], ['yalnız işlem olanlar', 'only with trades'], [': tümü', ': all'], [' satır', ' rows'], ['Kayıt yok', 'No records'],
   ['Projeksiyon', 'Projection'], ['Bant (±1σ)', 'Band (±1σ)'], ['Saatlik değişim', 'Hourly change'], ['Strateji', 'Strategy'], ['Hacim (USDT)', 'Volume (USDT)'], ['EV (USDT/işlem)', 'EV (USDT/trade)'], ['Genel görüş', 'Overall view']);
 const esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -561,20 +564,42 @@ function render(d) {
     draw('cRank', { type: 'bar', data: { labels: top.map((x) => x[0]), datasets: [{ data: top.map((x) => x[1]), backgroundColor: colorBy(top.map((x) => x[1])), borderRadius: 4 }] },
       options: { ...barOpts('USDT', true), animation: { duration: 1200, easing: 'easeOutQuart', delay: (c) => c.type === 'data' ? c.dataIndex * 70 : 0 } } });
 
-    // Son 24 saat kümülatif (animasyonlu dolum): soldan sağa zamanla orantılı gecikme
+    // Son 24 saat kümülatif (Ali, 30 Kas): stratejiler EV sırasıyla (en iyi ilk) tek tek çizilir; o anki strateji renkli ve kalın,
+    // öncekiler gri kalır. Çipe tıkla = o stratejiye git, ⏸/▶ = durdur/oynat.
     const liveIds = (d.lab || []).filter((L) => L.status !== 'emekli').map((L) => L.id);
-    const t0 = now - 864e5, DUR = 2600;
+    const t0 = now - 864e5, DUR = 1400;
+    const ev20 = (id) => { const w = skAll.filter((t) => t.strategy === id).sort((a, b) => a.closedAt - b.closedAt).slice(-20); return w.length ? w.reduce((a, t) => a + t.net, 0) / w.length : -1e9; };
     const series = liveIds.map((id) => { let c = 0; const pts = [{ x: t0, y: 0 }];
       for (const t of skAll.filter((x) => x.strategy === id && x.closedAt > t0).sort((a, b) => a.closedAt - b.closedAt)) { c += t.net; pts.push({ x: t.closedAt, y: c }); }
-      pts.push({ x: now, y: c }); return { id, pts, end: c }; }).sort((a, b) => b.end - a.end);
+      pts.push({ x: now, y: c }); return { id, pts, end: c, ev: ev20(id) }; }).sort((a, b) => b.ev - a.ev);
     const prevY = (c) => { const pp = c.index > 0 && c.chart.getDatasetMeta(c.datasetIndex).data[c.index - 1]; return pp ? pp.getProps(['y'], true).y : c.chart.scales.y.getPixelForValue(0); };
     const dly = (c) => c.type === 'data' ? (c.raw.x - t0) / 864e5 * DUR : 0;
-    draw('c24', { type: 'line', data: { datasets: series.map((s, i) => ({ label: `${s.id} (${sg(s.end, 2)})`, data: s.pts, stepped: true, borderColor: s.id === st.version ? '#2fd18b' : PAL[(i + 1) % PAL.length],
-      borderWidth: s.id === st.version ? 3 : 1.6, pointRadius: 0, pointHoverRadius: 3 })) },
+    const colOf = (i) => series[i].id === st.version ? '#2fd18b' : PAL[(i + 1) % PAL.length];
+    clearInterval(window.__c24t);
+    let cur = 0;
+    const ys = series.flatMap((s) => s.pts.map((p) => p.y)), yMin = Math.min(0, ...ys), yMax = Math.max(0, ...ys), pad = (yMax - yMin) * 0.08 || 0.1;
+    draw('c24', { type: 'line', data: { datasets: series.map((s, i) => ({ label: s.id, data: s.pts, stepped: true, borderColor: colOf(i), borderWidth: 3, pointRadius: 0, pointHoverRadius: 3, hidden: i > 0 })) },
       options: { maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false },
-        animation: { x: { type: 'number', easing: 'linear', duration: 120, from: NaN, delay: dly }, y: { type: 'number', easing: 'linear', duration: 120, from: prevY, delay: dly } },
-        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } }, tooltip: { callbacks: { title: (c) => tsi(c[0].raw.x) + ' TSİ', label: (c) => `${c.dataset.label.split(' ')[0]}: ${sg(c.raw.y, 4)} USDT` } } },
-        scales: { x: timeAxis(t0, now, 7), y: { ticks: { callback: (v) => sg(v, 2) } } } } });
+        animation: { x: { type: 'number', easing: 'linear', duration: (c) => c.datasetIndex === cur ? 80 : 0, from: (c) => c.datasetIndex === cur ? NaN : undefined, delay: (c) => c.datasetIndex === cur ? dly(c) : 0 },
+          y: { type: 'number', easing: 'linear', duration: (c) => c.datasetIndex === cur ? 80 : 0, from: (c) => c.datasetIndex === cur ? prevY(c) : undefined, delay: (c) => c.datasetIndex === cur ? dly(c) : 0 } },
+        plugins: { legend: { display: false }, tooltip: { filter: (c) => !c.chart.getDatasetMeta(c.datasetIndex).hidden, callbacks: { title: (c) => tsi(c[0].raw.x) + ' TSİ', label: (c) => `${c.dataset.label}: ${sg(c.raw.y, 4)} USDT` } } },
+        scales: { x: timeAxis(t0, now, 7), y: { min: yMin - pad, max: yMax + pad, ticks: { callback: (v) => sg(v, 2) } } } } });
+    const ch = charts.c24, hd = $('c24h');
+    let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    hd.innerHTML = `<div class="c24now raw" id="c24n"></div><button class="btn2 c24p" id="c24p" type="button"></button><div class="c24c raw">${series.map((s, i) => `<span class="chip" data-i="${i}" style="--c:${colOf(i)}">${i + 1}. ${esc(s.id)}</span>`).join('')}</div>`;
+    const show = (k) => {
+      cur = k;
+      ch.data.datasets.forEach((ds, i) => { const on = i === k; ds.borderColor = on ? colOf(i) : 'rgba(139,147,167,.28)'; ds.borderWidth = on ? 3.2 : 1.2; ds.order = on ? 0 : 1; ch.getDatasetMeta(i).hidden = i > k; });
+      ch.update();
+      const s = series[k];
+      $('c24n').innerHTML = `<b style="color:${colOf(k)}">${k + 1}. ${esc(s.id)}</b> · EV ${s.ev > -1e8 ? sg(s.ev, 4) : '—'} USDT/işlem · 24 saat net <span class="${cls(s.end)}">${sg(s.end, 4)}</span> USDT · ${s.pts.length - 2} işlem`;
+      hd.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', +c.dataset.i === k));
+    };
+    const tick = () => { if (document.body.dataset.view !== 'pas' || document.hidden) return; show(cur + 1 < series.length ? cur + 1 : 0); };
+    const setPlay = (p) => { playing = p; $('c24p').textContent = p ? '⏸ Durdur' : '▶ Oynat'; clearInterval(window.__c24t); if (p) window.__c24t = setInterval(tick, 2600); };
+    $('c24p').onclick = () => setPlay(!playing);
+    hd.querySelectorAll('.chip').forEach((c) => { c.onclick = () => { setPlay(false); show(+c.dataset.i); }; });
+    if (series.length) { show(0); setPlay(playing); }
 
     // Strateji sırası zaman içinde (sunucu gölge defterden saatlik yeniden kurar)
     const rh = d.rank_history;
@@ -600,10 +625,24 @@ function render(d) {
       N('bsr', 'BSR (%)', (r) => r.A.bsr, 1, false), N('d24', 'Son 24 saat net (USDT)', (r) => r.D.net), N('o', 'İzlenen (adet)', (r) => r.o, 0, false),
       C('rule', 'Kural', (r) => r.rule, (r) => `<td style="white-space:normal;min-width:300px;max-width:440px">${esc(r.rule)}</td>`, { asc: true })];
     const rkCol = C('rk', 'Sıra (EV)', (r) => r.rk, (r) => td(r.rk ? r.rk + '.' : '—', 'mono'), { asc: true });
-    table('tLab1', labCols([rkCol, N('rn', 'Gerçek işlem (adet)', (r) => r.real.n, 0, false), N('rnet', 'Gerçek net (USDT)', (r) => r.real.net)]),
-      labRows.filter((r) => r.status === 'aktif' || (wasActive.has(r.id) && r.status !== 'emekli')), { key: 'status', dir: 1, empty: 'Kayıt yok' });
-    table('tLab2', labCols([rkCol]), labRows.filter((r) => r.status === 'aday' && !wasActive.has(r.id)), { key: 'rk', dir: 1, empty: 'Aday yok' });
-    table('tLab3', labCols(), labRows.filter((r) => r.status === 'emekli'), { key: 'net', empty: 'Emekli yok' });
+    // 1: aktif strateji + onun pas geçtiği sinyaller (Ali, 30 Kas düzeltmesi)
+    const since = st.activeSince || 0;
+    const actPas = skAll.filter((t) => t.strategy === st.version && t.openedAt >= since && t.taken !== true).map((t) => ({ ...t, open: false }));
+    const actPasOpen = soAll.filter((p) => p.version === st.version && p.openedAt >= since && !isOpenReal(p)).map((p) => ({ symbol: p.sym, side: p.side, lev: p.lev, openedAt: p.openedAt, closedAt: null, exitReason: 'izleniyor', holdMin: Math.round(p.age_h * 60), net: p.upnl_usdt, reason: p.reason, entry: p.entry, sl: p.sl, tp: p.tp, open: true, _p: p }));
+    const AP = stats(actPas);
+    table('tLab1', labCols([rkCol, N('rn', 'Gerçek işlem (adet)', (r) => r.real.n, 0, false), N('rnet', 'Gerçek net (USDT)', (r) => r.real.net),
+      N('pn', 'Pas (adet)', () => actPas.length + actPasOpen.length, 0, false), N('pnet', 'Pas net (USDT)', () => AP.net)]), labRows.filter((r) => r.status === 'aktif'), { empty: 'Aktif strateji yok' });
+    table('tLab1P', [C('st', 'Durum', (t) => t.open ? 'izleniyor' : 'sonuçlandı', null, { f: 'sel', asc: true }), C('openedAt', 'Açılış (TSİ)', (t) => t.openedAt, (t) => td(tsi(t.openedAt))),
+      C('closedAt', 'Kapanış (TSİ)', (t) => t.closedAt, (t) => td(t.closedAt ? tsi(t.closedAt) : '—')), C('symbol', 'Coin', (t) => t.symbol, null, { f: 'sel', asc: true }),
+      C('side', 'Yön', (t) => t.side, (t) => td(tag(t.side)), { f: 'sel' }), N('lev', 'Kaldıraç', (t) => t.lev, 0, false), C('exitReason', 'Çıkış nedeni', (t) => t.exitReason, null, { f: 'sel', asc: true }),
+      N('holdMin', 'Süre (dk)', (t) => t.holdMin, 0, false), N('net', 'Açılsaydı net (USDT)', (t) => t.net),
+      C('ok', 'Pas kararı', (t) => t.open ? '' : t.net <= 0 ? 'Doğru' : 'Yanlış', (t) => td(t.open ? '<span class="sub">—</span>' : t.net <= 0 ? 'Doğru' : 'Yanlış', t.open ? '' : t.net <= 0 ? 'pos' : 'neg'), { f: 'sel' })],
+    [...actPasOpen, ...actPas], { attr: (t) => t.open ? fromOpen(t._p, 'Pas geçilen (izleniyor)') : fromTrade(t, 'Pas geçilen'), key: 'openedAt', empty: 'Aktif strateji henüz sinyal kaçırmadı' });
+    const minN = st.switchMinN || 10;
+    $('newNote').textContent = `Yeni yazılan stratejiler: henüz geçiş eşiği kadar (${minN}) sonuçlanan gölge işlemi yok, bu yüzden aktif olamazlar.`;
+    table('tLab2', labCols([rkCol]), labRows.filter((r) => r.status === 'aday' && r.A.n < minN), { key: 'n', empty: 'Yeni strateji yok' });
+    table('tLab3', labCols([rkCol]), labRows.filter((r) => r.status === 'aday' && r.A.n >= minN), { key: 'rk', dir: 1, empty: 'Aday yok' });
+    table('tLab4', labCols(), labRows.filter((r) => r.status === 'emekli'), { key: 'net', empty: 'Emekli yok' });
 
     const supF = (x) => x.supports || [];
     table('tPasOpen', [C('version', 'Strateji', (p) => supF(p).join(', '), (p) => td(sup(p)), { f: 'sel', fv: supF, asc: true }), C('sym', 'Coin', (p) => p.sym, null, { f: 'sel', asc: true }),
@@ -709,12 +748,16 @@ async function showPos(o) {
   try {
     // Oracle sürümü: grafik verisi data.json içinde gelir (15 dk kapanışlar); tarayıcı Binance'e bağlanmaz.
     const cs = ((lastData && lastData.charts) || []).filter((c) => c.sym === o.sym);
-    const j = cs.sort((a, b) => Math.abs(a.openedAt - o.openedAt) - Math.abs(b.openedAt - o.openedAt))[0];
+    // aynı coin + açılış anına birden çok grafik düşebilir (farklı stratejiler): önce aynı kapanışa sahip olanı, yoksa en uzun kapsayanı seç
+    const lastTs = (x) => x.candles.length ? x.candles[x.candles.length - 1][0] : 0;
+    const j = cs.filter((x) => Math.abs(x.openedAt - o.openedAt) <= 30 * 60000).sort((a, b) => ((b.closedAt ?? null) === (o.closedAt ?? null)) - ((a.closedAt ?? null) === (o.closedAt ?? null)) || lastTs(b) - lastTs(a) || Math.abs(a.openedAt - o.openedAt) - Math.abs(b.openedAt - o.openedAt))[0];
     if (!j || Math.abs(j.openedAt - o.openedAt) > 30 * 60000) throw new Error(T('bu işlem için grafik verisi yok (son 20 gerçek ve 30 gölge işlem tutulur)'));
     const c = j.candles, lab = c.map((k) => tsi(k[0]));
     const near = (ts) => { let b = 0; for (let i = 0; i < c.length; i++) if (Math.abs(c[i][0] - ts) < Math.abs(c[b][0] - ts)) b = i; return b; };
     const flat = (v) => c.map(() => v);
-    const iIn = near(o.openedAt), iOut = o.closedAt ? near(o.closedAt) : null;
+    // üçgen yalnız o an grafiğin içindeyse çizilir (15 dk mum + 15 dk tolerans); açık işlemde yalnız açılış üçgeni
+    const inR = (ts) => ts >= c[0][0] - 9e5 && ts <= c[c.length - 1][0] + 18e5;
+    const iIn = inR(o.openedAt) ? near(o.openedAt) : null, iOut = o.closedAt && inR(o.closedAt) ? near(o.closedAt) : null;
     const long = o.side === 'LONG';
     // LONG: giriş = AL, çıkış = SAT. SHORT: giriş = SAT, çıkış = AL.
     const buyI = long ? iIn : iOut, sellI = long ? iOut : iIn, buyPx = long ? o.entry : o.exit, sellPx = long ? o.exit : o.entry;
