@@ -93,6 +93,11 @@ const STRATEGIES = [
   // uncapped ATR15 stop lost (L-btcatr PF 0.80, retired) → test the capped wide stop on the engulf + BTC entry (L-engbtc PF 2.77).
   { id: 'L-engbtcwide', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['btc.ch1h', '>', 0]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['btc.ch1h', '<', 0]], exit: EX_WIDE, cooldownH: 12,
     desc: 'L-engbtc girişleri, geniş stop: SL = ATR1h ×1,5 (1,2–4 %), TP = 2×SL, 12 saat' },
+  // [2026-11-30 16:00] Lab refill (1 slot): EMA-cross family stays profitable with the std stop (L-tfema PF 1.41) but the
+  // uncapped ATR15 stop loses on it (L-tfatr PF 0.93), as on BTC momentum where the capped wide stop won (L-btcwide PF 1.57)
+  // → test the capped wide stop on L-tfema entries.
+  { id: 'L-tfwide', long: [['tf4h', '==', 1], ['emaX', '==', 1], ['ema50', '==', 1]], short: [['tf4h', '==', -1], ['emaX', '==', -1], ['ema50', '==', -1]], exit: EX_WIDE, cooldownH: 12,
+    desc: 'L-tfema girişleri, geniş stop: SL = ATR1h ×1,5 (1,2–4 %), TP = 2×SL, 12 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
