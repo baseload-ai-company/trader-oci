@@ -239,7 +239,7 @@ main [data-view]:not([hidden]){animation:rise .55s cubic-bezier(.2,.8,.2,1) both
   <section class="card" data-view="pas"><h2>Strateji laboratuvarı · kâr sıralaması</h2><div class="sub" style="margin:-4px 0 10px">Her 5 dakikada tüm stratejilerin (aktif, aday) kuralları piyasaya uygulanır; tutan sinyaller kasaya dokunmadan izlenir. İlk 10 (net, USDT): <b>gerçek</b> = kasayla açılan işlemler (sürüm bazında), <b>lab</b> = gölge işlemler.</div><div class="chart"><canvas id="cRank"></canvas></div></section>
   <section class="grid2e" data-view="pas">
     <div class="card"><h2>Son 24 saat · kümülatif gölge net (USDT)</h2><div class="c24h" id="c24h"></div><div class="chart" style="height:330px"><canvas id="c24"></canvas></div><div class="sub" style="margin-top:8px">Stratejiler EV sırasıyla (en iyi ilk) tek tek çizilir; o anki renkli, öncekiler gri. Çipe tıkla = o stratejiye git.</div></div>
-    <div class="card"><h2>Strateji sırası zaman içinde (EV, son 7 gün)</h2><div class="chart" style="height:380px"><canvas id="cRk"></canvas></div><div class="sub" style="margin-top:8px">Saatlik sıra, 1 = en iyi. Ölçü geçiş kuralıyla aynı: son 20 gölge işlemin ortalama net'i (EV, USDT/işlem).</div></div>
+    <div class="card"><h2>Strateji sırası zaman içinde (EV, son 7 gün)</h2><div class="c24h" id="cRkh"></div><div class="chart" style="height:330px"><canvas id="cRk"></canvas></div><div class="sub" style="margin-top:8px">Stratejiler bugünkü sıraya göre tek tek çizilir; o anki renkli, öncekiler gri. Saatlik sıra, 1 = en iyi. Ölçü geçiş kuralıyla aynı: son 20 gölge işlemin ortalama net'i (EV, USDT/işlem).</div></div>
   </section>
   <section class="card" data-view="pas"><h2>1 · Aktif strateji ve pas geçtikleri</h2><div class="scroll"><table id="tLab1"></table></div><div class="sub" id="tLab1s" style="margin:14px 0 8px">Aktif stratejinin sinyal verip kasanın açmadığı işlemler (aktif olduğu andan beri; 10 pozisyon sınırı ya da aynı coinde açık pozisyon):</div><div class="scroll"><table id="tLab1P"></table></div></section>
   <section class="card" data-view="pas"><h2>2 · Yeni</h2><div class="sub" style="margin:-4px 0 10px" id="newNote">Yeni yazılan stratejiler: henüz geçiş eşiği kadar (10) sonuçlanan gölge işlemi yok, aktif olamazlar.</div><div class="scroll"><table id="tLab2"></table></div></section>
@@ -601,17 +601,41 @@ function render(d) {
     hd.querySelectorAll('.chip').forEach((c) => { c.onclick = () => { setPlay(false); show(+c.dataset.i); }; });
     if (series.length) { show(0); setPlay(playing); }
 
-    // Strateji sırası zaman içinde (sunucu gölge defterden saatlik yeniden kurar)
+    // Strateji sırası zaman içinde: 24 saat grafiğiyle aynı oynatıcı (Ali, 30 Kas) — güncel EV sırasıyla tek tek çizilir,
+    // o anki renkli, öncekiler gri; çip = o stratejiye git, ⏸/▶ = durdur/oynat.
     const rh = d.rank_history;
+    clearInterval(window.__rkT);
     if (rh && rh.ts?.length) {
-      const nIds = rh.ids.length;
+      const nIds = rh.ids.length, r0 = rh.ts[0], r1 = rh.ts[rh.ts.length - 1], RDUR = 1400;
       const lastRank = (id) => { const a = rh.rank[id]; return a[a.length - 1] ?? 99; };
       const ids = [...rh.ids].sort((a, b) => lastRank(a) - lastRank(b));
-      draw('cRk', { type: 'line', data: { datasets: ids.map((id, i) => ({ label: `${lastRank(id) === 99 ? '–' : lastRank(id)}. ${id}`, data: rh.ts.map((x, j) => ({ x, y: rh.rank[id][j], ev: rh.ev[id][j] })),
-        borderColor: id === st.version ? '#2fd18b' : PAL[(i + 1) % PAL.length], borderWidth: id === st.version ? 3.5 : 1.6, pointRadius: 0, pointHoverRadius: 4, tension: .35, spanGaps: false })) },
-        options: { maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false }, animation: { duration: 1400, easing: 'easeOutQuart', delay: (c) => c.type === 'data' ? c.datasetIndex * 60 : 0 },
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } }, tooltip: { callbacks: { title: (c) => tsi(c[0].raw.x) + ' TSİ', label: (c) => `${c.dataset.label.replace(/^\S+ /, '')}: ${c.raw.y}. sıra · EV ${sg(c.raw.ev, 4)}` } } },
-          scales: { x: timeAxis(rh.ts[0], rh.ts[rh.ts.length - 1], 7), y: { reverse: true, min: 1, max: nIds, ticks: { stepSize: 1, callback: (v) => v + '.' } } } } });
+      const rCol = (i) => ids[i] === st.version ? '#2fd18b' : PAL[(i + 1) % PAL.length];
+      let rcur = 0;
+      const rdly = (c) => c.type === 'data' && c.datasetIndex === rcur ? (c.raw.x - r0) / Math.max(1, r1 - r0) * RDUR : 0;
+      const rprev = (c) => { const pp = c.index > 0 && c.chart.getDatasetMeta(c.datasetIndex).data[c.index - 1]; return pp ? pp.getProps(['y'], true).y : c.chart.scales.y.getPixelForValue(c.raw?.y ?? nIds); };
+      draw('cRk', { type: 'line', data: { datasets: ids.map((id, i) => ({ label: id, data: rh.ts.map((x, j) => ({ x, y: rh.rank[id][j], ev: rh.ev[id][j] })),
+        borderColor: rCol(i), borderWidth: 3, pointRadius: 0, pointHoverRadius: 4, tension: .35, spanGaps: false, hidden: i > 0 })) },
+        options: { maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false },
+          animation: { x: { type: 'number', easing: 'linear', duration: (c) => c.datasetIndex === rcur ? 80 : 0, from: (c) => c.type === "data" && c.datasetIndex === rcur ? NaN : undefined, delay: rdly },
+            y: { type: 'number', easing: 'linear', duration: (c) => c.datasetIndex === rcur ? 80 : 0, from: (c) => c.type === "data" && c.datasetIndex === rcur ? rprev(c) : undefined, delay: rdly } },
+          plugins: { legend: { display: false }, tooltip: { filter: (c) => !c.chart.getDatasetMeta(c.datasetIndex).hidden && c.raw.y != null, callbacks: { title: (c) => tsi(c[0].raw.x) + ' TSİ', label: (c) => `${c.dataset.label}: ${c.raw.y}. sıra · EV ${sg(c.raw.ev, 4)}` } } },
+          scales: { x: timeAxis(r0, r1, 7), y: { reverse: true, min: 1, max: nIds, ticks: { stepSize: 1, callback: (v) => v + '.' } } } } });
+      const rch = charts.cRk, rhd = $('cRkh');
+      let rplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      rhd.innerHTML = `<div class="c24now raw" id="cRkn"></div><button class="btn2 c24p" id="cRkp" type="button"></button><div class="c24c raw">${ids.map((id, i) => `<span class="chip" data-i="${i}" style="--c:${rCol(i)}">${lastRank(id) === 99 ? '–' : lastRank(id)}. ${esc(id)}</span>`).join('')}</div>`;
+      const rshow = (k) => {
+        rcur = k;
+        rch.data.datasets.forEach((ds, i) => { const on = i === k; ds.borderColor = on ? rCol(i) : 'rgba(139,147,167,.28)'; ds.borderWidth = on ? 3.2 : 1.2; ds.order = on ? 0 : 1; rch.getDatasetMeta(i).hidden = i > k; });
+        rch.update();
+        const id = ids[k], rs = rh.rank[id].filter((x) => x != null), ev = rh.ev[id][rh.ev[id].length - 1];
+        $('cRkn').innerHTML = `<b style="color:${rCol(k)}">${lastRank(id) === 99 ? '–' : lastRank(id)}. ${esc(id)}</b> · EV ${ev == null ? '—' : sg(ev, 4)} USDT/işlem · 7 günde en iyi ${rs.length ? Math.min(...rs) : '—'}., en kötü ${rs.length ? Math.max(...rs) : '—'}. sıra`;
+        rhd.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', +c.dataset.i === k));
+      };
+      const rtick = () => { if (document.body.dataset.view !== 'pas' || document.hidden) return; rshow(rcur + 1 < ids.length ? rcur + 1 : 0); };
+      const rset = (p) => { rplay = p; $('cRkp').textContent = p ? '⏸ Durdur' : '▶ Oynat'; clearInterval(window.__rkT); if (p) window.__rkT = setInterval(rtick, 2600); };
+      $('cRkp').onclick = () => rset(!rplay);
+      rhd.querySelectorAll('.chip').forEach((c) => { c.onclick = () => { rset(false); rshow(+c.dataset.i); }; });
+      rshow(0); rset(rplay);
     }
 
     // Lab tablosu üçe bölündü (Ali, 30 Kas #8): 1 aktif + önceden aktif, 2 adaylar, 3 emekliler. Hepsi sıralanır/filtrelenir.
