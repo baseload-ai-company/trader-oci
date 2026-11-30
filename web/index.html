@@ -101,6 +101,14 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#18202f}
 .br{display:block;width:100%;margin-top:10px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--tx);font:600 14px Inter,sans-serif;text-align:left;cursor:pointer}.br:disabled{opacity:.4;cursor:not-allowed}
 .dl{font:600 12.5px Inter,sans-serif;color:#0b0e13;background:var(--g);border:0;border-radius:99px;padding:7px 14px;cursor:pointer}.dl:hover{filter:brightness(1.1)}.dl.off{background:var(--panel2);color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}.dl.off:hover{filter:none}.dl[hidden]{display:none}
 #pwa-install{position:fixed;right:18px;bottom:18px;z-index:40;display:inline-flex;align-items:center;gap:8px;font:600 13px Inter,sans-serif;color:#0b0e13;background:var(--g);border:0;border-radius:99px;padding:10px 18px;cursor:pointer;box-shadow:0 8px 24px #0009}#pwa-install[hidden]{display:none}
+:root{color-scheme:dark}
+.rail,html,.feed,.modal .card{scrollbar-width:thin;scrollbar-color:#2a3346 transparent}
+.rail::-webkit-scrollbar,html::-webkit-scrollbar,.feed::-webkit-scrollbar,.modal .card::-webkit-scrollbar{width:8px;height:8px}
+.rail::-webkit-scrollbar-track,html::-webkit-scrollbar-track,.feed::-webkit-scrollbar-track,.modal .card::-webkit-scrollbar-track{background:transparent}
+.rail::-webkit-scrollbar-thumb,html::-webkit-scrollbar-thumb,.feed::-webkit-scrollbar-thumb,.modal .card::-webkit-scrollbar-thumb{background:#2a3346;border-radius:4px}
+@media(min-width:1101px){.hero5{grid-template-columns:1.2fr 1fr 1fr 1fr 1fr}}
+.c24h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-4px 0 8px}.c24now{flex:1;min-width:240px;font-size:13px}.c24p{margin:0;padding:4px 12px;font-size:12px}
+.c24c{display:flex;flex-wrap:wrap;gap:5px;width:100%}.chip{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);cursor:pointer;transition:all .2s}.chip:hover{color:var(--tx)}.chip.on{color:#0b0e13;background:var(--c);border-color:var(--c);font-weight:600}
 /* ---- v2 (30 Kas): sıralanabilir/filtrelenebilir tablolar, treemap, animasyonlar ---- */
 .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-2px 0 10px}
 .fbar input,.fbar select{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:6px 10px;font:13px Inter,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
@@ -118,17 +126,17 @@ thead th{position:sticky;top:0;background:var(--panel);z-index:1}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #2fd18b99}70%{box-shadow:0 0 0 9px #2fd18b00}100%{box-shadow:0 0 0 0 #2fd18b00}}
-[data-view]:not([hidden]){animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+main [data-view]:not([hidden]){animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
 .hero>.card,.kpis>.card,.grid2>.card,.grid3>.card{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
 .hero>.card:nth-child(2),.grid2>.card:nth-child(2),.grid3>.card:nth-child(2),.kpis>.card:nth-child(2){animation-delay:.06s}
 .hero>.card:nth-child(3),.grid3>.card:nth-child(3),.kpis>.card:nth-child(3){animation-delay:.12s}
 .hero>.card:nth-child(4),.kpis>.card:nth-child(4){animation-delay:.18s}.kpis>.card:nth-child(n+5){animation-delay:.24s}
 .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);margin-right:7px;vertical-align:1px;animation:pulse 2s infinite}
 .nav a{transition:color .15s,background .15s}.nav a .bar{transition:background .2s,transform .2s;transform:scaleY(.4)}.nav a.on .bar{transform:none}
-.tm{position:relative;height:360px;border-radius:10px;overflow:hidden}
+.tm{position:relative;height:440px;border-radius:10px;overflow:hidden}
 .tm .tile{position:absolute;border:2px solid var(--panel);border-radius:9px;padding:7px 9px;overflow:hidden;cursor:default;animation:pop .6s cubic-bezier(.2,.8,.2,1) both;transition:filter .15s}
 .tm .tile:hover{filter:brightness(1.25);z-index:2}
-.tm .tile b{display:block;font-size:14px;color:#fff;text-shadow:0 1px 2px #0008}.tm .tile span{display:block;font-size:11.5px;color:#ffffffcc;font-family:'JetBrains Mono',monospace}
+.tm .tile b{display:block;font-size:14px;color:#fff;text-shadow:0 1px 2px #0008}.tm .tile span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:#ffffffcc;font-family:'JetBrains Mono',monospace}
 .tmleg{display:flex;gap:14px;align-items:center;color:var(--mut);font-size:12px;margin-top:10px}.tmleg i{display:inline-block;width:48px;height:8px;border-radius:4px;background:linear-gradient(90deg,#b3122a,#3a2a33,#12382a,#2fd18b);vertical-align:middle;margin:0 6px}
 .more{display:inline-block;margin-top:10px;color:var(--b);text-decoration:none;font-size:13px}.more:hover{text-decoration:underline}
 .arch-day{position:sticky;top:0;background:var(--panel);padding:10px 0 6px;font-weight:600;font-size:13px;color:var(--a);border-bottom:1px solid var(--line);z-index:1}
@@ -136,7 +144,7 @@ thead th{position:sticky;top:0;background:var(--panel);z-index:1}
 .grid2e{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
 #opn{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:13px;line-height:1.6}#opn ul{margin:6px 0 0;padding-left:18px}#opn li{margin:3px 0;animation:rise .45s both}#opn .op-h{font-weight:600}
 @media(max-width:1100px){.grid2e{grid-template-columns:1fr}.tm{height:300px}}
-@media(prefers-reduced-motion:reduce){[data-view]:not([hidden]),.hero>.card,.kpis>.card,.grid2>.card,.grid3>.card,.tm .tile,.hero .card::before,.live,#opn li{animation:none!important}}
+@media(prefers-reduced-motion:reduce){main [data-view]:not([hidden]),.hero>.card,.kpis>.card,.grid2>.card,.grid3>.card,.tm .tile,.hero .card::before,.live,#opn li{animation:none!important}}
 </style>
 </head>
 <body>
@@ -183,11 +191,12 @@ thead th{position:sticky;top:0;background:var(--panel);z-index:1}
 <main>
   <div id="err"></div>
 
-  <section class="hero" id="sec-ozet" data-view="ozet">
+  <section class="hero hero5" id="sec-ozet" data-view="ozet">
     <div class="card"><div class="lbl">Net kâr</div><div class="big" id="kNet">—</div><div class="sub" id="kNetSub"></div></div>
     <div class="card"><div class="lbl">Getiri</div><div class="big" id="kRet">—</div><div class="sub" id="kRetSub"></div></div>
     <div class="card"><div class="lbl">Equity</div><div class="big" id="kEq">—</div><div class="sub" id="kEqSub"></div></div>
     <div class="card"><div class="lbl">Profit factor</div><div class="big" id="kPf">—</div><div class="bar"><i id="kWsrBar" style="width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)"></i></div><div class="sub" id="kPfSub"></div></div>
+    <div class="card"><div class="lbl">EV · aktif strateji (USDT/işlem)</div><div class="big" id="kEv">—</div><div class="sub" id="kEvSub"></div></div>
   </section>
 
   <section class="grid2" id="sec-equity" data-view="ozet">
@@ -195,9 +204,9 @@ thead th{position:sticky;top:0;background:var(--panel);z-index:1}
     <div class="card"><h2>Drawdown (%)</h2><div class="chart"><canvas id="cDd"></canvas></div></div>
   </section>
 
-  <section class="card" id="karar" data-view="ozet"><h2>Karar günlüğü · son 2 saat</h2><div class="feed" id="feed"><div class="inner" id="dec"></div></div><a class="more" href="#arsiv">Daha eski kararlar: Arşiv ›</a><div class="gloss raw" id="gloss"></div></section>
-
   <section class="kpis" id="kpis" data-view="ozet"></section>
+
+  <section class="card" id="karar" data-view="ozet"><h2>Karar günlüğü · son 2 saat</h2><div class="feed" id="feed"><div class="inner" id="dec"></div></div><a class="more" href="#arsiv">Daha eski kararlar: Arşiv ›</a><div class="gloss raw" id="gloss"></div></section>
 
   <section class="grid3" id="sec-grafik" data-view="grafik">
     <div class="card"><h2>Günlük net PnL (USDT)</h2><div class="chart s"><canvas id="cDay"></canvas></div></div>
@@ -229,12 +238,13 @@ thead th{position:sticky;top:0;background:var(--panel);z-index:1}
   </section>
   <section class="card" data-view="pas"><h2>Strateji laboratuvarı · kâr sıralaması</h2><div class="sub" style="margin:-4px 0 10px">Her 5 dakikada tüm stratejilerin (aktif, aday) kuralları piyasaya uygulanır; tutan sinyaller kasaya dokunmadan izlenir. İlk 10 (net, USDT): <b>gerçek</b> = kasayla açılan işlemler (sürüm bazında), <b>lab</b> = gölge işlemler.</div><div class="chart"><canvas id="cRank"></canvas></div></section>
   <section class="grid2e" data-view="pas">
-    <div class="card"><h2>Son 24 saat · kümülatif gölge net (USDT)</h2><div class="chart" style="height:380px"><canvas id="c24"></canvas></div><div class="sub" style="margin-top:8px">Canlı stratejiler; her çizgi 24 saat önce 0'dan başlar ve her kapanan gölge işlemle basamak atlar.</div></div>
+    <div class="card"><h2>Son 24 saat · kümülatif gölge net (USDT)</h2><div class="c24h" id="c24h"></div><div class="chart" style="height:330px"><canvas id="c24"></canvas></div><div class="sub" style="margin-top:8px">Stratejiler EV sırasıyla (en iyi ilk) tek tek çizilir; o anki renkli, öncekiler gri. Çipe tıkla = o stratejiye git.</div></div>
     <div class="card"><h2>Strateji sırası zaman içinde (EV, son 7 gün)</h2><div class="chart" style="height:380px"><canvas id="cRk"></canvas></div><div class="sub" style="margin-top:8px">Saatlik sıra, 1 = en iyi. Ölçü geçiş kuralıyla aynı: son 20 gölge işlemin ortalama net'i (EV, USDT/işlem).</div></div>
   </section>
-  <section class="card" data-view="pas"><h2>1 · Aktif ve önceden aktif olanlar</h2><div class="scroll"><table id="tLab1"></table></div></section>
-  <section class="card" data-view="pas"><h2>2 · Adaylar</h2><div class="scroll"><table id="tLab2"></table></div></section>
-  <section class="card" data-view="pas"><h2>3 · Emekliler</h2><div class="scroll"><table id="tLab3"></table></div></section>
+  <section class="card" data-view="pas"><h2>1 · Aktif strateji ve pas geçtikleri</h2><div class="scroll"><table id="tLab1"></table></div><div class="sub" id="tLab1s" style="margin:14px 0 8px">Aktif stratejinin sinyal verip kasanın açmadığı işlemler (aktif olduğu andan beri; 10 pozisyon sınırı ya da aynı coinde açık pozisyon):</div><div class="scroll"><table id="tLab1P"></table></div></section>
+  <section class="card" data-view="pas"><h2>2 · Yeni</h2><div class="sub" style="margin:-4px 0 10px" id="newNote">Yeni yazılan stratejiler: henüz geçiş eşiği kadar (10) sonuçlanan gölge işlemi yok, aktif olamazlar.</div><div class="scroll"><table id="tLab2"></table></div></section>
+  <section class="card" data-view="pas"><h2>3 · Adaylar</h2><div class="sub" style="margin:-4px 0 10px">Eşiği geçmiş, EV'si yeterince yükselirse aktif olabilecek stratejiler.</div><div class="scroll"><table id="tLab3"></table></div></section>
+  <section class="card" data-view="pas"><h2>4 · Emekliler</h2><div class="scroll"><table id="tLab4"></table></div></section>
   <section class="card" data-view="pas"><h2>İzlenen pas geçilen adaylar</h2><div class="scroll"><table id="tPasOpen"></table></div></section>
   <section class="card" data-view="pas"><h2>Sonuçlanan pas geçilen adaylar</h2><div class="scroll" style="max-height:640px"><table id="tPas"></table></div></section>
 
@@ -278,7 +288,7 @@ const PHR = [
   ['Açılış (adet)', 'Openings (count)'], ['İşlem (adet)', 'Trades (count)'], ['(adet)', '(count)'], ['Pay (%)', 'Share (%)'], ['Gerekçe', 'Rationale'], ['Sürüm', 'Version'],
   ['Başlangıç (USDT)', 'Start (USDT)'], ['aktif strateji', 'active strategy'], ['son veri', 'last data'], ['gerçekleşen', 'realised'], ['açık pozisyon', 'open positions'],
   ['başlangıç kasası', 'starting wallet'], ['nakit', 'cash'], ['açık ', 'unrealised '], [' gün', ' days'], ['piyasa özeti', 'market snapshot'], ['strateji v', 'strategy v'],
-  ['Equity ve drawdown', 'Equity & drawdown'], ['Coin performansı', 'Performance by coin'], ['Grafikler', 'Charts'], ['Pas geçilenler', 'Skipped trades'], ['Durma kararı sonucu', 'Stand-aside verdict'], ['Açılsaydı net', 'Net if opened'], ['Açılsaydı PnL', 'PnL if opened'], ['Doğru pas (zararla biterdi)', 'Correct skips (would have lost)'], ['Hâlâ izlenen', 'Still tracked'], ['açılmadı, 1 dakikalık mumlarla izleniyor', 'not opened, tracked on 1m candles'], ['İzlenen pas geçilen adaylar', 'Tracked skipped candidates'], ['Sonuçlanan pas geçilen adaylar', 'Resolved skipped candidates'], ['Neden açılmadı', 'Why not opened'], ['Çıkış nedeni', 'Exit reason'], ['Pas kararı', 'Skip verdict'], ['İzlenen pas yok', 'No tracked skips'], ['Henüz sonuçlanan pas yok', 'No resolved skips yet'], ['henüz sonuçlanan pas yok', 'no resolved skips yet'], ['zarardan korudu', 'loss avoided'], ['kâr kaçırttı', 'profit missed'], ['durmak ', 'standing aside: '], [' pas ·', ' skips ·'], ['Özet', 'Overview'], ['Strateji laboratuvarı', 'Strategy lab'], [' · gerçek (', ' · real ('], [' · lab (', ' · lab ('], ['Kâr sıralaması, ilk 10 (net, USDT): ', 'Profit ranking, top 10 (net, USDT): '], [' = kasayla açılan işlemler (sürüm bazında), ', ' = trades opened with the wallet (by version), '], [' = kasaya dokunmadan izlenen gölge işlemler.', ' = shadow trades tracked without touching the wallet.'], ['Destekleyen stratejiler', 'Supporting strategies'], [' strateji ▾', ' strategies ▾'], ['Sonuçlanan (adet)', 'Resolved (count)'], ['Son 24 saat net (USDT)', 'Last 24h net (USDT)'], ['İzlenen (adet)', 'Tracked (count)'], ['Durum', 'Status'], ['Kural', 'Rule'], ['vazgeçildi', 'abandoned'], ['aday', 'candidate'], ['emekli', 'retired'], ['aktif', 'active'], ['Laboratuvar verisi henüz yok', 'No lab data yet'], ['Geç ›', 'Skip ›'],
+  ['Equity ve drawdown', 'Equity & drawdown'], ['Coin performansı', 'Performance by coin'], ['Grafikler', 'Charts'], ['Pas geçilenler', 'Skipped trades'], ['Durma kararı sonucu', 'Stand-aside verdict'], ['Açılsaydı net', 'Net if opened'], ['Açılsaydı PnL', 'PnL if opened'], ['Doğru pas (zararla biterdi)', 'Correct skips (would have lost)'], ['Hâlâ izlenen', 'Still tracked'], ['EV · aktif strateji (USDT/işlem)', 'EV · active strategy (USDT/trade)'], ['açılmadı, 1 dakikalık mumlarla izleniyor', 'not opened, tracked on 1m candles'], ['İzlenen pas geçilen adaylar', 'Tracked skipped candidates'], ['Sonuçlanan pas geçilen adaylar', 'Resolved skipped candidates'], ['Neden açılmadı', 'Why not opened'], ['Çıkış nedeni', 'Exit reason'], ['Pas kararı', 'Skip verdict'], ['İzlenen pas yok', 'No tracked skips'], ['Henüz sonuçlanan pas yok', 'No resolved skips yet'], ['henüz sonuçlanan pas yok', 'no resolved skips yet'], ['zarardan korudu', 'loss avoided'], ['kâr kaçırttı', 'profit missed'], ['durmak ', 'standing aside: '], [' pas ·', ' skips ·'], ['Özet', 'Overview'], ['Strateji laboratuvarı', 'Strategy lab'], [' · gerçek (', ' · real ('], [' · lab (', ' · lab ('], ['Kâr sıralaması, ilk 10 (net, USDT): ', 'Profit ranking, top 10 (net, USDT): '], [' = kasayla açılan işlemler (sürüm bazında), ', ' = trades opened with the wallet (by version), '], [' = kasaya dokunmadan izlenen gölge işlemler.', ' = shadow trades tracked without touching the wallet.'], ['Destekleyen stratejiler', 'Supporting strategies'], [' strateji ▾', ' strategies ▾'], ['Sonuçlanan (adet)', 'Resolved (count)'], ['Son 24 saat net (USDT)', 'Last 24h net (USDT)'], ['İzlenen (adet)', 'Tracked (count)'], ['Durum', 'Status'], ['Kural', 'Rule'], ['vazgeçildi', 'abandoned'], ['aday', 'candidate'], ['emekli', 'retired'], ['aktif', 'active'], ['Laboratuvar verisi henüz yok', 'No lab data yet'], ['Geç ›', 'Skip ›'],
   ['İzlenen hareketli coinler (pozisyon değil) ›', 'Watched top movers (not positions) ›'], ['Fiyat (USDT)', 'Price (USDT)'], ['Giriş / çıkış noktası', 'Entry / exit point'], ['mum aralığı', 'candle interval'], ['kayıt tutulmaz, Binance’ten anlık çekilir', 'not stored, fetched live from Binance'], ['Grafik alınamadı', 'Chart unavailable'], ['Kapat ✕', 'Close ✕'], ['⬇ Uygulama olarak indir', '⬇ Download as app'], ['⬇ Uygulamayı yükle', '⬇ Install app'], ['Ana sayfa', 'Home'], ['Takımım', 'My team'], ['Uygulama olarak yükle', 'Install as app'], ['hâlâ açık', 'still open'], ['Pas geçilen (izleniyor)', 'Skipped (tracked)'], ['Pas geçilen', 'Skipped'], ['giriş ', 'entry '], ['çıkış ', 'exit '], [' mum', ' candles'], ['(24 saatte)', '(24h)'], ['(1 saatte)', '(1h)'], ['Sistem güncelleniyor, sayfa birazdan kendiliğinden yenilenecek…', 'Updating the system, the page will refresh by itself shortly…'], ['yükleniyor…', 'loading…'], ['TSİ', 'Istanbul'],
 ];
 const EXACT = { 'İşlem': 'Trades', 'adet': 'count', 'işlem': 'trades', 'dk': 'min', 'Yön': 'Side', 'Neden': 'Reason', 'Gördüm': 'Saw', 'Karar': 'Decision', 'Beklenti': 'Expectation',
@@ -315,8 +325,8 @@ function stats(tr) {
 
 PHR.push(['Cüzdan saat saat (USDT) · 24 saat projeksiyon', 'Wallet hour by hour (USDT) · 24h projection'], ['Karar günlüğü · son 2 saat', 'Decision log · last 2 hours'], ['Daha eski kararlar: Arşiv ›', 'Older decisions: Archive ›'],
   ['Çıkış nedeni (|PnL| ağırlıklı)', 'Exit reason (|PnL| weighted)'], ['Coin haritası · alan = işlem hacmi, renk = net PnL', 'Coin map · area = traded volume, colour = net PnL'],
-  ['Son 24 saat · kümülatif gölge net (USDT)', 'Last 24h · cumulative shadow net (USDT)'], ['Strateji sırası zaman içinde (EV, son 7 gün)', 'Strategy rank over time (EV, last 7 days)'],
-  ['1 · Aktif ve önceden aktif olanlar', '1 · Active and formerly active'], ['2 · Adaylar', '2 · Candidates'], ['3 · Emekliler', '3 · Retired'], ['Karar arşivi', 'Decision archive'], ['Arşiv', 'Archive'],
+  ['Son 24 saat · kümülatif gölge net (USDT)', 'Last 24h · cumulative shadow net (USDT)'], ['⏸ Durdur', '⏸ Pause'], ['▶ Oynat', '▶ Play'], ['Strateji sırası zaman içinde (EV, son 7 gün)', 'Strategy rank over time (EV, last 7 days)'],
+  ['1 · Aktif strateji ve pas geçtikleri', '1 · Active strategy and its skipped signals'], ['2 · Yeni', '2 · New'], ['3 · Adaylar', '3 · Candidates'], ['4 · Emekliler', '4 · Retired'], ['Karar arşivi', 'Decision archive'], ['Arşiv', 'Archive'],
   ['Denenen stratejiler', 'Tried strategies'], ['Daha fazla göster', 'Show more'], ['yalnız işlem olanlar', 'only with trades'], [': tümü', ': all'], [' satır', ' rows'], ['Kayıt yok', 'No records'],
   ['Projeksiyon', 'Projection'], ['Bant (±1σ)', 'Band (±1σ)'], ['Saatlik değişim', 'Hourly change'], ['Strateji', 'Strategy'], ['Hacim (USDT)', 'Volume (USDT)'], ['EV (USDT/işlem)', 'EV (USDT/trade)'], ['Genel görüş', 'Overall view']);
 const esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -403,6 +413,10 @@ function render(d) {
     if (S.pf == null || S.pf === Infinity) $('kPf').innerHTML = S.pf == null ? '—' : '∞'; else countUp($('kPf'), S.pf, (x) => f(x, 3));
     requestAnimationFrame(() => { $('kWsrBar').style.width = (S.wsr ?? 0) + '%'; });
     $('kPfSub').textContent = `WSR ${f(S.wsr, 1)} % · BSR ${f(S.bsr, 1)} %`;
+    const evW = (d.skipped || []).filter((t) => t.strategy === st.version).sort((a, b) => a.closedAt - b.closedAt).slice(-20);
+    const evK = evW.length ? evW.reduce((a, t) => a + t.net, 0) / evW.length : null;
+    countUp($('kEv'), evK, (x) => sg(x, 4), `<span class="${cls(evK)}">`, '</span><span class="u">USDT</span>');
+    $('kEvSub').textContent = `${st.version} · son ${evW.length} gölge işlem · geçiş kuralının ölçüsü`;
 
     let peak = st.startWallet; const dd = d.equity.map((e) => { peak = Math.max(peak, e.equity); return (e.equity / peak - 1) * 100; });
     const maxDd = dd.length ? Math.min(...dd) : 0;
@@ -498,19 +512,20 @@ function render(d) {
   if (view === 'coin') {
     const symMap = new Map();
     const addSym = (sym, side, netv, closed, notional) => {
-      const r = symMap.get(sym) || { sym, L: 0, S: 0, open: 0, closed: 0, win: 0, netL: 0, netS: 0, vol: 0 };
+      const r = symMap.get(sym) || { sym, L: 0, S: 0, open: 0, closed: 0, win: 0, netL: 0, netS: 0, vol: 0, gw: 0, gl: 0 };
       if (side === 'LONG') r.L++; else r.S++;
       r.vol += notional || 0;
-      if (closed) { r.closed++; if (netv > 0) r.win++; if (side === 'LONG') r.netL += netv; else r.netS += netv; } else { r.open++; if (side === 'LONG') r.netL += netv; else r.netS += netv; }
+      if (closed) { r.closed++; if (netv > 0) { r.win++; r.gw += netv; } else r.gl -= netv; if (side === 'LONG') r.netL += netv; else r.netS += netv; } else { r.open++; if (side === 'LONG') r.netL += netv; else r.netS += netv; }
       symMap.set(sym, r);
     };
     for (const t of tr) addSym(t.symbol, t.side, t.net, true, t.notional);
     for (const p of d.open) addSym(p.sym, p.side, 0, false, p.notional_usdt);
     const symRows = [...symMap.values()];
-    treemap($('tm'), symRows.map((r) => ({ name: r.sym.replace('USDT', ''), a: r.vol, net: r.netL + r.netS, n: r.L + r.S })));
+    const bsrOf = (r) => r.closed ? r.win / r.closed * 100 : null, wsrOf = (r) => r.gw + r.gl > 0 ? r.gw / (r.gw + r.gl) * 100 : null;
+    treemap($('tm'), symRows.map((r) => ({ name: r.sym.replace('USDT', ''), a: r.vol, net: r.netL + r.netS, n: r.L + r.S, bsr: bsrOf(r), wsr: wsrOf(r) })));
     table('tSym', [C('sym', 'Coin', (r) => r.sym.replace('USDT', ''), null, { asc: true }), N('vol', 'Hacim (USDT)', (r) => r.vol, 2, false), N('n', 'Açılış (adet)', (r) => r.L + r.S, 0, false),
       N('L', 'LONG (adet)', (r) => r.L, 0, false), N('S', 'SHORT (adet)', (r) => r.S, 0, false), N('open', 'Hâlâ açık (adet)', (r) => r.open, 0, false),
-      N('hit', 'İsabet (%)', (r) => r.closed ? r.win / r.closed * 100 : null, 1, false), N('netL', 'LONG net (USDT)', (r) => r.netL), N('netS', 'SHORT net (USDT)', (r) => r.netS),
+      N('hit', 'BSR (%)', bsrOf, 1, false), N('wsr', 'WSR (%)', wsrOf, 1, false), N('netL', 'LONG net (USDT)', (r) => r.netL), N('netS', 'SHORT net (USDT)', (r) => r.netS),
       N('net', 'Toplam net (USDT)', (r) => r.netL + r.netS)], symRows, { key: 'vol', empty: 'Henüz işlem yok' });
   }
 
@@ -549,20 +564,42 @@ function render(d) {
     draw('cRank', { type: 'bar', data: { labels: top.map((x) => x[0]), datasets: [{ data: top.map((x) => x[1]), backgroundColor: colorBy(top.map((x) => x[1])), borderRadius: 4 }] },
       options: { ...barOpts('USDT', true), animation: { duration: 1200, easing: 'easeOutQuart', delay: (c) => c.type === 'data' ? c.dataIndex * 70 : 0 } } });
 
-    // Son 24 saat kümülatif (animasyonlu dolum): soldan sağa zamanla orantılı gecikme
+    // Son 24 saat kümülatif (Ali, 30 Kas): stratejiler EV sırasıyla (en iyi ilk) tek tek çizilir; o anki strateji renkli ve kalın,
+    // öncekiler gri kalır. Çipe tıkla = o stratejiye git, ⏸/▶ = durdur/oynat.
     const liveIds = (d.lab || []).filter((L) => L.status !== 'emekli').map((L) => L.id);
-    const t0 = now - 864e5, DUR = 2600;
+    const t0 = now - 864e5, DUR = 1400;
+    const ev20 = (id) => { const w = skAll.filter((t) => t.strategy === id).sort((a, b) => a.closedAt - b.closedAt).slice(-20); return w.length ? w.reduce((a, t) => a + t.net, 0) / w.length : -1e9; };
     const series = liveIds.map((id) => { let c = 0; const pts = [{ x: t0, y: 0 }];
       for (const t of skAll.filter((x) => x.strategy === id && x.closedAt > t0).sort((a, b) => a.closedAt - b.closedAt)) { c += t.net; pts.push({ x: t.closedAt, y: c }); }
-      pts.push({ x: now, y: c }); return { id, pts, end: c }; }).sort((a, b) => b.end - a.end);
+      pts.push({ x: now, y: c }); return { id, pts, end: c, ev: ev20(id) }; }).sort((a, b) => b.ev - a.ev);
     const prevY = (c) => { const pp = c.index > 0 && c.chart.getDatasetMeta(c.datasetIndex).data[c.index - 1]; return pp ? pp.getProps(['y'], true).y : c.chart.scales.y.getPixelForValue(0); };
     const dly = (c) => c.type === 'data' ? (c.raw.x - t0) / 864e5 * DUR : 0;
-    draw('c24', { type: 'line', data: { datasets: series.map((s, i) => ({ label: `${s.id} (${sg(s.end, 2)})`, data: s.pts, stepped: true, borderColor: s.id === st.version ? '#2fd18b' : PAL[(i + 1) % PAL.length],
-      borderWidth: s.id === st.version ? 3 : 1.6, pointRadius: 0, pointHoverRadius: 3 })) },
+    const colOf = (i) => series[i].id === st.version ? '#2fd18b' : PAL[(i + 1) % PAL.length];
+    clearInterval(window.__c24t);
+    let cur = 0;
+    const ys = series.flatMap((s) => s.pts.map((p) => p.y)), yMin = Math.min(0, ...ys), yMax = Math.max(0, ...ys), pad = (yMax - yMin) * 0.08 || 0.1;
+    draw('c24', { type: 'line', data: { datasets: series.map((s, i) => ({ label: s.id, data: s.pts, stepped: true, borderColor: colOf(i), borderWidth: 3, pointRadius: 0, pointHoverRadius: 3, hidden: i > 0 })) },
       options: { maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false },
-        animation: { x: { type: 'number', easing: 'linear', duration: 120, from: NaN, delay: dly }, y: { type: 'number', easing: 'linear', duration: 120, from: prevY, delay: dly } },
-        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } }, tooltip: { callbacks: { title: (c) => tsi(c[0].raw.x) + ' TSİ', label: (c) => `${c.dataset.label.split(' ')[0]}: ${sg(c.raw.y, 4)} USDT` } } },
-        scales: { x: timeAxis(t0, now, 7), y: { ticks: { callback: (v) => sg(v, 2) } } } } });
+        animation: { x: { type: 'number', easing: 'linear', duration: (c) => c.datasetIndex === cur ? 80 : 0, from: (c) => c.datasetIndex === cur ? NaN : undefined, delay: (c) => c.datasetIndex === cur ? dly(c) : 0 },
+          y: { type: 'number', easing: 'linear', duration: (c) => c.datasetIndex === cur ? 80 : 0, from: (c) => c.datasetIndex === cur ? prevY(c) : undefined, delay: (c) => c.datasetIndex === cur ? dly(c) : 0 } },
+        plugins: { legend: { display: false }, tooltip: { filter: (c) => !c.chart.getDatasetMeta(c.datasetIndex).hidden, callbacks: { title: (c) => tsi(c[0].raw.x) + ' TSİ', label: (c) => `${c.dataset.label}: ${sg(c.raw.y, 4)} USDT` } } },
+        scales: { x: timeAxis(t0, now, 7), y: { min: yMin - pad, max: yMax + pad, ticks: { callback: (v) => sg(v, 2) } } } } });
+    const ch = charts.c24, hd = $('c24h');
+    let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    hd.innerHTML = `<div class="c24now raw" id="c24n"></div><button class="btn2 c24p" id="c24p" type="button"></button><div class="c24c raw">${series.map((s, i) => `<span class="chip" data-i="${i}" style="--c:${colOf(i)}">${i + 1}. ${esc(s.id)}</span>`).join('')}</div>`;
+    const show = (k) => {
+      cur = k;
+      ch.data.datasets.forEach((ds, i) => { const on = i === k; ds.borderColor = on ? colOf(i) : 'rgba(139,147,167,.28)'; ds.borderWidth = on ? 3.2 : 1.2; ds.order = on ? 0 : 1; ch.getDatasetMeta(i).hidden = i > k; });
+      ch.update();
+      const s = series[k];
+      $('c24n').innerHTML = `<b style="color:${colOf(k)}">${k + 1}. ${esc(s.id)}</b> · EV ${s.ev > -1e8 ? sg(s.ev, 4) : '—'} USDT/işlem · 24 saat net <span class="${cls(s.end)}">${sg(s.end, 4)}</span> USDT · ${s.pts.length - 2} işlem`;
+      hd.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', +c.dataset.i === k));
+    };
+    const tick = () => { if (document.body.dataset.view !== 'pas' || document.hidden) return; show(cur + 1 < series.length ? cur + 1 : 0); };
+    const setPlay = (p) => { playing = p; $('c24p').textContent = p ? '⏸ Durdur' : '▶ Oynat'; clearInterval(window.__c24t); if (p) window.__c24t = setInterval(tick, 2600); };
+    $('c24p').onclick = () => setPlay(!playing);
+    hd.querySelectorAll('.chip').forEach((c) => { c.onclick = () => { setPlay(false); show(+c.dataset.i); }; });
+    if (series.length) { show(0); setPlay(playing); }
 
     // Strateji sırası zaman içinde (sunucu gölge defterden saatlik yeniden kurar)
     const rh = d.rank_history;
@@ -578,6 +615,10 @@ function render(d) {
     }
 
     // Lab tablosu üçe bölündü (Ali, 30 Kas #8): 1 aktif + önceden aktif, 2 adaylar, 3 emekliler. Hepsi sıralanır/filtrelenir.
+    // Başlangıç = ilk gölge sinyali, Bitiş = emeklilik (Ali, 30 Kas): her tablonun son iki sütunu
+    const labById = Object.fromEntries((d.lab || []).map((L) => [L.id, L]));
+    const SE = [C('start', 'Başlangıç (TSİ)', (r) => labById[r.id]?.start ?? null, (r) => td(labById[r.id]?.start ? tsi(labById[r.id].start) : '—')),
+      C('end', 'Bitiş (TSİ)', (r) => labById[r.id]?.end ?? null, (r) => td(labById[r.id]?.end ? tsi(labById[r.id].end) : '—'))];
     const evOf = (id) => { const w = skAll.filter((t) => t.strategy === id).sort((a, b) => a.closedAt - b.closedAt).slice(-20); return w.length ? w.reduce((a, t) => a + t.net, 0) / w.length : null; };
     const wasActive = new Set((d.strategies || []).map((v) => v.version));
     const lastRk = (id) => rh && rh.rank[id] ? rh.rank[id][rh.rank[id].length - 1] : null;
@@ -586,12 +627,26 @@ function render(d) {
     const labCols = (extra = []) => [C('id', 'Strateji', (r) => r.id, (r) => td(`<b>${esc(r.id)}</b>`), { asc: true }), C('status', 'Durum', (r) => r.status, (r) => td(labSt[r.status] || esc(r.status)), { f: 'sel' }),
       ...extra, N('ev', 'EV (USDT/işlem)', (r) => r.ev), N('n', 'Sonuçlanan (adet)', (r) => r.A.n, 0, false), N('net', 'Net (USDT)', (r) => r.A.net), C('pf', 'PF', (r) => r.A.pf, (r) => td(pf3(r.A.pf), 'mono')),
       N('bsr', 'BSR (%)', (r) => r.A.bsr, 1, false), N('d24', 'Son 24 saat net (USDT)', (r) => r.D.net), N('o', 'İzlenen (adet)', (r) => r.o, 0, false),
-      C('rule', 'Kural', (r) => r.rule, (r) => `<td style="white-space:normal;min-width:300px;max-width:440px">${esc(r.rule)}</td>`, { asc: true })];
+      C('rule', 'Kural', (r) => r.rule, (r) => `<td style="white-space:normal;min-width:300px;max-width:440px">${esc(r.rule)}</td>`, { asc: true }), ...SE];
     const rkCol = C('rk', 'Sıra (EV)', (r) => r.rk, (r) => td(r.rk ? r.rk + '.' : '—', 'mono'), { asc: true });
-    table('tLab1', labCols([rkCol, N('rn', 'Gerçek işlem (adet)', (r) => r.real.n, 0, false), N('rnet', 'Gerçek net (USDT)', (r) => r.real.net)]),
-      labRows.filter((r) => r.status === 'aktif' || (wasActive.has(r.id) && r.status !== 'emekli')), { key: 'status', dir: 1, empty: 'Kayıt yok' });
-    table('tLab2', labCols([rkCol]), labRows.filter((r) => r.status === 'aday' && !wasActive.has(r.id)), { key: 'rk', dir: 1, empty: 'Aday yok' });
-    table('tLab3', labCols(), labRows.filter((r) => r.status === 'emekli'), { key: 'net', empty: 'Emekli yok' });
+    // 1: aktif strateji + onun pas geçtiği sinyaller (Ali, 30 Kas düzeltmesi)
+    const since = st.activeSince || 0;
+    const actPas = skAll.filter((t) => t.strategy === st.version && t.openedAt >= since && t.taken !== true).map((t) => ({ ...t, open: false }));
+    const actPasOpen = soAll.filter((p) => p.version === st.version && p.openedAt >= since && !isOpenReal(p)).map((p) => ({ symbol: p.sym, side: p.side, lev: p.lev, openedAt: p.openedAt, closedAt: null, exitReason: 'izleniyor', holdMin: Math.round(p.age_h * 60), net: p.upnl_usdt, reason: p.reason, entry: p.entry, sl: p.sl, tp: p.tp, open: true, _p: p }));
+    const AP = stats(actPas);
+    table('tLab1', labCols([rkCol, N('rn', 'Gerçek işlem (adet)', (r) => r.real.n, 0, false), N('rnet', 'Gerçek net (USDT)', (r) => r.real.net),
+      N('pn', 'Pas (adet)', () => actPas.length + actPasOpen.length, 0, false), N('pnet', 'Pas net (USDT)', () => AP.net)]), labRows.filter((r) => r.status === 'aktif'), { empty: 'Aktif strateji yok' });
+    table('tLab1P', [C('st', 'Durum', (t) => t.open ? 'izleniyor' : 'sonuçlandı', null, { f: 'sel', asc: true }), C('openedAt', 'Açılış (TSİ)', (t) => t.openedAt, (t) => td(tsi(t.openedAt))),
+      C('closedAt', 'Kapanış (TSİ)', (t) => t.closedAt, (t) => td(t.closedAt ? tsi(t.closedAt) : '—')), C('symbol', 'Coin', (t) => t.symbol, null, { f: 'sel', asc: true }),
+      C('side', 'Yön', (t) => t.side, (t) => td(tag(t.side)), { f: 'sel' }), N('lev', 'Kaldıraç', (t) => t.lev, 0, false), C('exitReason', 'Çıkış nedeni', (t) => t.exitReason, null, { f: 'sel', asc: true }),
+      N('holdMin', 'Süre (dk)', (t) => t.holdMin, 0, false), N('net', 'Açılsaydı net (USDT)', (t) => t.net),
+      C('ok', 'Pas kararı', (t) => t.open ? '' : t.net <= 0 ? 'Doğru' : 'Yanlış', (t) => td(t.open ? '<span class="sub">—</span>' : t.net <= 0 ? 'Doğru' : 'Yanlış', t.open ? '' : t.net <= 0 ? 'pos' : 'neg'), { f: 'sel' })],
+    [...actPasOpen, ...actPas], { attr: (t) => t.open ? fromOpen(t._p, 'Pas geçilen (izleniyor)') : fromTrade(t, 'Pas geçilen'), key: 'openedAt', empty: 'Aktif strateji henüz sinyal kaçırmadı' });
+    const minN = st.switchMinN || 10;
+    $('newNote').textContent = `Yeni yazılan stratejiler: henüz geçiş eşiği kadar (${minN}) sonuçlanan gölge işlemi yok, bu yüzden aktif olamazlar.`;
+    table('tLab2', labCols([rkCol]), labRows.filter((r) => r.status === 'aday' && r.A.n < minN), { key: 'n', empty: 'Yeni strateji yok' });
+    table('tLab3', labCols([rkCol]), labRows.filter((r) => r.status === 'aday' && r.A.n >= minN), { key: 'rk', dir: 1, empty: 'Aday yok' });
+    table('tLab4', labCols(), labRows.filter((r) => r.status === 'emekli'), { key: 'net', empty: 'Emekli yok' });
 
     const supF = (x) => x.supports || [];
     table('tPasOpen', [C('version', 'Strateji', (p) => supF(p).join(', '), (p) => td(sup(p)), { f: 'sel', fv: supF, asc: true }), C('sym', 'Coin', (p) => p.sym, null, { f: 'sel', asc: true }),
@@ -614,19 +669,22 @@ function render(d) {
     $('opn').innerHTML = op ? `<div class="op-h">Genel görüş</div><div class="sub raw">${lang === 'en' ? `Rule-based · regenerated on every strategy switch · active ${esc(op.active)} · written ${tsi(op.at)} Istanbul` : `Kural tabanlı · her strateji değişiminde yeniden yazılır · aktif ${esc(op.active)} · yazıldı ${tsi(op.at)} TSİ`}</div><ul class="raw">${(lang === 'en' ? op.en : op.tr).map((x, i) => `<li style="animation-delay:${i * 0.07}s">${esc(x)}</li>`).join('')}</ul>`
       : '<div class="sub">Genel görüş sunucunun bir sonraki çalışmasında oluşacak.</div>';
     const vers = (d.strategies || []).map((v, i, a) => ({ ...v, end: a[i + 1]?.at ?? null, s: stats(tr.filter((t) => t.version === v.version)) }));
-    table('tVer', [C('version', 'Sürüm', (v) => v.version, (v) => td(`<b>${esc(v.version)}</b>`), { asc: true }), C('at', 'Tarih (TSİ)', (v) => v.at, (v) => td(tsi(v.at))),
-      N('dur', 'Aktif süre (saat)', (v) => ((v.end ?? now) - v.at) / 3.6e6, 1, false), N('n', 'İşlem (adet)', (v) => v.s.n, 0, false), N('net', 'Net (USDT)', (v) => v.s.net),
+    table('tVer', [C('version', 'Sürüm', (v) => v.version, (v) => td(`<b>${esc(v.version)}</b>`), { asc: true }),       N('dur', 'Aktif süre (saat)', (v) => ((v.end ?? now) - v.at) / 3.6e6, 1, false), N('n', 'İşlem (adet)', (v) => v.s.n, 0, false), N('net', 'Net (USDT)', (v) => v.s.net),
       C('pf', 'PF', (v) => v.s.pf, (v) => td(pf3(v.s.pf), 'mono')), N('wsr', 'WSR (%)', (v) => v.s.wsr, 1, false), N('bsr', 'BSR (%)', (v) => v.s.bsr, 1, false),
       C('rules', 'Kural', (v) => v.rules, (v) => `<td style="white-space:normal;min-width:260px;max-width:420px">${esc(v.rules)}</td>`, { asc: true }),
-      C('reason', 'Gerekçe', (v) => v.reason, (v) => `<td style="white-space:normal;min-width:260px;max-width:520px">${esc(v.reason)}</td>`, { asc: true })], vers, { key: 'at' });
+      C('reason', 'Gerekçe', (v) => v.reason, (v) => `<td style="white-space:normal;min-width:260px;max-width:520px">${esc(v.reason)}</td>`, { asc: true }),
+      C('at', 'Başlangıç (TSİ)', (v) => v.at, (v) => td(tsi(v.at))), C('end', 'Bitiş (TSİ)', (v) => v.end, (v) => td(v.end ? tsi(v.end) : '<span class="pos">hâlâ aktif</span>'))], vers, { key: 'at' });
     const RANK = { aktif: 0, aday: 1, emekli: 2 };
+    const labById2 = Object.fromEntries((d.lab || []).map((L) => [L.id, L]));
+    const SE2 = [C('start', 'Başlangıç (TSİ)', (r) => labById2[r.id]?.start ?? null, (r) => td(labById2[r.id]?.start ? tsi(labById2[r.id].start) : '—')),
+      C('end', 'Bitiş (TSİ)', (r) => labById2[r.id]?.end ?? null, (r) => td(labById2[r.id]?.end ? tsi(labById2[r.id].end) : '—'))];
     table('tTried', [N('no', 'No', (x) => x.no, 0, false, { asc: true }), C('id', 'Kod', (x) => x.id, (x) => td(`<b>${esc(x.id)}</b>`), { asc: true }),
       C('name', 'Ad', (x) => x.name, (x) => `<td style="white-space:normal;min-width:220px">${esc(x.name)}</td>`, { asc: true }),
       C('status', 'Durum', (x) => RANK[x.status] ?? 9, (x) => td(labSt[x.status] || esc(x.status)), { f: 'sel', fv: (x) => x.status, asc: true }), N('n', 'İşlem (adet)', (x) => x.n, 0, false),
       N('pnl', 'PnL (USDT)', (x) => x.pnl_usdt), C('pf', 'PF', (x) => x.pf, (x) => td(f(x.pf, 2), 'mono')), N('bsr', 'BSR (%)', (x) => x.bsr_pct, 1, false), N('wsr', 'WSR (%)', (x) => x.wsr_pct, 1, false),
       C('wb', 'WSR &gt; BSR', (x) => x.n ? (x.wsr_gt_bsr ? 'evet' : 'hayır') : '', (x) => td(x.n ? (x.wsr_gt_bsr ? '<span class="pos">✓</span>' : '<span class="neg">✗</span>') : '–'), { f: 'sel' }),
       C('goal', 'Amaç', (x) => x.goal, (x) => `<td style="white-space:normal;min-width:220px">${esc(x.goal)}</td>`, { asc: true }),
-      C('why', 'Neden başarısız / not', (x) => x.why, (x) => `<td style="white-space:normal;min-width:260px">${esc(x.why)}</td>`, { asc: true })],
+      C('why', 'Neden başarısız / not', (x) => x.why, (x) => `<td style="white-space:normal;min-width:260px">${esc(x.why)}</td>`, { asc: true }), ...SE2],
     (d.lab_summary || []).map((x, i) => ({ ...x, no: x.no ?? i + 1 })), { key: 'status', dir: 1 });
   }
 
@@ -673,7 +731,7 @@ function treemap(el, items) {
   }
   const mxN = Math.max(...items.map((r) => Math.abs(r.net)), 1e-9);
   const col = (v) => { const k = Math.min(1, Math.abs(v) / mxN) ** 0.6; return v >= 0 ? `rgba(47,209,139,${0.18 + 0.72 * k})` : `rgba(255,93,108,${0.18 + 0.72 * k})`; };
-  el.innerHTML = out.map((r, i) => `<div class="tile" style="left:${r.x / W * 100}%;top:${r.y / H * 100}%;width:${r.w / W * 100}%;height:${r.h / H * 100}%;background:${col(r.net)};animation-delay:${Math.min(i * 0.03, 0.9)}s" title="${esc(r.name)} · hacim ${f(r.a, 2)} USDT · ${r.n} açılış · net ${sg(r.net, 4)} USDT">${r.w > 46 && r.h > 22 ? `<b>${esc(r.name)}</b>` : ''}${r.w > 90 && r.h > 52 ? `<span>${f(r.a, 0)} USDT</span><span>${sg(r.net, 3)}</span>` : ''}</div>`).join('');
+  el.innerHTML = out.map((r, i) => `<div class="tile" style="left:${r.x / W * 100}%;top:${r.y / H * 100}%;width:${r.w / W * 100}%;height:${r.h / H * 100}%;background:${col(r.net)};animation-delay:${Math.min(i * 0.03, 0.9)}s" title="${esc(r.name)} · ${r.n} işlem · hacim ${f(r.a, 2)} USDT · net ${sg(r.net, 4)} USDT · BSR ${f(r.bsr, 0)} % · WSR ${f(r.wsr, 0)} %">${r.w > 46 && r.h > 22 ? `<b>${esc(r.name)}</b>` : ''}${r.w > 60 && r.h > 46 ? `<span>${r.n} işlem</span>` : ''}${r.w > 60 && r.h > 62 ? `<span>net ${sg(r.net, 3)}</span>` : ''}${r.w > 60 && r.h > 78 ? `<span>BSR ${f(r.bsr, 0)} %</span>` : ''}${r.w > 60 && r.h > 94 ? `<span>WSR ${f(r.wsr, 0)} %</span>` : ''}${r.w > 60 && r.h > 112 ? `<span>${f(r.a, 0)} USDT</span>` : ''}</div>`).join('');
 }
 
 // ---------- pozisyon grafiği: AL = yeşil yukarı üçgen (yazı altında), SAT = kırmızı aşağı üçgen (yazı üstünde) (Ali, 30 Kas #4) ----------
@@ -697,12 +755,16 @@ async function showPos(o) {
   try {
     // Oracle sürümü: grafik verisi data.json içinde gelir (15 dk kapanışlar); tarayıcı Binance'e bağlanmaz.
     const cs = ((lastData && lastData.charts) || []).filter((c) => c.sym === o.sym);
-    const j = cs.sort((a, b) => Math.abs(a.openedAt - o.openedAt) - Math.abs(b.openedAt - o.openedAt))[0];
+    // aynı coin + açılış anına birden çok grafik düşebilir (farklı stratejiler): önce aynı kapanışa sahip olanı, yoksa en uzun kapsayanı seç
+    const lastTs = (x) => x.candles.length ? x.candles[x.candles.length - 1][0] : 0;
+    const j = cs.filter((x) => Math.abs(x.openedAt - o.openedAt) <= 30 * 60000).sort((a, b) => ((b.closedAt ?? null) === (o.closedAt ?? null)) - ((a.closedAt ?? null) === (o.closedAt ?? null)) || lastTs(b) - lastTs(a) || Math.abs(a.openedAt - o.openedAt) - Math.abs(b.openedAt - o.openedAt))[0];
     if (!j || Math.abs(j.openedAt - o.openedAt) > 30 * 60000) throw new Error(T('bu işlem için grafik verisi yok (son 20 gerçek ve 30 gölge işlem tutulur)'));
     const c = j.candles, lab = c.map((k) => tsi(k[0]));
     const near = (ts) => { let b = 0; for (let i = 0; i < c.length; i++) if (Math.abs(c[i][0] - ts) < Math.abs(c[b][0] - ts)) b = i; return b; };
     const flat = (v) => c.map(() => v);
-    const iIn = near(o.openedAt), iOut = o.closedAt ? near(o.closedAt) : null;
+    // üçgen yalnız o an grafiğin içindeyse çizilir (15 dk mum + 15 dk tolerans); açık işlemde yalnız açılış üçgeni
+    const inR = (ts) => ts >= c[0][0] - 9e5 && ts <= c[c.length - 1][0] + 18e5;
+    const iIn = inR(o.openedAt) ? near(o.openedAt) : null, iOut = o.closedAt && inR(o.closedAt) ? near(o.closedAt) : null;
     const long = o.side === 'LONG';
     // LONG: giriş = AL, çıkış = SAT. SHORT: giriş = SAT, çıkış = AL.
     const buyI = long ? iIn : iOut, sellI = long ? iOut : iIn, buyPx = long ? o.entry : o.exit, sellPx = long ? o.exit : o.entry;

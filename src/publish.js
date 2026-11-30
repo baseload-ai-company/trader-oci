@@ -72,22 +72,26 @@ function runSummary(r) {
 }
 
 // 15m closes around each position, cached for closed trades (they never change).
+// Key includes closedAt: shadow trades of different strategies often share sym + openedAt (same scan, same ms) but close at
+// different times, so a sym|openedAt key handed one trade another trade's (shorter) chart. A closed chart is cached only once
+// its window (exit + 1 h) has fully passed, so a chart fetched right after the exit is not frozen half-empty.
 async function charts(items, now) {
   const cache = db.read('charts-cache.json', {});
-  const out = [];
+  const out = [], seen = new Set();
   for (const it of items) {
-    const key = `${it.sym}|${it.openedAt}`;
+    const key = `${it.sym}|${it.openedAt}|${it.closedAt || 'open'}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
     if (it.closedAt && cache[key]) { out.push(cache[key]); continue; }
     try {
       const start = it.openedAt - H, end = Math.min(now, (it.closedAt || now) + H);
       const k = await bn.klines(it.sym, '15m', { startTime: start, endTime: end, limit: 200 });
-      const c = { sym: it.sym, openedAt: it.openedAt, interval: '15m', candles: k.map((x) => [x[0], null, null, +x[4]]) };
-      if (it.closedAt) cache[key] = c;
+      const c = { sym: it.sym, openedAt: it.openedAt, closedAt: it.closedAt || null, interval: '15m', candles: k.map((x) => [x[0], null, null, +x[4]]) };
+      if (it.closedAt && now >= it.closedAt + H) cache[key] = c;
       out.push(c);
     } catch { /* chart is optional */ }
   }
-  const keep = new Set(out.map((c) => `${c.sym}|${c.openedAt}`));
-  for (const k of Object.keys(cache)) if (!keep.has(k)) delete cache[k];
+  for (const k of Object.keys(cache)) if (!seen.has(k)) delete cache[k];
   db.write('charts-cache.json', cache);
   return out;
 }
@@ -160,7 +164,11 @@ async function build() {
     decisions: runs.map(decision), decision_window_h: DECISION_WINDOW / H,
     strategies, market: db.read('market.json', null),
     skipped_open: sopen, skipped,
-    lab: STRATEGIES.map((L) => ({ id: L.id, rule: L.desc, status: L.id === s.active ? 'aktif' : RETIRED.has(L.id) ? 'emekli' : 'aday' })),
+    lab: STRATEGIES.map((L) => { const ret = db.read('retired.json', {})[L.id]; const mine = strades.filter((t) => t.strategy === L.id);
+      // start = first shadow signal (no creation time is stored); end = retirement time, or the last closed shadow trade for hand-retired ones
+      const start = mine.length ? Math.min(...mine.map((t) => t.openedAt)) : null;
+      const end = RETIRED.has(L.id) ? (ret && ret.at ? Date.parse(ret.at) : mine.length ? Math.max(...mine.map((t) => t.closedAt)) : null) : null;
+      return { id: L.id, rule: L.desc, status: L.id === s.active ? 'aktif' : RETIRED.has(L.id) ? 'emekli' : 'aday', start, end }; }),
     lab_summary: tried,
     rank_history: rankHistory(strades, now),
     opinion: opinion(s, tried, trades, strades, evBy, s.switchMinN || 10),
