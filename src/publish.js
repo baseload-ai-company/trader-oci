@@ -8,6 +8,7 @@ const bn = require('./binance');
 const db = require('./store');
 const { ALL_STRATEGIES: STRATEGIES, RETIRED } = require('./strategies');
 const GOALS = require('./goals');
+const { opinion } = require('./opinion');
 
 // Tried-strategies table: PnL, BSR (win count share) and WSR (|PnL| share of winners), purpose and a data-driven reason.
 function triedSummary(strades, s) {
@@ -91,6 +92,39 @@ async function charts(items, now) {
   return out;
 }
 
+// Strategy rank over time, rebuilt from the shadow book: every hour of the last 7 days, each live (non-retired) strategy is
+// scored like engine.evaluate() (EV = mean net of its last 20 closed shadow trades at that moment) and ranked, 1 = best.
+function rankHistory(strades, now) {
+  const ids = STRATEGIES.filter((x) => !RETIRED.has(x.id)).map((x) => x.id);
+  const by = Object.fromEntries(ids.map((id) => [id, strades.filter((t) => t.strategy === id).sort((a, b) => a.closedAt - b.closedAt)]));
+  const first = Math.min(...strades.map((t) => t.closedAt));
+  if (!isFinite(first)) return null;
+  const ts = [];
+  for (let t = Math.ceil(Math.max(first, now - 7 * 24 * H) / H) * H; t < now; t += H) ts.push(t);
+  ts.push(now);
+  const rank = {}, ev = {};
+  for (const id of ids) { rank[id] = []; ev[id] = []; }
+  for (const t of ts) {
+    const cur = [];
+    for (const id of ids) {
+      const a = by[id]; let k = 0; while (k < a.length && a[k].closedAt <= t) k++;
+      const w = a.slice(Math.max(0, k - 20), k);
+      const v = w.length ? rd(w.reduce((x, y) => x + y.net, 0) / w.length, 4) : null;
+      ev[id].push(v); if (v != null) cur.push([id, v, k]);
+    }
+    cur.sort((x, y) => y[1] - x[1] || y[2] - x[2]);
+    const pos = new Map(cur.map((x, i) => [x[0], i + 1]));
+    for (const id of ids) rank[id].push(pos.get(id) ?? null);
+  }
+  return { ts, ids, rank, ev };
+}
+
+const decision = (r) => ({ ts: Date.parse(r.t), version: r.active, summary: runSummary(r), actions: [...r.opened.map((x) => `AÇ ${x}`), ...r.closed.map((x) => `KAPAT ${x}`)] });
+const DECISION_WINDOW = 2 * H; // Özet shows the last 2 hours; older entries live in archive.json (Arşiv page)
+function archive(now) {
+  return { generated_utc: new Date(now).toISOString(), decisions: db.lines('runs.jsonl').slice(-3000).map(decision) };
+}
+
 async function build() {
   const now = Date.now();
   const s = db.read('state.json', {});
@@ -98,7 +132,7 @@ async function build() {
   const strades = db.lines('strades.jsonl').map((t) => ({ ...t, version: t.version || t.strategy, supports: t.supports || [t.strategy], lab: true, reason: t.reason || `${t.strategy} kuralı` }));
   const open = db.read('pos.json', []).map((p) => compactPos(p, now));
   const sopen = db.read('spos.json', []).map((p) => ({ ...compactPos(p, now), lab: true }));
-  const runs = db.lines('runs.jsonl').slice(-288);
+  const runs = db.lines('runs.jsonl').slice(-300).filter((r) => Date.parse(r.t) >= now - DECISION_WINDOW);
   // hourly points + one live point (wallet + open uPnL) so the dashboard never shows a stale equity
   const liveEq = (s.wallet || 0) + open.reduce((a, p) => a + (p.upnl_usdt || 0), 0);
   const equity = [...db.lines('equity.jsonl').slice(-1999), { ts: now, equity: Math.round(liveEq * 1e4) / 1e4, live: true }];
@@ -110,7 +144,12 @@ async function build() {
   for (const t of [...strades].sort((x, y) => x.closedAt - y.closedAt)) (evBy[t.strategy] = evBy[t.strategy] || []).push(t.net);
   for (const k of Object.keys(evBy)) { const w = evBy[k].slice(-20); evBy[k] = Math.round(w.reduce((a, x) => a + x, 0) / w.length * 1e4) / 1e4; }
   for (const p of sopen) p.ev = evBy[p.version] ?? null;
-  const skipped = strades.slice(-1000).map((t) => ({ ...t, ev: evBy[t.strategy] ?? null }));
+  // taken = the wallet opened the same signal (same strategy, coin and minute). Everything else is a "pas" (skip): the
+// wallet stood aside, because the strategy was not active or the position cap / same-coin rule blocked it.
+  const realKey = new Set(trades.map((t) => `${t.strategy}|${t.symbol}|${Math.round(t.openedAt / 6e4)}`));
+  const isTaken = (t) => [-1, 0, 1].some((d) => realKey.has(`${t.strategy}|${t.symbol}|${Math.round(t.openedAt / 6e4) + d}`));
+  const skipped = strades.slice(-1000).map((t) => ({ ...t, ev: evBy[t.strategy] ?? null, taken: isTaken(t) }));
+  const tried = triedSummary(strades, s);
   const chartItems = [...open, ...sopen.slice(-30)].map((p) => ({ sym: p.sym, openedAt: p.openedAt }))
     .concat([...trades.slice(-20), ...skipped.slice(-30)].map((t) => ({ sym: t.symbol, openedAt: t.openedAt, closedAt: t.closedAt })));
   return {
@@ -118,11 +157,13 @@ async function build() {
     config: CFG,
     state: { wallet: s.wallet, startWallet: s.startWallet, version: s.active, createdAt: s.createdAt, activeSince: s.activeSince, switchMinN: s.switchMinN },
     open, trades: trades.slice(-300), equity,
-    decisions: runs.map((r) => ({ ts: Date.parse(r.t), version: r.active, summary: runSummary(r), actions: [...r.opened.map((x) => `AÇ ${x}`), ...r.closed.map((x) => `KAPAT ${x}`)] })),
+    decisions: runs.map(decision), decision_window_h: DECISION_WINDOW / H,
     strategies, market: db.read('market.json', null),
     skipped_open: sopen, skipped,
     lab: STRATEGIES.map((L) => ({ id: L.id, rule: L.desc, status: L.id === s.active ? 'aktif' : RETIRED.has(L.id) ? 'emekli' : 'aday' })),
-    lab_summary: triedSummary(strades, s),
+    lab_summary: tried,
+    rank_history: rankHistory(strades, now),
+    opinion: opinion(s, tried, trades, strades, evBy, s.switchMinN || 10),
     charts: await charts(chartItems, now),
   };
 }
@@ -149,59 +190,12 @@ async function squash(token) {
   return up.ok ? 'geçmiş sıkıştırıldı' : `squash ref güncelleme HTTP ${up.status}`;
 }
 
-// One-time page deploy: copies the old Claude Trader dashboard (index.html, PWA files, icons) from
-// alibingul-dev/claude-trader into gh-pages, rewires it to data.json and to chart data shipped inside data.json.
-const PAGES_VER = 'pages-v7';
-const OLD = 'https://raw.githubusercontent.com/alibingul-dev/claude-trader/main/docs/';
-const CHART_OLD = "    const r = await fetch(`${CHART_URL}?symbol=${o.sym}&from=${Math.floor(o.openedAt)}&to=${Math.floor(o.closedAt || Date.now())}`);\n    const j = await r.json(); if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);";
-const CHART_NEW = "    // Oracle sürümü: grafik verisi data.json içinde gelir (15 dk kapanışlar); tarayıcı Binance'e bağlanmaz.\n    const cs = ((lastData && lastData.charts) || []).filter((c) => c.sym === o.sym);\n    const j = cs.sort((a, b) => Math.abs(a.openedAt - o.openedAt) - Math.abs(b.openedAt - o.openedAt))[0];\n    if (!j || Math.abs(j.openedAt - o.openedAt) > 30 * 60000) throw new Error(T('bu işlem için grafik verisi yok (son 20 gerçek ve 30 gölge işlem tutulur)'));";
-
-// Claude's commentary above the "Strateji sürümleri" table (static, dated; TR/EN follows the page language toggle).
-const OPINION = `<style>#opn{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:13px;line-height:1.6}#opn ul{margin:6px 0 0;padding-left:18px}#opn li{margin:2px 0}#opn .op-h{font-weight:600}html[lang=en] #opn .op-tr,html:not([lang=en]) #opn .op-en{display:none}</style><div id="opn"><div class="op-tr"><div class="op-h">Genel görüş</div><div class="sub">Claude · 26 Kasım 2026 · en fazla 22 gölge işlem</div><ul>
-<li>Kenar yalnız momentum devamında. v2 türevleri (L-atr, v2, L-btc) PF 1,9 civarında; girişler aynı, fark stop ve hedefte.</li>
-<li>Aktif L-wide (PF 1,46), aynı girişli L-atr'nin (PF 1,92) gerisinde. Dar ATR stopu şu an daha verimli.</li>
-<li>Ters test sinyali doğruluyor. Ayna stratejisi (v2'nin tersi) PF 0,13 ile en kötü sonuç.</li>
-<li>BTC filtresi bilgi katmıyor. L-btc, v2 ile işlem işlem aynı; eleyeceği sinyal çıkmadı.</li>
-<li>Klasik indikatör aileleri çalışmadı. RSI geri çekilme, Alligator, çoklu zaman dilimi, 24s kırılım, pin bar ve Bollinger PF 0,5–0,8 ile emekli.</li>
-<li>Supertrend zayıf. Dönüş sürümü 6 işlemde PF 1,18, fade sürümü ilk işlemde zarar. Maliyeti taşıyacak kenar yok; emeklilik adayı.</li>
-<li>Yeni fikirlerden yalnız yutan mum umut veriyor: PF 2,62, ama 5 işlemle karar erken.</li>
-<li>Örneklem küçük. Hiçbir strateji 30 işleme ulaşmadı; bu tablo hipotezdir, kanıt değil.</li></ul></div><div class="op-en"><div class="op-h">Overall view</div><div class="sub">Claude · 26 Nov 2026 · up to 22 shadow trades</div><ul>
-<li>The only edge is momentum continuation. v2 variants (L-atr, v2, L-btc) sit near PF 1.9; same entries, different stop and target.</li>
-<li>Active L-wide (PF 1.46) trails L-atr (PF 1.92), which uses the same entries. The tighter ATR stop is more efficient for now.</li>
-<li>The inverse test confirms the signal. The mirror strategy (v2 reversed) is the worst result at PF 0.13.</li>
-<li>The BTC filter adds nothing. L-btc matches v2 trade for trade; it has not filtered a single signal.</li>
-<li>Classic indicator families failed. RSI pullback, Alligator, multi-timeframe, 24h breakout, pin bar and Bollinger retired at PF 0.5–0.8.</li>
-<li>Supertrend is weak. The flip version shows PF 1.18 over 6 trades; the fade version lost its first trade. No edge large enough to cover costs; a retirement candidate.</li>
-<li>Among new ideas only the engulfing candle looks promising: PF 2.62, but 5 trades is too early to judge.</li>
-<li>The sample is small. No strategy has reached 30 trades; treat this table as hypotheses, not proof.</li></ul></div></div>`;
-
-// Tried-strategies table at the bottom of the "Strateji" view; fills itself from data.json.lab_summary.
-const TRIED_SECTION = '<section class="card" id="sec-denenen" data-view="strateji"><h2>Denenen stratejiler</h2><div class="sub" style="margin:-4px 0 10px">Laboratuvarda denenen her strateji: gölge işlemlerin PnL (USDT), BSR (kazanan işlem oranı) ve WSR (kazançların toplam mutlak PnL içindeki payı). Ölçüt: WSR &gt; BSR.</div><div class="scroll"><table id="tTried"></table></div></section>';
-const TRIED_SCRIPT = `<script>(function(){
-  // Sıralanabilir tablo (Ali, 28 Kas): başlığa tıkla; varsayılan sıra durum (aktif → aday → emekli), sonra PnL.
-  const esc=(x)=>String(x==null?'':x).replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const RANK={aktif:0,aday:1,emekli:2};
-  const COLS=[['no','No'],['id','Kod'],['name','Ad'],['status','Durum'],['n','İşlem (adet)'],['pnl_usdt','PnL (USDT)'],['bsr_pct','BSR (%)'],['wsr_pct','WSR (%)'],['wsr_gt_bsr','WSR &gt; BSR'],['goal','Amaç'],['why','Neden başarısız / not']];
-  let L=[], key='status', dir=1;
-  const val=(x,k)=>k==='status'?(RANK[x.status]??9):k==='wsr_gt_bsr'?(x.wsr_gt_bsr?1:0):x[k];
-  const cmp=(a,b)=>{ const va=val(a,key), vb=val(b,key); const c=typeof va==='string'?va.localeCompare(vb,'tr'):(va-vb);
-    if(c) return c*dir; if(key==='status') return b.pnl_usdt-a.pnl_usdt; return a.no-b.no; };
-  function render(){
-    const col=(v)=>v>0?'var(--g)':v<0?'var(--r)':'var(--mut)';
-    const st=(s)=>s==='aktif'?'<b style="color:var(--g)">aktif</b>':s==='emekli'?'<span style="color:var(--r)">emekli</span>':'<span style="color:var(--mut)">aday</span>';
-    const t=document.getElementById('tTried');
-    t.innerHTML='<tr>'+COLS.map(([k,h])=>'<th data-k="'+k+'" style="cursor:pointer;user-select:none">'+h+(k===key?(dir>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr>'+
-      [...L].sort(cmp).map((x)=>'<tr><td class="mono">'+x.no+'</td><td><b>'+esc(x.id)+'</b></td><td style="min-width:220px">'+esc(x.name)+'</td><td>'+st(x.status)+'</td><td>'+x.n+'</td><td style="color:'+col(x.pnl_usdt)+'">'+(x.pnl_usdt>0?'+':'')+x.pnl_usdt.toFixed(4)+'</td><td>'+x.bsr_pct.toFixed(1)+'</td><td>'+x.wsr_pct.toFixed(1)+'</td><td>'+(x.n?(x.wsr_gt_bsr?'<span style="color:var(--g)">✓</span>':'<span style="color:var(--r)">✗</span>'):'–')+'</td><td style="min-width:220px">'+esc(x.goal)+'</td><td style="min-width:260px">'+esc(x.why)+'</td></tr>').join('');
-    t.querySelectorAll('th[data-k]').forEach((th)=>th.onclick=()=>{ const k=th.dataset.k; if(k===key) dir=-dir; else { key=k; dir=(k==='status'||k==='no'||k==='id'||k==='name'||k==='goal'||k==='why')?1:-1; } render(); });
-  }
-  async function draw(){
-    try{
-      const r=await fetch(window.DATA_URL,{cache:'no-store'}); const d=await r.json();
-      L=(d.lab_summary||[]).map((x,i)=>({...x,no:x.no??i+1})); render();
-    }catch(e){ const t=document.getElementById('tTried'); if(t) t.innerHTML='<tr><td>Tablo yüklenemedi: '+esc(e.message)+'</td></tr>'; }
-  }
-  draw(); setInterval(draw,60000);
-})();</script>`;
+// Dashboard page: web/ in this repo is the page source (index.html, PWA files, icons, config.js). When any file's hash
+// differs from what was last pushed (pages-ok.json), the changed files are copied to gh-pages. The VM git-pulls every 5 min,
+// so a merged page change goes live on the next run.
+const crypto = require('crypto');
+const WEB = path.join(__dirname, '../web');
+const webFiles = (d = WEB, pre = '') => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? webFiles(path.join(d, e.name), `${pre}${e.name}/`) : [`${pre}${e.name}`]);
 
 async function putFile(token, p, buf, msg) {
   const cur = await gh('GET', `/contents/${p}?ref=${BRANCH}`, token);
@@ -211,34 +205,17 @@ async function putFile(token, p, buf, msg) {
 }
 
 async function ensureAssets(token) {
-  if (db.read('assets-ok.json', null) === PAGES_VER) return '';
-  const bin = ['icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/icon.svg', 'icons/maskable.svg', 'manifest.webmanifest', 'sw.js', 'index.html'];
-  for (const p of bin) {
-    const raw = await fetch(OLD + p);
-    if (!raw.ok) return ` · sayfa dosyası alınamadı ${p} HTTP ${raw.status}`;
-    let buf = Buffer.from(await raw.arrayBuffer());
-    if (p === 'index.html') {
-      let html = buf.toString('utf8');
-      if (!html.includes(CHART_OLD)) return ' · index.html grafik bloğu bulunamadı, sayfa güncellenmedi';
-      html = html.replace(CHART_OLD, CHART_NEW).replace("${T('kayıt tutulmaz, Binance’ten anlık çekilir')}", "${T('sunucu 5 dakikada bir günceller')}")
-        .replace('<h2>Strateji sürümleri</h2>', `<h2>Strateji sürümleri</h2>${OPINION}`).replace('</main>', `${TRIED_SECTION}\n</main>`).replace('</body>', `${TRIED_SCRIPT}\n</body>`);
-      // Pas geçilenler: strateji EV sütunu (Ali, 28 Kas)
-      const EVH = (h) => `${h}<th>EV (USDT/işlem)</th>`;
-      const evC = (v) => `<td class="mono \${cls(${v}.ev)}">\${${v}.ev == null ? '—' : sg(${v}.ev, 4)}</td>`;
-      const PAS = [["<th>Açılsaydı PnL (USDT)</th>", EVH("<th>Açılsaydı PnL (USDT)</th>")],
-        ["<th>Açılsaydı net (USDT)</th>", EVH("<th>Açılsaydı net (USDT)</th>")],
-        ["<td class=\"mono ${cls(p.upnl_usdt)}\">${sg(p.upnl_usdt, 4)}</td><td class=\"mono\">${f(p.age_h, 1)}</td><td>${sup(p)}</td><td class=\"raw\" style=\"white-space:normal;max-width:420px\">${esc(rz(p.reason))}</td></tr>`).join('') : '<tr><td colspan=\"11\" class=\"sub\">İzlenen pas yok",
-          "<td class=\"mono ${cls(p.upnl_usdt)}\">${sg(p.upnl_usdt, 4)}</td>" + evC('p') + "<td class=\"mono\">${f(p.age_h, 1)}</td><td>${sup(p)}</td><td class=\"raw\" style=\"white-space:normal;max-width:420px\">${esc(rz(p.reason))}</td></tr>`).join('') : '<tr><td colspan=\"12\" class=\"sub\">İzlenen pas yok"],
-        ["<td class=\"mono ${cls(t.net)}\">${sg(t.net, 4)}</td><td class=\"${t.net <= 0", "<td class=\"mono ${cls(t.net)}\">${sg(t.net, 4)}</td>" + evC('t') + "<td class=\"${t.net <= 0"],
-        ['colspan="11" class="sub">Henüz sonuçlanan pas yok', 'colspan="12" class="sub">Henüz sonuçlanan pas yok']];
-      for (const [a, b] of PAS) { if (html.split(a).length !== 2) return ` · pas EV yaması tutmadı: ${a.slice(0, 40)}`; html = html.replace(a, () => b); }
-      buf = Buffer.from(html, 'utf8');
-    }
+  const done = db.read('pages-ok.json', {});
+  const changed = [];
+  for (const p of webFiles()) {
+    const buf = fs.readFileSync(path.join(WEB, p));
+    const h = crypto.createHash('sha1').update(buf).digest('hex');
+    if (done[p] === h) continue;
     await putFile(token, p, buf, `page ${p}`);
+    done[p] = h; changed.push(p);
+    db.write('pages-ok.json', done);
   }
-  await putFile(token, 'config.js', Buffer.from("// Oracle Frankfurt sunucusu 5 dakikada bir data.json'u günceller; Pages derlemesini beklememek için doğrudan daldan okunur.\nwindow.DATA_URL = 'https://raw.githubusercontent.com/baseload-ai-company/trader-oci/gh-pages/data.json';\n"), 'page config.js');
-  db.write('assets-ok.json', PAGES_VER);
-  return ' · eski dashboard sayfası kuruldu';
+  return changed.length ? ` · sayfa güncellendi (${changed.join(', ')})` : '';
 }
 
 async function publish() {
@@ -257,11 +234,19 @@ async function publish() {
     if (r.ok) { msg = `yayınlandı (${Math.round(content.length * 0.75 / 1024)} KB)`; break; }
     if (r.status !== 409) { msg = `yayın hatası HTTP ${r.status}`; break; }
   }
+  if (new Date().getUTCMinutes() < 5 || !db.read('archive-ok.json', null)) { // hourly: decision archive for the Arşiv page
+    try {
+      const buf = Buffer.from(JSON.stringify(archive(Date.now())));
+      await putFile(token, 'archive.json', buf, `archive ${data.generated_utc}`);
+      db.write('archive-ok.json', data.generated_utc);
+      msg += ` · arşiv (${Math.round(buf.length / 1024)} KB)`;
+    } catch (e) { msg += ` · arşiv hatası: ${e.message}`; }
+  }
   msg += assets;
   if ((new Date().getUTCHours() === 0 && new Date().getUTCMinutes() < 5) || process.argv.includes('--squash')) msg += ' · ' + (await squash(token));
   return msg;
 }
 
-module.exports = { publish, build };
+module.exports = { publish, build, archive };
 
 if (require.main === module) publish().then((m) => console.log(new Date().toISOString(), m)).catch((e) => { console.error('HATA', e.message); process.exit(1); });

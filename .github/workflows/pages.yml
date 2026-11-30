@@ -2,7 +2,7 @@ name: deploy-dashboard-page
 on:
   push:
     branches: [main]
-    paths: ['deploy/pages.js', '.github/workflows/pages.yml']
+    paths: ['web/**', 'deploy/pages.js', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,4 +23,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet && echo "degisiklik yok" || (git commit -m "Dashboard page (old Claude Trader layout)" && git push origin gh-pages)
+          git diff --cached --quiet && echo "degisiklik yok" || (git commit -m "Dashboard page (web/)" && git push origin gh-pages)
