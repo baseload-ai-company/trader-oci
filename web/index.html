@@ -131,10 +131,10 @@ thead th{position:sticky;top:0;background:var(--panel);z-index:1}
 .hero>.card:nth-child(4),.kpis>.card:nth-child(4){animation-delay:.18s}.kpis>.card:nth-child(n+5){animation-delay:.24s}
 .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);margin-right:7px;vertical-align:1px;animation:pulse 2s infinite}
 .nav a{transition:color .15s,background .15s}.nav a .bar{transition:background .2s,transform .2s;transform:scaleY(.4)}.nav a.on .bar{transform:none}
-.tm{position:relative;height:360px;border-radius:10px;overflow:hidden}
+.tm{position:relative;height:440px;border-radius:10px;overflow:hidden}
 .tm .tile{position:absolute;border:2px solid var(--panel);border-radius:9px;padding:7px 9px;overflow:hidden;cursor:default;animation:pop .6s cubic-bezier(.2,.8,.2,1) both;transition:filter .15s}
 .tm .tile:hover{filter:brightness(1.25);z-index:2}
-.tm .tile b{display:block;font-size:14px;color:#fff;text-shadow:0 1px 2px #0008}.tm .tile span{display:block;font-size:11.5px;color:#ffffffcc;font-family:'JetBrains Mono',monospace}
+.tm .tile b{display:block;font-size:14px;color:#fff;text-shadow:0 1px 2px #0008}.tm .tile span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:#ffffffcc;font-family:'JetBrains Mono',monospace}
 .tmleg{display:flex;gap:14px;align-items:center;color:var(--mut);font-size:12px;margin-top:10px}.tmleg i{display:inline-block;width:48px;height:8px;border-radius:4px;background:linear-gradient(90deg,#b3122a,#3a2a33,#12382a,#2fd18b);vertical-align:middle;margin:0 6px}
 .more{display:inline-block;margin-top:10px;color:var(--b);text-decoration:none;font-size:13px}.more:hover{text-decoration:underline}
 .arch-day{position:sticky;top:0;background:var(--panel);padding:10px 0 6px;font-weight:600;font-size:13px;color:var(--a);border-bottom:1px solid var(--line);z-index:1}
@@ -509,19 +509,20 @@ function render(d) {
   if (view === 'coin') {
     const symMap = new Map();
     const addSym = (sym, side, netv, closed, notional) => {
-      const r = symMap.get(sym) || { sym, L: 0, S: 0, open: 0, closed: 0, win: 0, netL: 0, netS: 0, vol: 0 };
+      const r = symMap.get(sym) || { sym, L: 0, S: 0, open: 0, closed: 0, win: 0, netL: 0, netS: 0, vol: 0, gw: 0, gl: 0 };
       if (side === 'LONG') r.L++; else r.S++;
       r.vol += notional || 0;
-      if (closed) { r.closed++; if (netv > 0) r.win++; if (side === 'LONG') r.netL += netv; else r.netS += netv; } else { r.open++; if (side === 'LONG') r.netL += netv; else r.netS += netv; }
+      if (closed) { r.closed++; if (netv > 0) { r.win++; r.gw += netv; } else r.gl -= netv; if (side === 'LONG') r.netL += netv; else r.netS += netv; } else { r.open++; if (side === 'LONG') r.netL += netv; else r.netS += netv; }
       symMap.set(sym, r);
     };
     for (const t of tr) addSym(t.symbol, t.side, t.net, true, t.notional);
     for (const p of d.open) addSym(p.sym, p.side, 0, false, p.notional_usdt);
     const symRows = [...symMap.values()];
-    treemap($('tm'), symRows.map((r) => ({ name: r.sym.replace('USDT', ''), a: r.vol, net: r.netL + r.netS, n: r.L + r.S })));
+    const bsrOf = (r) => r.closed ? r.win / r.closed * 100 : null, wsrOf = (r) => r.gw + r.gl > 0 ? r.gw / (r.gw + r.gl) * 100 : null;
+    treemap($('tm'), symRows.map((r) => ({ name: r.sym.replace('USDT', ''), a: r.vol, net: r.netL + r.netS, n: r.L + r.S, bsr: bsrOf(r), wsr: wsrOf(r) })));
     table('tSym', [C('sym', 'Coin', (r) => r.sym.replace('USDT', ''), null, { asc: true }), N('vol', 'Hacim (USDT)', (r) => r.vol, 2, false), N('n', 'Açılış (adet)', (r) => r.L + r.S, 0, false),
       N('L', 'LONG (adet)', (r) => r.L, 0, false), N('S', 'SHORT (adet)', (r) => r.S, 0, false), N('open', 'Hâlâ açık (adet)', (r) => r.open, 0, false),
-      N('hit', 'İsabet (%)', (r) => r.closed ? r.win / r.closed * 100 : null, 1, false), N('netL', 'LONG net (USDT)', (r) => r.netL), N('netS', 'SHORT net (USDT)', (r) => r.netS),
+      N('hit', 'BSR (%)', bsrOf, 1, false), N('wsr', 'WSR (%)', wsrOf, 1, false), N('netL', 'LONG net (USDT)', (r) => r.netL), N('netS', 'SHORT net (USDT)', (r) => r.netS),
       N('net', 'Toplam net (USDT)', (r) => r.netL + r.netS)], symRows, { key: 'vol', empty: 'Henüz işlem yok' });
   }
 
@@ -684,7 +685,7 @@ function treemap(el, items) {
   }
   const mxN = Math.max(...items.map((r) => Math.abs(r.net)), 1e-9);
   const col = (v) => { const k = Math.min(1, Math.abs(v) / mxN) ** 0.6; return v >= 0 ? `rgba(47,209,139,${0.18 + 0.72 * k})` : `rgba(255,93,108,${0.18 + 0.72 * k})`; };
-  el.innerHTML = out.map((r, i) => `<div class="tile" style="left:${r.x / W * 100}%;top:${r.y / H * 100}%;width:${r.w / W * 100}%;height:${r.h / H * 100}%;background:${col(r.net)};animation-delay:${Math.min(i * 0.03, 0.9)}s" title="${esc(r.name)} · hacim ${f(r.a, 2)} USDT · ${r.n} açılış · net ${sg(r.net, 4)} USDT">${r.w > 46 && r.h > 22 ? `<b>${esc(r.name)}</b>` : ''}${r.w > 90 && r.h > 52 ? `<span>${f(r.a, 0)} USDT</span><span>${sg(r.net, 3)}</span>` : ''}</div>`).join('');
+  el.innerHTML = out.map((r, i) => `<div class="tile" style="left:${r.x / W * 100}%;top:${r.y / H * 100}%;width:${r.w / W * 100}%;height:${r.h / H * 100}%;background:${col(r.net)};animation-delay:${Math.min(i * 0.03, 0.9)}s" title="${esc(r.name)} · ${r.n} işlem · hacim ${f(r.a, 2)} USDT · net ${sg(r.net, 4)} USDT · BSR ${f(r.bsr, 0)} % · WSR ${f(r.wsr, 0)} %">${r.w > 46 && r.h > 22 ? `<b>${esc(r.name)}</b>` : ''}${r.w > 60 && r.h > 46 ? `<span>${r.n} işlem</span>` : ''}${r.w > 60 && r.h > 62 ? `<span>net ${sg(r.net, 3)}</span>` : ''}${r.w > 60 && r.h > 78 ? `<span>BSR ${f(r.bsr, 0)} %</span>` : ''}${r.w > 60 && r.h > 94 ? `<span>WSR ${f(r.wsr, 0)} %</span>` : ''}${r.w > 60 && r.h > 112 ? `<span>${f(r.a, 0)} USDT</span>` : ''}</div>`).join('');
 }
 
 // ---------- pozisyon grafiği: AL = yeşil yukarı üçgen (yazı altında), SAT = kırmızı aşağı üçgen (yazı üstünde) (Ali, 30 Kas #4) ----------
