@@ -101,6 +101,12 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#18202f}
 .br{display:block;width:100%;margin-top:10px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--tx);font:600 14px Inter,sans-serif;text-align:left;cursor:pointer}.br:disabled{opacity:.4;cursor:not-allowed}
 .dl{font:600 12.5px Inter,sans-serif;color:#0b0e13;background:var(--g);border:0;border-radius:99px;padding:7px 14px;cursor:pointer}.dl:hover{filter:brightness(1.1)}.dl.off{background:var(--panel2);color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}.dl.off:hover{filter:none}.dl[hidden]{display:none}
 #pwa-install{position:fixed;right:18px;bottom:18px;z-index:40;display:inline-flex;align-items:center;gap:8px;font:600 13px Inter,sans-serif;color:#0b0e13;background:var(--g);border:0;border-radius:99px;padding:10px 18px;cursor:pointer;box-shadow:0 8px 24px #0009}#pwa-install[hidden]{display:none}
+:root{color-scheme:dark}
+.rail,html,.feed,.modal .card{scrollbar-width:thin;scrollbar-color:#2a3346 transparent}
+.rail::-webkit-scrollbar,html::-webkit-scrollbar,.feed::-webkit-scrollbar,.modal .card::-webkit-scrollbar{width:8px;height:8px}
+.rail::-webkit-scrollbar-track,html::-webkit-scrollbar-track,.feed::-webkit-scrollbar-track,.modal .card::-webkit-scrollbar-track{background:transparent}
+.rail::-webkit-scrollbar-thumb,html::-webkit-scrollbar-thumb,.feed::-webkit-scrollbar-thumb,.modal .card::-webkit-scrollbar-thumb{background:#2a3346;border-radius:4px}
+@media(min-width:1101px){.hero5{grid-template-columns:1.2fr 1fr 1fr 1fr 1fr}}
 /* ---- v2 (30 Kas): sıralanabilir/filtrelenebilir tablolar, treemap, animasyonlar ---- */
 .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-2px 0 10px}
 .fbar input,.fbar select{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:6px 10px;font:13px Inter,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
@@ -183,11 +189,12 @@ thead th{position:sticky;top:0;background:var(--panel);z-index:1}
 <main>
   <div id="err"></div>
 
-  <section class="hero" id="sec-ozet" data-view="ozet">
+  <section class="hero hero5" id="sec-ozet" data-view="ozet">
     <div class="card"><div class="lbl">Net kâr</div><div class="big" id="kNet">—</div><div class="sub" id="kNetSub"></div></div>
     <div class="card"><div class="lbl">Getiri</div><div class="big" id="kRet">—</div><div class="sub" id="kRetSub"></div></div>
     <div class="card"><div class="lbl">Equity</div><div class="big" id="kEq">—</div><div class="sub" id="kEqSub"></div></div>
     <div class="card"><div class="lbl">Profit factor</div><div class="big" id="kPf">—</div><div class="bar"><i id="kWsrBar" style="width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)"></i></div><div class="sub" id="kPfSub"></div></div>
+    <div class="card"><div class="lbl">EV · aktif strateji (USDT/işlem)</div><div class="big" id="kEv">—</div><div class="sub" id="kEvSub"></div></div>
   </section>
 
   <section class="grid2" id="sec-equity" data-view="ozet">
@@ -195,9 +202,9 @@ thead th{position:sticky;top:0;background:var(--panel);z-index:1}
     <div class="card"><h2>Drawdown (%)</h2><div class="chart"><canvas id="cDd"></canvas></div></div>
   </section>
 
-  <section class="card" id="karar" data-view="ozet"><h2>Karar günlüğü · son 2 saat</h2><div class="feed" id="feed"><div class="inner" id="dec"></div></div><a class="more" href="#arsiv">Daha eski kararlar: Arşiv ›</a><div class="gloss raw" id="gloss"></div></section>
-
   <section class="kpis" id="kpis" data-view="ozet"></section>
+
+  <section class="card" id="karar" data-view="ozet"><h2>Karar günlüğü · son 2 saat</h2><div class="feed" id="feed"><div class="inner" id="dec"></div></div><a class="more" href="#arsiv">Daha eski kararlar: Arşiv ›</a><div class="gloss raw" id="gloss"></div></section>
 
   <section class="grid3" id="sec-grafik" data-view="grafik">
     <div class="card"><h2>Günlük net PnL (USDT)</h2><div class="chart s"><canvas id="cDay"></canvas></div></div>
@@ -278,7 +285,7 @@ const PHR = [
   ['Açılış (adet)', 'Openings (count)'], ['İşlem (adet)', 'Trades (count)'], ['(adet)', '(count)'], ['Pay (%)', 'Share (%)'], ['Gerekçe', 'Rationale'], ['Sürüm', 'Version'],
   ['Başlangıç (USDT)', 'Start (USDT)'], ['aktif strateji', 'active strategy'], ['son veri', 'last data'], ['gerçekleşen', 'realised'], ['açık pozisyon', 'open positions'],
   ['başlangıç kasası', 'starting wallet'], ['nakit', 'cash'], ['açık ', 'unrealised '], [' gün', ' days'], ['piyasa özeti', 'market snapshot'], ['strateji v', 'strategy v'],
-  ['Equity ve drawdown', 'Equity & drawdown'], ['Coin performansı', 'Performance by coin'], ['Grafikler', 'Charts'], ['Pas geçilenler', 'Skipped trades'], ['Durma kararı sonucu', 'Stand-aside verdict'], ['Açılsaydı net', 'Net if opened'], ['Açılsaydı PnL', 'PnL if opened'], ['Doğru pas (zararla biterdi)', 'Correct skips (would have lost)'], ['Hâlâ izlenen', 'Still tracked'], ['açılmadı, 1 dakikalık mumlarla izleniyor', 'not opened, tracked on 1m candles'], ['İzlenen pas geçilen adaylar', 'Tracked skipped candidates'], ['Sonuçlanan pas geçilen adaylar', 'Resolved skipped candidates'], ['Neden açılmadı', 'Why not opened'], ['Çıkış nedeni', 'Exit reason'], ['Pas kararı', 'Skip verdict'], ['İzlenen pas yok', 'No tracked skips'], ['Henüz sonuçlanan pas yok', 'No resolved skips yet'], ['henüz sonuçlanan pas yok', 'no resolved skips yet'], ['zarardan korudu', 'loss avoided'], ['kâr kaçırttı', 'profit missed'], ['durmak ', 'standing aside: '], [' pas ·', ' skips ·'], ['Özet', 'Overview'], ['Strateji laboratuvarı', 'Strategy lab'], [' · gerçek (', ' · real ('], [' · lab (', ' · lab ('], ['Kâr sıralaması, ilk 10 (net, USDT): ', 'Profit ranking, top 10 (net, USDT): '], [' = kasayla açılan işlemler (sürüm bazında), ', ' = trades opened with the wallet (by version), '], [' = kasaya dokunmadan izlenen gölge işlemler.', ' = shadow trades tracked without touching the wallet.'], ['Destekleyen stratejiler', 'Supporting strategies'], [' strateji ▾', ' strategies ▾'], ['Sonuçlanan (adet)', 'Resolved (count)'], ['Son 24 saat net (USDT)', 'Last 24h net (USDT)'], ['İzlenen (adet)', 'Tracked (count)'], ['Durum', 'Status'], ['Kural', 'Rule'], ['vazgeçildi', 'abandoned'], ['aday', 'candidate'], ['emekli', 'retired'], ['aktif', 'active'], ['Laboratuvar verisi henüz yok', 'No lab data yet'], ['Geç ›', 'Skip ›'],
+  ['Equity ve drawdown', 'Equity & drawdown'], ['Coin performansı', 'Performance by coin'], ['Grafikler', 'Charts'], ['Pas geçilenler', 'Skipped trades'], ['Durma kararı sonucu', 'Stand-aside verdict'], ['Açılsaydı net', 'Net if opened'], ['Açılsaydı PnL', 'PnL if opened'], ['Doğru pas (zararla biterdi)', 'Correct skips (would have lost)'], ['Hâlâ izlenen', 'Still tracked'], ['EV · aktif strateji (USDT/işlem)', 'EV · active strategy (USDT/trade)'], ['açılmadı, 1 dakikalık mumlarla izleniyor', 'not opened, tracked on 1m candles'], ['İzlenen pas geçilen adaylar', 'Tracked skipped candidates'], ['Sonuçlanan pas geçilen adaylar', 'Resolved skipped candidates'], ['Neden açılmadı', 'Why not opened'], ['Çıkış nedeni', 'Exit reason'], ['Pas kararı', 'Skip verdict'], ['İzlenen pas yok', 'No tracked skips'], ['Henüz sonuçlanan pas yok', 'No resolved skips yet'], ['henüz sonuçlanan pas yok', 'no resolved skips yet'], ['zarardan korudu', 'loss avoided'], ['kâr kaçırttı', 'profit missed'], ['durmak ', 'standing aside: '], [' pas ·', ' skips ·'], ['Özet', 'Overview'], ['Strateji laboratuvarı', 'Strategy lab'], [' · gerçek (', ' · real ('], [' · lab (', ' · lab ('], ['Kâr sıralaması, ilk 10 (net, USDT): ', 'Profit ranking, top 10 (net, USDT): '], [' = kasayla açılan işlemler (sürüm bazında), ', ' = trades opened with the wallet (by version), '], [' = kasaya dokunmadan izlenen gölge işlemler.', ' = shadow trades tracked without touching the wallet.'], ['Destekleyen stratejiler', 'Supporting strategies'], [' strateji ▾', ' strategies ▾'], ['Sonuçlanan (adet)', 'Resolved (count)'], ['Son 24 saat net (USDT)', 'Last 24h net (USDT)'], ['İzlenen (adet)', 'Tracked (count)'], ['Durum', 'Status'], ['Kural', 'Rule'], ['vazgeçildi', 'abandoned'], ['aday', 'candidate'], ['emekli', 'retired'], ['aktif', 'active'], ['Laboratuvar verisi henüz yok', 'No lab data yet'], ['Geç ›', 'Skip ›'],
   ['İzlenen hareketli coinler (pozisyon değil) ›', 'Watched top movers (not positions) ›'], ['Fiyat (USDT)', 'Price (USDT)'], ['Giriş / çıkış noktası', 'Entry / exit point'], ['mum aralığı', 'candle interval'], ['kayıt tutulmaz, Binance’ten anlık çekilir', 'not stored, fetched live from Binance'], ['Grafik alınamadı', 'Chart unavailable'], ['Kapat ✕', 'Close ✕'], ['⬇ Uygulama olarak indir', '⬇ Download as app'], ['⬇ Uygulamayı yükle', '⬇ Install app'], ['Ana sayfa', 'Home'], ['Takımım', 'My team'], ['Uygulama olarak yükle', 'Install as app'], ['hâlâ açık', 'still open'], ['Pas geçilen (izleniyor)', 'Skipped (tracked)'], ['Pas geçilen', 'Skipped'], ['giriş ', 'entry '], ['çıkış ', 'exit '], [' mum', ' candles'], ['(24 saatte)', '(24h)'], ['(1 saatte)', '(1h)'], ['Sistem güncelleniyor, sayfa birazdan kendiliğinden yenilenecek…', 'Updating the system, the page will refresh by itself shortly…'], ['yükleniyor…', 'loading…'], ['TSİ', 'Istanbul'],
 ];
 const EXACT = { 'İşlem': 'Trades', 'adet': 'count', 'işlem': 'trades', 'dk': 'min', 'Yön': 'Side', 'Neden': 'Reason', 'Gördüm': 'Saw', 'Karar': 'Decision', 'Beklenti': 'Expectation',
@@ -403,6 +410,10 @@ function render(d) {
     if (S.pf == null || S.pf === Infinity) $('kPf').innerHTML = S.pf == null ? '—' : '∞'; else countUp($('kPf'), S.pf, (x) => f(x, 3));
     requestAnimationFrame(() => { $('kWsrBar').style.width = (S.wsr ?? 0) + '%'; });
     $('kPfSub').textContent = `WSR ${f(S.wsr, 1)} % · BSR ${f(S.bsr, 1)} %`;
+    const evW = (d.skipped || []).filter((t) => t.strategy === st.version).sort((a, b) => a.closedAt - b.closedAt).slice(-20);
+    const evK = evW.length ? evW.reduce((a, t) => a + t.net, 0) / evW.length : null;
+    countUp($('kEv'), evK, (x) => sg(x, 4), `<span class="${cls(evK)}">`, '</span><span class="u">USDT</span>');
+    $('kEvSub').textContent = `${st.version} · son ${evW.length} gölge işlem · geçiş kuralının ölçüsü`;
 
     let peak = st.startWallet; const dd = d.equity.map((e) => { peak = Math.max(peak, e.equity); return (e.equity / peak - 1) * 100; });
     const maxDd = dd.length ? Math.min(...dd) : 0;
