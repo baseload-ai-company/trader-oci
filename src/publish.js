@@ -164,7 +164,11 @@ async function build() {
     decisions: runs.map(decision), decision_window_h: DECISION_WINDOW / H,
     strategies, market: db.read('market.json', null),
     skipped_open: sopen, skipped,
-    lab: STRATEGIES.map((L) => ({ id: L.id, rule: L.desc, status: L.id === s.active ? 'aktif' : RETIRED.has(L.id) ? 'emekli' : 'aday' })),
+    lab: STRATEGIES.map((L) => { const ret = db.read('retired.json', {})[L.id]; const mine = strades.filter((t) => t.strategy === L.id);
+      // start = first shadow signal (no creation time is stored); end = retirement time, or the last closed shadow trade for hand-retired ones
+      const start = mine.length ? Math.min(...mine.map((t) => t.openedAt)) : null;
+      const end = RETIRED.has(L.id) ? (ret && ret.at ? Date.parse(ret.at) : mine.length ? Math.max(...mine.map((t) => t.closedAt)) : null) : null;
+      return { id: L.id, rule: L.desc, status: L.id === s.active ? 'aktif' : RETIRED.has(L.id) ? 'emekli' : 'aday', start, end }; }),
     lab_summary: tried,
     rank_history: rankHistory(strades, now),
     opinion: opinion(s, tried, trades, strades, evBy, s.switchMinN || 10),

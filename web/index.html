@@ -615,6 +615,10 @@ function render(d) {
     }
 
     // Lab tablosu üçe bölündü (Ali, 30 Kas #8): 1 aktif + önceden aktif, 2 adaylar, 3 emekliler. Hepsi sıralanır/filtrelenir.
+    // Başlangıç = ilk gölge sinyali, Bitiş = emeklilik (Ali, 30 Kas): her tablonun son iki sütunu
+    const labById = Object.fromEntries((d.lab || []).map((L) => [L.id, L]));
+    const SE = [C('start', 'Başlangıç (TSİ)', (r) => labById[r.id]?.start ?? null, (r) => td(labById[r.id]?.start ? tsi(labById[r.id].start) : '—')),
+      C('end', 'Bitiş (TSİ)', (r) => labById[r.id]?.end ?? null, (r) => td(labById[r.id]?.end ? tsi(labById[r.id].end) : '—'))];
     const evOf = (id) => { const w = skAll.filter((t) => t.strategy === id).sort((a, b) => a.closedAt - b.closedAt).slice(-20); return w.length ? w.reduce((a, t) => a + t.net, 0) / w.length : null; };
     const wasActive = new Set((d.strategies || []).map((v) => v.version));
     const lastRk = (id) => rh && rh.rank[id] ? rh.rank[id][rh.rank[id].length - 1] : null;
@@ -623,7 +627,7 @@ function render(d) {
     const labCols = (extra = []) => [C('id', 'Strateji', (r) => r.id, (r) => td(`<b>${esc(r.id)}</b>`), { asc: true }), C('status', 'Durum', (r) => r.status, (r) => td(labSt[r.status] || esc(r.status)), { f: 'sel' }),
       ...extra, N('ev', 'EV (USDT/işlem)', (r) => r.ev), N('n', 'Sonuçlanan (adet)', (r) => r.A.n, 0, false), N('net', 'Net (USDT)', (r) => r.A.net), C('pf', 'PF', (r) => r.A.pf, (r) => td(pf3(r.A.pf), 'mono')),
       N('bsr', 'BSR (%)', (r) => r.A.bsr, 1, false), N('d24', 'Son 24 saat net (USDT)', (r) => r.D.net), N('o', 'İzlenen (adet)', (r) => r.o, 0, false),
-      C('rule', 'Kural', (r) => r.rule, (r) => `<td style="white-space:normal;min-width:300px;max-width:440px">${esc(r.rule)}</td>`, { asc: true })];
+      C('rule', 'Kural', (r) => r.rule, (r) => `<td style="white-space:normal;min-width:300px;max-width:440px">${esc(r.rule)}</td>`, { asc: true }), ...SE];
     const rkCol = C('rk', 'Sıra (EV)', (r) => r.rk, (r) => td(r.rk ? r.rk + '.' : '—', 'mono'), { asc: true });
     // 1: aktif strateji + onun pas geçtiği sinyaller (Ali, 30 Kas düzeltmesi)
     const since = st.activeSince || 0;
@@ -665,19 +669,22 @@ function render(d) {
     $('opn').innerHTML = op ? `<div class="op-h">Genel görüş</div><div class="sub raw">${lang === 'en' ? `Rule-based · regenerated on every strategy switch · active ${esc(op.active)} · written ${tsi(op.at)} Istanbul` : `Kural tabanlı · her strateji değişiminde yeniden yazılır · aktif ${esc(op.active)} · yazıldı ${tsi(op.at)} TSİ`}</div><ul class="raw">${(lang === 'en' ? op.en : op.tr).map((x, i) => `<li style="animation-delay:${i * 0.07}s">${esc(x)}</li>`).join('')}</ul>`
       : '<div class="sub">Genel görüş sunucunun bir sonraki çalışmasında oluşacak.</div>';
     const vers = (d.strategies || []).map((v, i, a) => ({ ...v, end: a[i + 1]?.at ?? null, s: stats(tr.filter((t) => t.version === v.version)) }));
-    table('tVer', [C('version', 'Sürüm', (v) => v.version, (v) => td(`<b>${esc(v.version)}</b>`), { asc: true }), C('at', 'Tarih (TSİ)', (v) => v.at, (v) => td(tsi(v.at))),
-      N('dur', 'Aktif süre (saat)', (v) => ((v.end ?? now) - v.at) / 3.6e6, 1, false), N('n', 'İşlem (adet)', (v) => v.s.n, 0, false), N('net', 'Net (USDT)', (v) => v.s.net),
+    table('tVer', [C('version', 'Sürüm', (v) => v.version, (v) => td(`<b>${esc(v.version)}</b>`), { asc: true }),       N('dur', 'Aktif süre (saat)', (v) => ((v.end ?? now) - v.at) / 3.6e6, 1, false), N('n', 'İşlem (adet)', (v) => v.s.n, 0, false), N('net', 'Net (USDT)', (v) => v.s.net),
       C('pf', 'PF', (v) => v.s.pf, (v) => td(pf3(v.s.pf), 'mono')), N('wsr', 'WSR (%)', (v) => v.s.wsr, 1, false), N('bsr', 'BSR (%)', (v) => v.s.bsr, 1, false),
       C('rules', 'Kural', (v) => v.rules, (v) => `<td style="white-space:normal;min-width:260px;max-width:420px">${esc(v.rules)}</td>`, { asc: true }),
-      C('reason', 'Gerekçe', (v) => v.reason, (v) => `<td style="white-space:normal;min-width:260px;max-width:520px">${esc(v.reason)}</td>`, { asc: true })], vers, { key: 'at' });
+      C('reason', 'Gerekçe', (v) => v.reason, (v) => `<td style="white-space:normal;min-width:260px;max-width:520px">${esc(v.reason)}</td>`, { asc: true }),
+      C('at', 'Başlangıç (TSİ)', (v) => v.at, (v) => td(tsi(v.at))), C('end', 'Bitiş (TSİ)', (v) => v.end, (v) => td(v.end ? tsi(v.end) : '<span class="pos">hâlâ aktif</span>'))], vers, { key: 'at' });
     const RANK = { aktif: 0, aday: 1, emekli: 2 };
+    const labById2 = Object.fromEntries((d.lab || []).map((L) => [L.id, L]));
+    const SE2 = [C('start', 'Başlangıç (TSİ)', (r) => labById2[r.id]?.start ?? null, (r) => td(labById2[r.id]?.start ? tsi(labById2[r.id].start) : '—')),
+      C('end', 'Bitiş (TSİ)', (r) => labById2[r.id]?.end ?? null, (r) => td(labById2[r.id]?.end ? tsi(labById2[r.id].end) : '—'))];
     table('tTried', [N('no', 'No', (x) => x.no, 0, false, { asc: true }), C('id', 'Kod', (x) => x.id, (x) => td(`<b>${esc(x.id)}</b>`), { asc: true }),
       C('name', 'Ad', (x) => x.name, (x) => `<td style="white-space:normal;min-width:220px">${esc(x.name)}</td>`, { asc: true }),
       C('status', 'Durum', (x) => RANK[x.status] ?? 9, (x) => td(labSt[x.status] || esc(x.status)), { f: 'sel', fv: (x) => x.status, asc: true }), N('n', 'İşlem (adet)', (x) => x.n, 0, false),
       N('pnl', 'PnL (USDT)', (x) => x.pnl_usdt), C('pf', 'PF', (x) => x.pf, (x) => td(f(x.pf, 2), 'mono')), N('bsr', 'BSR (%)', (x) => x.bsr_pct, 1, false), N('wsr', 'WSR (%)', (x) => x.wsr_pct, 1, false),
       C('wb', 'WSR &gt; BSR', (x) => x.n ? (x.wsr_gt_bsr ? 'evet' : 'hayır') : '', (x) => td(x.n ? (x.wsr_gt_bsr ? '<span class="pos">✓</span>' : '<span class="neg">✗</span>') : '–'), { f: 'sel' }),
       C('goal', 'Amaç', (x) => x.goal, (x) => `<td style="white-space:normal;min-width:220px">${esc(x.goal)}</td>`, { asc: true }),
-      C('why', 'Neden başarısız / not', (x) => x.why, (x) => `<td style="white-space:normal;min-width:260px">${esc(x.why)}</td>`, { asc: true })],
+      C('why', 'Neden başarısız / not', (x) => x.why, (x) => `<td style="white-space:normal;min-width:260px">${esc(x.why)}</td>`, { asc: true }), ...SE2],
     (d.lab_summary || []).map((x, i) => ({ ...x, no: x.no ?? i + 1 })), { key: 'status', dir: 1 });
   }
 
