@@ -103,6 +103,10 @@ const STRATEGIES = [
   // → test the RSI-filtered engulf entry with the ATR15 stop.
   { id: 'L-engrsiatr', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['rsi', '>=', 40], ['rsi', '<=', 65]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['rsi', '>=', 35], ['rsi', '<=', 60]], exit: EX_ATR15, cooldownH: 12,
     desc: 'L-engrsi girişleri, ATR stopu: SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
+  // [2026-12-01 hourly] Lab refill (1 slot): engulf + ATR15 leads (L-engatr PF 1.57); adding BTC filter or a farther TP
+  // hurt it (L-engbtcatr PF 0.65, L-engatr2 retired) → keep the exit, filter for stronger candles (volume + range side).
+  { id: 'L-engvr', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.6], ['rng', '>=', 0.6]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.6], ['rng', '<=', 0.4]], exit: EX_ATR15, cooldownH: 12,
+    desc: 'L-engatr + güçlü hacim (vr ≥ 1,6) ve fiyat aralığın doğru yarısında; ATR stopu: SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
