@@ -26,6 +26,7 @@ jobs:
         run: |
           mkdir -p bt/out
           node bt/backtest.js bt/data bt/out > bt/out/run.log 2>&1 || echo "BACKTEST FAILED" >> bt/out/run.log
+          BT_SET=stopgrid node bt/backtest.js bt/data bt/out > bt/out/stopgrid.log 2>&1 || echo "STOPGRID FAILED" >> bt/out/run.log
           ls bt/data | head -3 >> bt/out/run.log; ls bt/data | wc -l >> bt/out/run.log
           tail -3 bt/out/run.log
       - name: Commit results

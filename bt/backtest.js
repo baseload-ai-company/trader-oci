@@ -9,7 +9,9 @@ const path = require('path');
 process.env.TRADER_DATA = process.env.TRADER_DATA || fs.mkdtempSync(path.join(require('os').tmpdir(), 'bt-'));
 const { _test } = require('../src/engine');
 const { ALL_STRATEGIES, matches, exitFor } = require('../src/strategies');
-const { CANDIDATES } = require('./candidates');
+const SET = process.env.BT_SET || 'candidates';
+const { CANDIDATES, ENTRY } = require(`./${SET}`);
+const OUT = SET === 'candidates' ? 'results' : SET;
 
 const [dataDir = 'bt/data', outDir = 'bt/out'] = process.argv.slice(2);
 const FEE = 0.0005, SLIP = 0.0005, NOTIONAL = 6, TOPN = 10, MINQV = 50e6, H = 3.6e6, M5 = 3e5;
@@ -81,7 +83,7 @@ function exitTrade(s, dir, entry, slPct, tpPct, holdH, mi0, t0) {
   return null; // still open at data end: dropped
 }
 
-const strategies = [...ALL_STRATEGIES.map((x) => ({ ...x, base: true })), ...CANDIDATES];
+const strategies = [...ALL_STRATEGIES.filter((x) => !ENTRY || Object.values(ENTRY).includes(x.id)).map((x) => ({ ...x, base: true })), ...CANDIDATES];
 const trades = Object.fromEntries(strategies.map((x) => [x.id, []]));
 const lastEntry = {}, openUntil = {};
 const btcM = D.BTCUSDT.m5;
@@ -125,10 +127,23 @@ const rows = strategies.map((st) => {
 });
 fs.mkdirSync(outDir, { recursive: true });
 const range = `${new Date(t0).toISOString().slice(0, 10)} – ${new Date(tEnd).toISOString().slice(0, 10)}`;
-fs.writeFileSync(path.join(outDir, 'results.json'), JSON.stringify({ range, symbols: live.length, scans, rows }, null, 1));
+fs.writeFileSync(path.join(outDir, `${OUT}.json`), JSON.stringify({ range, symbols: live.length, scans, rows }, null, 1));
 const fmt = (x) => `${x.n} | ${x.pf} | ${x.net}`;
 const md = [`# Lab backtest ${range}`, '', `Semboller: ${live.length}, tarama: ${scans} (5 dk). IS < 2026-11-01 ≤ OOS. Net USDT, 6 USDT notional, ücret + kayma dahil.`, '',
   '| id | aile | tümü n | PF | net | IS n | PF | net | OOS n | PF | net |', '|---|---|---|---|---|---|---|---|---|---|---|',
   ...rows.sort((a, b) => (a.family > b.family ? -1 : a.family < b.family ? 1 : b.all.pf - a.all.pf)).map((r) => `| ${r.id} | ${r.family} | ${fmt(r.all)} | ${fmt(r.is)} | ${fmt(r.oos)} |`)].join('\n');
-fs.writeFileSync(path.join(outDir, 'results.md'), md + '\n');
+let extra = '';
+if (ENTRY) { // per entry family: live exit vs best exit chosen on in-sample only, then its out-of-sample result
+  const by = Object.fromEntries(rows.map((r) => [r.id, r]));
+  extra = ['', '## Giriş başına: canlı çıkış vs IS’de seçilen en iyi stop (n ≥ 30)', '', '| giriş | canlı strateji | canlı çıkış IS PF | OOS PF | en iyi (IS) | IS n | IS PF | OOS n | OOS PF | OOS net |', '|---|---|---|---|---|---|---|---|---|---|',
+    ...Object.entries(ENTRY).map(([fam, id]) => {
+      const base = by[id];
+      const g = rows.filter((r) => r.family === fam && r.is.n >= 30).sort((a, b) => b.is.pf - a.is.pf)[0];
+      return `| ${fam} | ${id} | ${base.is.pf} | ${base.oos.pf} | ${g ? g.id.replace(`G-${fam}-`, '') : '-'} | ${g ? g.is.n : '-'} | ${g ? g.is.pf : '-'} | ${g ? g.oos.n : '-'} | ${g ? g.oos.pf : '-'} | ${g ? g.oos.net : '-'} |`;
+    }),
+    '', '## Stop katı (k) × TP katı (m): tüm girişler birlikte PF (tüm dönem)', '', '| k | m=1 | m=1.5 | m=2 | m=3 |', '|---|---|---|---|---|',
+    ...[1, 1.5, 2, 2.5, 3].map((k) => `| ${k} | ${[1, 1.5, 2, 3].map((m) => stats(rows.filter((r) => r.id.endsWith(`-k${k}-m${m}`)).flatMap((r) => trades[r.id])).pf).join(' | ')} |`)].join('\n');
+}
+fs.writeFileSync(path.join(outDir, `${OUT}.md`), md + extra + '\n');
+console.log(extra);
 console.log(md);
