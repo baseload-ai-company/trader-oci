@@ -1044,6 +1044,58 @@
    "desc": "Likidite avı (sweep) trend yönünde: 1s iğne önceki 24 saatin dibini/tepesini aldı, kapanış seviyenin içinde, EMA50 aynı yönde; geniş stop SL = ATR1h ×1,5 (1,2–4 %), TP = 2×SL"
   },
   {
+   "id": "L-engatr4h",
+   "family": "lab",
+   "all": {
+    "n": 785,
+    "pf": 0.86,
+    "net": -12.388,
+    "wr": 0.42,
+    "ev": -0.0158
+   },
+   "is": {
+    "n": 589,
+    "pf": 0.81,
+    "net": -11.007,
+    "wr": 0.41,
+    "ev": -0.0187
+   },
+   "oos": {
+    "n": 196,
+    "pf": 0.96,
+    "net": -1.381,
+    "wr": 0.46,
+    "ev": -0.007
+   },
+   "desc": "L-engatr girişleri, kısa tutma: SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, en çok 4 saat"
+  },
+  {
+   "id": "L-btcrsi",
+   "family": "lab",
+   "all": {
+    "n": 1252,
+    "pf": 0.9,
+    "net": -13.178,
+    "wr": 0.37,
+    "ev": -0.0105
+   },
+   "is": {
+    "n": 976,
+    "pf": 0.9,
+    "net": -9.345,
+    "wr": 0.38,
+    "ev": -0.0096
+   },
+   "oos": {
+    "n": 276,
+    "pf": 0.89,
+    "net": -3.833,
+    "wr": 0.34,
+    "ev": -0.0139
+   },
+   "desc": "L-btcwide girişleri + RSI(14) aşırı değil (long ≤ 70, short ≥ 30); geniş stop SL = ATR1h ×1,5 (1,2–4 %), TP = 2×SL"
+  },
+  {
    "id": "S-sw24-std",
    "family": "sweep",
    "all": {
