@@ -119,6 +119,11 @@ const STRATEGIES = [
   // Plain, counter-trend, RSI, volume and confirmed (swC) sweeps all PF 0.66–0.92. Takes the slot of L-tfwide (bt PF 0.80).
   { id: 'L-sweeptr', long: [['sw24', '==', 1], ['ema50', '==', 1]], short: [['sw24', '==', -1], ['ema50', '==', -1]], exit: EX_WIDE, cooldownH: 12,
     desc: 'Likidite avı (sweep) trend yönünde: 1s iğne önceki 24 saatin dibini/tepesini aldı, kapanış seviyenin içinde, EMA50 aynı yönde; geniş stop SL = ATR1h ×1,5 (1,2–4 %), TP = 2×SL' },
+  // [Opus 5.5 — 2026-12-01 hourly] Lab refill (1 slot): active L-engatr (n 23, PF 1.54) — of its 12 real trades, 4 ran to
+  // the 8 h time exit for net −0.40 USDT (3 of them losers): the signal fades if TP is not reached early. Same entry and
+  // ATR15 stop, max hold cut to 4 h. Farther TP (L-engatr2) and nearer TP on the fixed stop (L-engnear) are retired.
+  { id: 'L-engatr4h', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2]], exit: { sl_atr_k: 1.5, sl_min: 1.5, sl_max: 15, tp_mult: 1.5, max_hold_h: 4 }, cooldownH: 12,
+    desc: 'L-engatr girişleri, kısa tutma: SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, en çok 4 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
