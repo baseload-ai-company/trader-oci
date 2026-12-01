@@ -1,0 +1,37 @@
+name: lab-backtest
+# Offline lab backtest on archived Binance klines (data.binance.vision). Runs on pushes that touch the backtest or the
+# strategy code on claude/* branches and on demand; commits bt/out/ (results.md, results.json, run.log) back to the branch.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['bt/**', 'src/extra.js', 'src/strategies.js', '.github/workflows/backtest.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/cache@v4
+        with:
+          path: bt/data
+          key: klines-${{ hashFiles('bt/symbols.txt', 'bt/fetch.sh') }}
+      - name: Fetch klines
+        run: bash bt/fetch.sh bt/data 2>&1 | tail -5
+      - name: Backtest
+        run: |
+          mkdir -p bt/out
+          node bt/backtest.js bt/data bt/out > bt/out/run.log 2>&1 || echo "BACKTEST FAILED" >> bt/out/run.log
+          ls bt/data | head -3 >> bt/out/run.log; ls bt/data | wc -l >> bt/out/run.log
+          tail -3 bt/out/run.log
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bt/out
+          git diff --cached --quiet && echo "no change" || (git commit -m "bt: backtest results [skip ci]" && git push)

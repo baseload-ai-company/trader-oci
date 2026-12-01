@@ -1,5 +1,5 @@
 // Extra indicators for the strategy lab (completed 1h bars only): MACD(12,26,9), RSI(14), EMA50 side, Supertrend(10,3),
-// price action (engulfing, pin bar, 24h breakout, inside bar) and multi-timeframe 4h trend built from the same 1h bars.
+// price action (engulfing, pin bar, 24h breakout, inside bar, liquidity sweep) and multi-timeframe 4h trend built from the same 1h bars.
 const ema = (xs, n) => { const k = 2 / (n + 1); const o = [xs[0]]; for (let i = 1; i < xs.length; i++) o.push(xs[i] * k + o[i - 1] * (1 - k)); return o; };
 const r2 = (x) => Math.round(x * 100) / 100;
 
@@ -42,6 +42,30 @@ function priceAction(done) {
   return { engulf, pin, brk, inside };
 }
 
+// Liquidity sweep on the last completed 1h bar: the wick takes out the high/low of the previous N bars (stops resting
+// there) but the close comes back inside the level. +1 = sell-side sweep (low taken, close above it: long setup),
+// -1 = buy-side sweep (high taken, close below it: short setup); both sides swept = 0. swD = wick depth beyond the level (%),
+// swW = rejection wick share of the bar range (0–1), swC = confirmed sweep: previous bar swept N = 24 and this bar closed
+// beyond the sweep bar's other extreme (SMC-style shift after the sweep).
+function sweep(done) {
+  const n = done.length;
+  const lvl = (end, N) => { const w = done.slice(end - N, end); return { hi: Math.max(...w.map((k) => +k[2])), lo: Math.min(...w.map((k) => +k[3])) }; };
+  const side = (i, N) => {
+    const o = +done[i][1], h = +done[i][2], l = +done[i][3], c = +done[i][4], { hi, lo } = lvl(i, N);
+    const bull = l < lo && c > lo, bear = h > hi && c < hi;
+    if (bull === bear) return { d: 0 };
+    const r = h - l || 1e-12;
+    return bull ? { d: 1, dep: ((lo - l) / lo) * 100, w: (Math.min(o, c) - l) / r } : { d: -1, dep: ((h - hi) / hi) * 100, w: (h - Math.max(o, c)) / r };
+  };
+  const s24 = side(n - 1, 24), s12 = side(n - 1, 12), p24 = side(n - 2, 24);
+  const x = s24.d ? s24 : s12;
+  const ph = +done[n - 2][2], pl = +done[n - 2][3], c = +done[n - 1][4];
+  return {
+    sw24: s24.d, sw12: s12.d, swD: x.d ? r2(x.dep) : 0, swW: x.d ? r2(x.w) : 0,
+    swC: p24.d === 1 && c > ph ? 1 : p24.d === -1 && c < pl ? -1 : 0,
+  };
+}
+
 // 4h bars aggregated from the 1h bars (aligned to the latest bar); trend = 4h close vs EMA9 of 4h closes, plus 4h change.
 function mtf(done) {
   const n = done.length, k4 = [];
@@ -69,5 +93,6 @@ module.exports = function extra(done, last) {
     ...supertrend(done),
     ...priceAction(done),
     ...mtf(done),
+    ...sweep(done),
   };
 };
