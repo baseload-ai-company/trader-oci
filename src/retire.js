@@ -6,7 +6,8 @@ const db = require('./store');
 const RULE = { maxLosers: 7, pf: 1.0, cap: 15 };
 
 // Retired by hand to keep the lab at RULE.cap (27 Nov: L-stfade PF 0, L-atrfit PF 0.24 — slots go to L-atr15 / L-engatr).
-const MANUAL = ['L-stfade', 'L-atrfit'];
+// 1 Dec: L-tfwide (live n 3, PF 0; offline backtest n 774, PF 0.80) gives its slot to L-sweeptr.
+const MANUAL = ['L-stfade', 'L-atrfit', 'L-tfwide'];
 const retiredIds = () => [...new Set([...Object.keys(db.read('retired.json', {})), ...MANUAL])];
 
 function retire(active) {

@@ -2,6 +2,8 @@
 // Fields: px ch24 ch4h ch1h (%) atr1h (%) vr (x) rng (0–1) fund (%) qvM (M USDT) emaX emaT allig bbp bbw (%)
 // macdH (bp) macdX (±1 cross) rsi (0–100) ema50 (±1 side) stDir stFlip (Supertrend 10,3)
 // price action: engulf pin brk (±1) inside (1); multi-timeframe: tf4h (±1 vs 4h EMA9) tf4hUp (±1, 2 rising/falling 4h bars); btc.<field> for BTC.
+// liquidity sweep: sw24 sw12 (±1: last 1h wick took the prior 24/12-bar low/high, close back inside) swD (% beyond level)
+// swW (rejection wick share 0–1) swC (±1: previous bar swept, this bar closed beyond its other extreme).
 // exit: SL = clamp(ATR1h × sl_atr_k, sl_min, sl_max) %, TP = SL × tp_mult, max_hold_h hours.
 const MOM_L = [['ch24', '>', 0], ['ch4h', '>', 0], ['ch1h', '>', 0], ['rng', '>=', 0.7], ['vr', '>=', 1.3], ['fund', '<=', 0.05], ['btc.ch1h', '>', -0.5]];
 const MOM_S = [['ch24', '<', 0], ['ch4h', '<', 0], ['ch1h', '<', 0], ['rng', '<=', 0.3], ['vr', '>=', 1.3], ['fund', '>=', -0.05], ['btc.ch1h', '<', 0.5]];
@@ -112,6 +114,11 @@ const STRATEGIES = [
   // the 4 %-capped wide stop won (L-btcwide PF 1.31) → middle ground: ATR stop out of noise but capped at 6 %, near TP.
   { id: 'L-btccap', long: [...MOM_L, ['btc.ch1h', '>', 0]], short: [...MOM_S, ['btc.ch1h', '<', 0]], exit: { sl_atr_k: 1.5, sl_min: 1.5, sl_max: 6, tp_mult: 1.5, max_hold_h: 8 }, cooldownH: 12,
     desc: 'L-btc girişleri, sınırlı ATR stopu: SL = ATR1h ×1,5 (1,5–6 %), TP = 1,5×SL, 8 saat' },
+  // [2026-12-01] Liquidity sweep family (Ali: lab had no sweep/SMC). Offline backtest bt/ (66 coins, 4 Aug – 30 Nov 2026,
+  // 5-min scan, live code): 45 sweep variants; only the trend-side sweep passed: n 184, PF 1.61 (IS Aug–Oct 1.39, OOS Nov 2.41).
+  // Plain, counter-trend, RSI, volume and confirmed (swC) sweeps all PF 0.66–0.92. Takes the slot of L-tfwide (bt PF 0.80).
+  { id: 'L-sweeptr', long: [['sw24', '==', 1], ['ema50', '==', 1]], short: [['sw24', '==', -1], ['ema50', '==', -1]], exit: EX_WIDE, cooldownH: 12,
+    desc: 'Likidite avı (sweep) trend yönünde: 1s iğne önceki 24 saatin dibini/tepesini aldı, kapanış seviyenin içinde, EMA50 aynı yönde; geniş stop SL = ATR1h ×1,5 (1,2–4 %), TP = 2×SL' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };

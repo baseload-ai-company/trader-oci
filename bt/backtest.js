@@ -1,0 +1,134 @@
+// Offline lab backtest: replays the live scanner on archived Binance klines and scores every strategy with the live code
+// (engine indicators + extra.js fields, strategies.matches/exitFor, same fees/slippage/leverage). Usage:
+//   node bt/backtest.js <dataDir> <outDir>
+// Approximations vs live (stated in the report): 5-min scan on 5m closes (live: 5-min scan on the ticker), exits replayed
+// on 5m bars (live: 1m; same-bar SL+TP = SL in both), funding = 0 and the fund filter sees 0, mover list = top 10 by |ch24|
+// inside bt/symbols.txt (live: all USDT perps), 24h quote volume from klines.
+const fs = require('fs');
+const path = require('path');
+process.env.TRADER_DATA = process.env.TRADER_DATA || fs.mkdtempSync(path.join(require('os').tmpdir(), 'bt-'));
+const { _test } = require('../src/engine');
+const { ALL_STRATEGIES, matches, exitFor } = require('../src/strategies');
+const { CANDIDATES } = require('./candidates');
+
+const [dataDir = 'bt/data', outDir = 'bt/out'] = process.argv.slice(2);
+const FEE = 0.0005, SLIP = 0.0005, NOTIONAL = 6, TOPN = 10, MINQV = 50e6, H = 3.6e6, M5 = 3e5;
+const SPLIT = Date.UTC(2026, 10, 1); // in-sample < 1 Nov 2026 <= out-of-sample
+
+function load(sym, iv) {
+  const rows = new Map();
+  for (const f of fs.readdirSync(dataDir).filter((x) => x.startsWith(`${sym}-${iv}-`)).sort()) {
+    for (const ln of fs.readFileSync(path.join(dataDir, f), 'utf8').split('\n')) {
+      const c = ln.split(',');
+      if (c.length < 8 || !/^\d+$/.test(c[0])) continue;
+      const t = +c[0];
+      rows.set(t > 1e14 ? Math.floor(t / 1000) : t, [t > 1e14 ? Math.floor(t / 1000) : t, c[1], c[2], c[3], c[4], c[5], 0, c[7]]);
+    }
+  }
+  return [...rows.values()].sort((a, b) => a[0] - b[0]);
+}
+
+const syms = fs.readFileSync(path.join(__dirname, 'symbols.txt'), 'utf8').split(/\s+/).filter(Boolean);
+const D = {};
+for (const s of syms) {
+  const h1 = load(s, '1h'), m5 = load(s, '5m');
+  if (h1.length < 80 || m5.length < 300) continue;
+  D[s] = { h1, m5, hIdx: new Map(h1.map((k, i) => [k[0], i])), mIdx: new Map(m5.map((k, i) => [k[0], i])) };
+}
+const live = Object.keys(D);
+console.log(`symbols with data: ${live.length}/${syms.length}`);
+if (!D.BTCUSDT) throw new Error('BTCUSDT data missing');
+
+const rd = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
+// Snapshot of one symbol at scan time t (t = open time of the 5m bar that just closed + 5 min).
+function snap(s, t, full = true) {
+  const d = D[s];
+  const hourOpen = Math.floor(t / H) * H; // forming hour
+  const hi = d.hIdx.get(hourOpen - H); // last completed hour
+  if (hi == null || hi < 60) return null;
+  const done = d.h1.slice(hi - 59, hi + 1);
+  const mi = d.mIdx.get(t - M5);
+  if (mi == null) return null;
+  const last = +d.m5[mi][4];
+  const back = d.mIdx.get(t - 24 * H - M5);
+  if (back == null) return null;
+  let qvRoll = 0;
+  for (let j = Math.max(0, mi - 287); j <= mi; j++) qvRoll += +d.m5[j][7];
+  const ch24 = rd((last / +d.m5[back][4] - 1) * 100);
+  if (!full) return { s, ch24, qv24: qvRoll };
+  const cl = done.map((x) => +x[4]), n = cl.length;
+  let tr = 0;
+  for (let i = n - 14; i < n; i++) { const h = +done[i][2], l = +done[i][3], pc = +done[i - 1][4]; tr += Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc)) / pc; }
+  const qv = done.map((x) => +x[7]);
+  const qv24 = qv.slice(-25, -1), avgQv = qv24.reduce((a, b) => a + b, 0) / qv24.length;
+  let hi24 = -Infinity, lo24 = Infinity;
+  for (let j = Math.max(0, mi - 287); j <= mi; j++) { hi24 = Math.max(hi24, +d.m5[j][2]); lo24 = Math.min(lo24, +d.m5[j][3]); }
+  return {
+    s, px: last, mark: last, ch24, ch4h: rd((last / cl[n - 4] - 1) * 100), ch1h: rd((last / cl[n - 1] - 1) * 100),
+    atr1h: rd((tr / 14) * 100), vr: rd(qv[n - 1] / avgQv), rng: rd(hi24 > lo24 ? (last - lo24) / (hi24 - lo24) : 0.5), fund: 0, qv24: qvRoll,
+    ..._test.indicators(done, last), mi,
+  };
+}
+
+function exitTrade(s, dir, entry, slPct, tpPct, holdH, mi0, t0) {
+  const m = D[s].m5, sl = entry * (1 - (dir * slPct) / 100), tp = entry * (1 + (dir * tpPct) / 100);
+  for (let j = mi0 + 1; j < m.length; j++) {
+    const ot = m[j][0], o = +m[j][1], h = +m[j][2], l = +m[j][3];
+    if (ot - t0 >= holdH * H) return { px: o, why: 'SÜRE', t: ot };
+    if (dir === 1 ? l <= sl : h >= sl) return { px: (dir === 1 ? o <= sl : o >= sl) ? o : sl, why: 'STOP', t: ot };
+    if (dir === 1 ? h >= tp : l <= tp) return { px: (dir === 1 ? o >= tp : o <= tp) ? o : tp, why: 'TP', t: ot };
+  }
+  return null; // still open at data end: dropped
+}
+
+const strategies = [...ALL_STRATEGIES.map((x) => ({ ...x, base: true })), ...CANDIDATES];
+const trades = Object.fromEntries(strategies.map((x) => [x.id, []]));
+const lastEntry = {}, openUntil = {};
+const btcM = D.BTCUSDT.m5;
+const t0 = btcM[0][0] + 26 * H + 60 * H, tEnd = btcM[btcM.length - 1][0];
+let scans = 0;
+for (let t = Math.ceil(t0 / M5) * M5; t <= tEnd; t += M5) {
+  const btc = snap('BTCUSDT', t);
+  if (!btc) continue;
+  const market = [];
+  for (const s of live) { if (s === 'BTCUSDT') continue; const x = snap(s, t, false); if (x && x.qv24 >= MINQV) market.push(x); }
+  market.sort((a, b) => Math.abs(b.ch24) - Math.abs(a.ch24));
+  scans++;
+  for (const m of market.slice(0, TOPN).map((x) => snap(x.s, t)).filter(Boolean)) {
+    for (const st of strategies) {
+      const side = matches(st.long, m, btc) ? 1 : matches(st.short, m, btc) ? -1 : 0;
+      if (!side) continue;
+      const k = `${st.id}|${m.s}`;
+      if (lastEntry[k] && t - lastEntry[k] < Math.max(st.cooldownH || 0, 1) * H) continue;
+      if (openUntil[k] && openUntil[k] > t) continue;
+      const ex = exitFor(st.exit, m.atr1h);
+      const entry = m.mark * (1 + side * SLIP);
+      const x = exitTrade(m.s, side, entry, ex.sl_pct, ex.tp_pct, ex.max_hold_h, m.mi, t);
+      lastEntry[k] = t;
+      if (!x) continue;
+      openUntil[k] = x.t;
+      const px = x.px * (1 - side * SLIP), qty = NOTIONAL / entry;
+      const net = qty * (px - entry) * side - NOTIONAL * FEE - qty * px * FEE;
+      trades[st.id].push({ s: m.s, side, t, closed: x.t, why: x.why, net, sl: ex.sl_pct });
+    }
+  }
+}
+console.log(`scans: ${scans}`);
+
+function stats(ts) {
+  const w = ts.filter((x) => x.net > 0).reduce((a, x) => a + x.net, 0), l = -ts.filter((x) => x.net <= 0).reduce((a, x) => a + x.net, 0);
+  return { n: ts.length, pf: l > 0 ? rd(w / l) : w > 0 ? 99 : 0, net: rd(w - l, 3), wr: ts.length ? rd(ts.filter((x) => x.net > 0).length / ts.length) : 0, ev: ts.length ? rd((w - l) / ts.length, 4) : 0 };
+}
+const rows = strategies.map((st) => {
+  const ts = trades[st.id];
+  return { id: st.id, family: st.family || (st.base ? 'lab' : 'sweep'), all: stats(ts), is: stats(ts.filter((x) => x.t < SPLIT)), oos: stats(ts.filter((x) => x.t >= SPLIT)), desc: st.desc };
+});
+fs.mkdirSync(outDir, { recursive: true });
+const range = `${new Date(t0).toISOString().slice(0, 10)} – ${new Date(tEnd).toISOString().slice(0, 10)}`;
+fs.writeFileSync(path.join(outDir, 'results.json'), JSON.stringify({ range, symbols: live.length, scans, rows }, null, 1));
+const fmt = (x) => `${x.n} | ${x.pf} | ${x.net}`;
+const md = [`# Lab backtest ${range}`, '', `Semboller: ${live.length}, tarama: ${scans} (5 dk). IS < 2026-11-01 ≤ OOS. Net USDT, 6 USDT notional, ücret + kayma dahil.`, '',
+  '| id | aile | tümü n | PF | net | IS n | PF | net | OOS n | PF | net |', '|---|---|---|---|---|---|---|---|---|---|---|',
+  ...rows.sort((a, b) => (a.family > b.family ? -1 : a.family < b.family ? 1 : b.all.pf - a.all.pf)).map((r) => `| ${r.id} | ${r.family} | ${fmt(r.all)} | ${fmt(r.is)} | ${fmt(r.oos)} |`)].join('\n');
+fs.writeFileSync(path.join(outDir, 'results.md'), md + '\n');
+console.log(md);
