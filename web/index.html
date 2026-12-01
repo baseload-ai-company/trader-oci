@@ -106,7 +106,7 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#18202f}
 .rail::-webkit-scrollbar,html::-webkit-scrollbar,.feed::-webkit-scrollbar,.modal .card::-webkit-scrollbar{width:8px;height:8px}
 .rail::-webkit-scrollbar-track,html::-webkit-scrollbar-track,.feed::-webkit-scrollbar-track,.modal .card::-webkit-scrollbar-track{background:transparent}
 .rail::-webkit-scrollbar-thumb,html::-webkit-scrollbar-thumb,.feed::-webkit-scrollbar-thumb,.modal .card::-webkit-scrollbar-thumb{background:#2a3346;border-radius:4px}
-@media(min-width:1101px){.hero5{grid-template-columns:1.2fr 1fr 1fr 1fr 1fr}}
+.hero6{grid-template-columns:repeat(3,1fr)}@media(min-width:1750px){.hero6{grid-template-columns:1.15fr repeat(5,1fr)}}@media(max-width:900px){.hero6{grid-template-columns:1fr 1fr}}
 .c24h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-4px 0 8px}.c24now{flex:1;min-width:240px;font-size:13px}.c24p{margin:0;padding:4px 12px;font-size:12px}
 .c24c{display:flex;flex-wrap:wrap;gap:5px;width:100%}.chip{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);cursor:pointer;transition:all .2s}.chip:hover{color:var(--tx)}.chip.on{color:#0b0e13;background:var(--c);border-color:var(--c);font-weight:600}
 /* ---- v2 (30 Kas): sıralanabilir/filtrelenebilir tablolar, treemap, animasyonlar ---- */
@@ -191,11 +191,12 @@ main [data-view]:not([hidden]){animation:rise .55s cubic-bezier(.2,.8,.2,1) both
 <main>
   <div id="err"></div>
 
-  <section class="hero hero5" id="sec-ozet" data-view="ozet">
+  <section class="hero hero6" id="sec-ozet" data-view="ozet">
     <div class="card"><div class="lbl">Net kâr</div><div class="big" id="kNet">—</div><div class="sub" id="kNetSub"></div></div>
     <div class="card"><div class="lbl">Getiri</div><div class="big" id="kRet">—</div><div class="sub" id="kRetSub"></div></div>
     <div class="card"><div class="lbl">Equity</div><div class="big" id="kEq">—</div><div class="sub" id="kEqSub"></div></div>
-    <div class="card"><div class="lbl">Profit factor</div><div class="big" id="kPf">—</div><div class="bar"><i id="kWsrBar" style="width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)"></i></div><div class="sub" id="kPfSub"></div></div>
+    <div class="card"><div class="lbl">Profit factor · aktif strateji</div><div class="big" id="kPfA">—</div><div class="bar"><i id="kWsrBarA" style="width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)"></i></div><div class="sub" id="kPfSubA"></div></div>
+    <div class="card"><div class="lbl">Profit factor · tüm cüzdan</div><div class="big" id="kPf">—</div><div class="bar"><i id="kWsrBar" style="width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)"></i></div><div class="sub" id="kPfSub"></div></div>
     <div class="card"><div class="lbl">EV · aktif strateji (USDT/işlem)</div><div class="big" id="kEv">—</div><div class="sub" id="kEvSub"></div></div>
   </section>
 
@@ -410,9 +411,14 @@ function render(d) {
     $('kRetSub').textContent = `başlangıç kasası ${f(st.startWallet)} USDT · ${f((Date.now() - st.createdAt) / 864e5, 1)} gün`;
     countUp($('kEq'), eqLast, (x) => f(x, 4), '', '<span class="u">USDT</span>');
     $('kEqSub').textContent = `nakit ${f(st.wallet, 4)} USDT · ${d.open.length} açık pozisyon`;
-    if (S.pf == null || S.pf === Infinity) $('kPf').innerHTML = S.pf == null ? '—' : '∞'; else countUp($('kPf'), S.pf, (x) => f(x, 3));
-    requestAnimationFrame(() => { $('kWsrBar').style.width = (S.wsr ?? 0) + '%'; });
-    $('kPfSub').textContent = `WSR ${f(S.wsr, 1)} % · BSR ${f(S.bsr, 1)} %`;
+    // PF kartı ikiye bölündü (Ali, 1 Ara): A = yalnız aktif strateji, tüm = cüzdandaki bütün işlemler.
+    const pfCard = (X, sfx, note) => {
+      if (X.pf == null || X.pf === Infinity) $('kPf' + sfx).innerHTML = X.pf == null ? '—' : '∞'; else countUp($('kPf' + sfx), X.pf, (x) => f(x, 3));
+      requestAnimationFrame(() => { $('kWsrBar' + sfx).style.width = (X.wsr ?? 0) + '%'; });
+      $('kPfSub' + sfx).textContent = `WSR ${f(X.wsr, 1)} % · BSR ${f(X.bsr, 1)} % · ${X.n} işlem${note}`;
+    };
+    pfCard(stats(tr.filter((t) => t.strategy === st.version)), 'A', ` · ${st.version}`);
+    pfCard(S, '', ` · ${new Set(tr.map((t) => t.strategy)).size} strateji`);
     const evW = (d.skipped || []).filter((t) => t.strategy === st.version).sort((a, b) => a.closedAt - b.closedAt).slice(-20);
     const evK = evW.length ? evW.reduce((a, t) => a + t.net, 0) / evW.length : null;
     countUp($('kEv'), evK, (x) => sg(x, 4), `<span class="${cls(evK)}">`, '</span><span class="u">USDT</span>');
