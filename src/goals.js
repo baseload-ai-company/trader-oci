@@ -38,4 +38,5 @@ module.exports = {
   'L-tfwide': 'EMA kesişimi ailesinde (L-tfema PF 1.41) sınırsız ATR stopu kaybediyor (L-tfatr PF 0.93); BTC momentumunda kazanan sınırlı geniş stopu (L-btcwide PF 1.57) bu girişte denemek.',
   'L-engrsiatr': 'RSI filtreli yutan mum (L-engrsi) kayıplarının %75 kadarı 15 dakikada stop oldu; lider L-engatr (PF 1.67) ATR stopunu bu girişe taşımak.',
   'L-engvr': 'Lider L-engatr (PF 1.57) kayıplarını zayıf teyitli mumlardan ayıklamak: daha güçlü hacim (vr ≥ 1,6) ve aralık konumu teyidi; çıkış aynı (ATR15).',
+  'L-btccap': 'L-btc (n 81) kayıplarının %51.8 kadarı 15 dakikada stop oluyor; sınırsız ATR stopu kaybetti (L-btcatr PF 0.80), 4 % tavanlı geniş stop kazandı (L-btcwide PF 1.31) → ATR stopunu 6 % tavanla denemek.',
 };

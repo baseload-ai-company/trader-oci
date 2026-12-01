@@ -107,6 +107,11 @@ const STRATEGIES = [
   // hurt it (L-engbtcatr PF 0.65, L-engatr2 retired) → keep the exit, filter for stronger candles (volume + range side).
   { id: 'L-engvr', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.6], ['rng', '>=', 0.6]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.6], ['rng', '<=', 0.4]], exit: EX_ATR15, cooldownH: 12,
     desc: 'L-engatr + güçlü hacim (vr ≥ 1,6) ve fiyat aralığın doğru yarısında; ATR stopu: SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
+  // [2026-12-01 hourly] Lab refill (1 slot): BTC-filtered momentum has the most trades (L-btc n 81, PF 1.19) but 51.8 % of
+  // its losses stop within 15 min (fixed ~2.4 % stop); the uncapped ATR15 stop lost on it (L-btcatr PF 0.80, big losses),
+  // the 4 %-capped wide stop won (L-btcwide PF 1.31) → middle ground: ATR stop out of noise but capped at 6 %, near TP.
+  { id: 'L-btccap', long: [...MOM_L, ['btc.ch1h', '>', 0]], short: [...MOM_S, ['btc.ch1h', '<', 0]], exit: { sl_atr_k: 1.5, sl_min: 1.5, sl_max: 6, tp_mult: 1.5, max_hold_h: 8 }, cooldownH: 12,
+    desc: 'L-btc girişleri, sınırlı ATR stopu: SL = ATR1h ×1,5 (1,5–6 %), TP = 1,5×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
