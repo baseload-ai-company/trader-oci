@@ -10,6 +10,8 @@ process.env.TRADER_DATA = process.env.TRADER_DATA || fs.mkdtempSync(path.join(re
 const { _test } = require('../src/engine');
 const { ALL_STRATEGIES, matches, exitFor } = require('../src/strategies');
 const { CANDIDATES } = require('./candidates');
+const regime = require('../src/regime');
+const zlib = require('zlib');
 
 const [dataDir = 'bt/data', outDir = 'bt/out'] = process.argv.slice(2);
 const FEE = 0.0005, SLIP = 0.0005, NOTIONAL = 6, TOPN = 10, MINQV = 50e6, H = 3.6e6, M5 = 3e5;
@@ -85,11 +87,18 @@ const strategies = [...ALL_STRATEGIES.map((x) => ({ ...x, base: true })), ...CAN
 const trades = Object.fromEntries(strategies.map((x) => [x.id, []]));
 const lastEntry = {}, openUntil = {};
 const btcM = D.BTCUSDT.m5;
+const rgCache = new Map();
+function btcRegime(t) { // BTC regime from the last 200 completed 1h bars (no look-ahead)
+  const ho = Math.floor(t / H) * H;
+  if (!rgCache.has(ho)) { const i = D.BTCUSDT.hIdx.get(ho - H); rgCache.set(ho, i == null || i < 199 ? null : regime.features(D.BTCUSDT.h1.slice(i - 199, i + 1))); }
+  return rgCache.get(ho);
+}
 const t0 = btcM[0][0] + 26 * H + 60 * H, tEnd = btcM[btcM.length - 1][0];
 let scans = 0;
 for (let t = Math.ceil(t0 / M5) * M5; t <= tEnd; t += M5) {
   const btc = snap('BTCUSDT', t);
   if (!btc) continue;
+  const rg = btcRegime(t);
   const market = [];
   for (const s of live) { if (s === 'BTCUSDT') continue; const x = snap(s, t, false); if (x && x.qv24 >= MINQV) market.push(x); }
   market.sort((a, b) => Math.abs(b.ch24) - Math.abs(a.ch24));
@@ -109,7 +118,7 @@ for (let t = Math.ceil(t0 / M5) * M5; t <= tEnd; t += M5) {
       openUntil[k] = x.t;
       const px = x.px * (1 - side * SLIP), qty = NOTIONAL / entry;
       const net = qty * (px - entry) * side - NOTIONAL * FEE - qty * px * FEE;
-      trades[st.id].push({ s: m.s, side, t, closed: x.t, why: x.why, net, sl: ex.sl_pct });
+      trades[st.id].push({ s: m.s, side, t, closed: x.t, why: x.why, net, sl: ex.sl_pct, rg, c: { atr1h: m.atr1h, ch24: m.ch24, ema50: m.ema50, tf4h: m.tf4h } });
     }
   }
 }
@@ -131,4 +140,7 @@ const md = [`# Lab backtest ${range}`, '', `Semboller: ${live.length}, tarama: $
   '| id | aile | tümü n | PF | net | IS n | PF | net | OOS n | PF | net |', '|---|---|---|---|---|---|---|---|---|---|---|',
   ...rows.sort((a, b) => (a.family > b.family ? -1 : a.family < b.family ? 1 : b.all.pf - a.all.pf)).map((r) => `| ${r.id} | ${r.family} | ${fmt(r.all)} | ${fmt(r.is)} | ${fmt(r.oos)} |`)].join('\n');
 fs.writeFileSync(path.join(outDir, 'results.md'), md + '\n');
+// Per-trade dump for the regime study (bt/regime.js): lab strategies only (retired included), regime at entry.
+const dump = strategies.filter((x) => x.base).flatMap((st) => trades[st.id].map((x) => [st.id, x.side, x.t, x.closed, rd(x.net, 5), x.s, x.rg, x.c]));
+fs.writeFileSync(path.join(outDir, 'trades.json.gz'), zlib.gzipSync(JSON.stringify(dump)));
 console.log(md);
