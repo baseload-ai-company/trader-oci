@@ -98,6 +98,11 @@ const STRATEGIES = [
   // → test the capped wide stop on L-tfema entries.
   { id: 'L-tfwide', long: [['tf4h', '==', 1], ['emaX', '==', 1], ['ema50', '==', 1]], short: [['tf4h', '==', -1], ['emaX', '==', -1], ['ema50', '==', -1]], exit: EX_WIDE, cooldownH: 12,
     desc: 'L-tfema girişleri, geniş stop: SL = ATR1h ×1,5 (1,2–4 %), TP = 2×SL, 12 saat' },
+  // [2026-12-01 06:00] Lab refill (1 slot): the RSI filter on engulf loses only to stop noise (L-engrsi: 75 % of losses
+  // stopped within 15 min, fixed 2.5 % stop), while the ATR15 stop made engulf the lab leader (L-engatr PF 1.67)
+  // → test the RSI-filtered engulf entry with the ATR15 stop.
+  { id: 'L-engrsiatr', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['rsi', '>=', 40], ['rsi', '<=', 65]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['rsi', '>=', 35], ['rsi', '<=', 60]], exit: EX_ATR15, cooldownH: 12,
+    desc: 'L-engrsi girişleri, ATR stopu: SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };

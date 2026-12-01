@@ -36,4 +36,5 @@ module.exports = {
   'L-engatr2': 'Aktif L-engatr kazançları kayıplardan büyük (WSR %75.5); hedefi 2×SL düzeyine uzatıp kazancı büyütmek.',
   'L-engbtcwide': 'BTC filtreli momentumda sınırlı geniş stop kazandı (L-btcwide PF 2.31), sınırsız ATR stopu kaybetti (L-btcatr PF 0.80); bu stopu yutan mum + BTC girişinde (L-engbtc PF 2.77) denemek.',
   'L-tfwide': 'EMA kesişimi ailesinde (L-tfema PF 1.41) sınırsız ATR stopu kaybediyor (L-tfatr PF 0.93); BTC momentumunda kazanan sınırlı geniş stopu (L-btcwide PF 1.57) bu girişte denemek.',
+  'L-engrsiatr': 'RSI filtreli yutan mum (L-engrsi) kayıplarının %75 kadarı 15 dakikada stop oldu; lider L-engatr (PF 1.67) ATR stopunu bu girişe taşımak.',
 };
