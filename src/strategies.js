@@ -124,6 +124,11 @@ const STRATEGIES = [
   // ATR15 stop, max hold cut to 4 h. Farther TP (L-engatr2) and nearer TP on the fixed stop (L-engnear) are retired.
   { id: 'L-engatr4h', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2]], exit: { sl_atr_k: 1.5, sl_min: 1.5, sl_max: 15, tp_mult: 1.5, max_hold_h: 4 }, cooldownH: 12,
     desc: 'L-engatr girişleri, kısa tutma: SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, en çok 4 saat' },
+  // [Opus 5.5 — 2026-12-01 17:00] Lab refill (1 slot): the RSI-not-stretched filter lifted engulf PF 1.16 → 1.36 (L-engrsi);
+  // the BTC-filtered momentum entry is the busiest profitable family (L-btc n 89 PF 1.32, L-btcwide n 49 PF 1.45, capped
+  // wide stop wins) but enters after a strong hour → drop stretched entries (RSI > 70 long / < 30 short), keep EX_WIDE.
+  { id: 'L-btcrsi', long: [...MOM_L, ['btc.ch1h', '>', 0], ['rsi', '<=', 70]], short: [...MOM_S, ['btc.ch1h', '<', 0], ['rsi', '>=', 30]], exit: EX_WIDE, cooldownH: 12,
+    desc: 'L-btcwide girişleri + RSI(14) aşırı değil (long ≤ 70, short ≥ 30); geniş stop SL = ATR1h ×1,5 (1,2–4 %), TP = 2×SL' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
