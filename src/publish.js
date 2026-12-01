@@ -71,7 +71,7 @@ function runSummary(r) {
   return `Gördüm: ${saw}\nKarar: ${did}\nBeklenti: ${exp}`;
 }
 
-// 15m closes around each position, cached for closed trades (they never change).
+// 15m OHLC candles around each position, cached for closed trades (they never change).
 // Key includes closedAt: shadow trades of different strategies often share sym + openedAt (same scan, same ms) but close at
 // different times, so a sym|openedAt key handed one trade another trade's (shorter) chart. A closed chart is cached only once
 // its window (exit + 1 h) has fully passed, so a chart fetched right after the exit is not frozen half-empty.
@@ -82,11 +82,11 @@ async function charts(items, now) {
     const key = `${it.sym}|${it.openedAt}|${it.closedAt || 'open'}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    if (it.closedAt && cache[key]) { out.push(cache[key]); continue; }
+    if (it.closedAt && cache[key] && cache[key].candles[0]?.length === 5) { out.push(cache[key]); continue; }
     try {
       const start = it.openedAt - H, end = Math.min(now, (it.closedAt || now) + H);
       const k = await bn.klines(it.sym, '15m', { startTime: start, endTime: end, limit: 200 });
-      const c = { sym: it.sym, openedAt: it.openedAt, closedAt: it.closedAt || null, interval: '15m', candles: k.map((x) => [x[0], null, null, +x[4]]) };
+      const c = { sym: it.sym, openedAt: it.openedAt, closedAt: it.closedAt || null, interval: '15m', candles: k.map((x) => [x[0], +x[1], +x[2], +x[3], +x[4]]) }; // [t, açılış, yüksek, düşük, kapanış]
       if (it.closedAt && now >= it.closedAt + H) cache[key] = c;
       out.push(c);
     } catch { /* chart is optional */ }

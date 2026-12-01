@@ -765,6 +765,24 @@ function treemap(el, items) {
 }
 
 // ---------- pozisyon grafiği: AL = yeşil yukarı üçgen (yazı altında), SAT = kırmızı aşağı üçgen (yazı üstünde) (Ali, 30 Kas #4) ----------
+// mum çizimi: _ohlc taşıyan veri kümesi için gövde (açılış↔kapanış) + iğne (düşük↔yüksek); yeşil = kapanış ≥ açılış
+const candles = { id: 'candles', beforeDatasetsDraw(chart) {
+  const { ctx, scales: { x, y } } = chart;
+  chart.data.datasets.forEach((ds, i) => {
+    if (!ds._ohlc || chart.getDatasetMeta(i).hidden) return;
+    const n = ds._ohlc.length, step = n > 1 ? Math.abs(x.getPixelForValue(1) - x.getPixelForValue(0)) : 20, w = Math.max(2, Math.min(16, step * 0.62));
+    ctx.save();
+    ds._ohlc.forEach(([, o, h, l, cl], j) => {
+      if (o == null || cl == null) return;
+      const px = Math.round(x.getPixelForValue(j)) + 0.5, up = cl >= o, col = up ? '#2fd18b' : '#ff5d6c';
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(px, y.getPixelForValue(h)); ctx.lineTo(px, y.getPixelForValue(l)); ctx.stroke();
+      const yo = y.getPixelForValue(o), yc = y.getPixelForValue(cl);
+      ctx.fillRect(px - w / 2, Math.min(yo, yc), w, Math.max(1, Math.abs(yc - yo)));
+    });
+    ctx.restore();
+  });
+} };
 const triLabels = { id: 'triLabels', afterDatasetsDraw(chart) {
   const { ctx } = chart;
   chart.data.datasets.forEach((ds, i) => {
@@ -789,7 +807,7 @@ async function showPos(o) {
     const lastTs = (x) => x.candles.length ? x.candles[x.candles.length - 1][0] : 0;
     const j = cs.filter((x) => Math.abs(x.openedAt - o.openedAt) <= 30 * 60000).sort((a, b) => ((b.closedAt ?? null) === (o.closedAt ?? null)) - ((a.closedAt ?? null) === (o.closedAt ?? null)) || lastTs(b) - lastTs(a) || Math.abs(a.openedAt - o.openedAt) - Math.abs(b.openedAt - o.openedAt))[0];
     if (!j || Math.abs(j.openedAt - o.openedAt) > 30 * 60000) throw new Error(T('bu işlem için grafik verisi yok (son 20 gerçek ve 30 gölge işlem tutulur)'));
-    const c = j.candles, lab = c.map((k) => tsi(k[0]));
+    const c = j.candles, lab = c.map((k) => tsi(k[0])), ohlc = c.length && c[0].length >= 5 && c[0][2] != null;
     const near = (ts) => { let b = 0; for (let i = 0; i < c.length; i++) if (Math.abs(c[i][0] - ts) < Math.abs(c[b][0] - ts)) b = i; return b; };
     const flat = (v) => c.map(() => v);
     // üçgen yalnız o an grafiğin içindeyse çizilir (15 dk mum + 15 dk tolerans); açık işlemde yalnız açılış üçgeni
@@ -800,17 +818,21 @@ async function showPos(o) {
     const buyI = long ? iIn : iOut, sellI = long ? iOut : iIn, buyPx = long ? o.entry : o.exit, sellPx = long ? o.exit : o.entry;
     const mk = (idx, px) => c.map((_, i) => (idx != null && i === idx && px != null ? px : null));
     const ds = [
-      { label: T('Fiyat (USDT)'), data: c.map((k) => k[3]), borderColor: '#5aa9ff', backgroundColor: 'rgba(90,169,255,.08)', fill: true, borderWidth: 1.8, pointRadius: 0, tension: .15 },
+      // mum verisi [t, açılış, yüksek, düşük, kapanış] (Ali, 1 Ara: iğneler görünsün); eski [t,-,-,kapanış] biçiminde çizgiye düşer
+      ohlc
+        ? { label: T('Mum (USDT)'), _ohlc: c, data: c.map((k) => k[4]), borderColor: '#5aa9ff', backgroundColor: '#5aa9ff', showLine: false, pointRadius: 0, pointHoverRadius: 0, pointStyle: 'rect' }
+        : { label: T('Fiyat (USDT)'), data: c.map((k) => k[3]), borderColor: '#5aa9ff', backgroundColor: 'rgba(90,169,255,.08)', fill: true, borderWidth: 1.8, pointRadius: 0, tension: .15 },
       { label: T('Giriş (USDT)'), data: flat(o.entry), borderColor: '#e6e9ef', borderDash: [4, 4], borderWidth: 1, pointRadius: 0 },
       { label: T('Stop (USDT)'), data: flat(o.sl), borderColor: '#ff5d6c', borderDash: [6, 4], borderWidth: 1.2, pointRadius: 0 },
       { label: T('TP (USDT)'), data: flat(o.tp), borderColor: '#2fd18b', borderDash: [6, 4], borderWidth: 1.2, pointRadius: 0 },
       { label: 'AL', _tri: 'AL', data: mk(buyI, buyPx), borderColor: '#2fd18b', backgroundColor: '#2fd18b', showLine: false, pointStyle: 'triangle', rotation: 0, pointRadius: 10, pointHoverRadius: 12 },
       { label: 'SAT', _tri: 'SAT', data: mk(sellI, sellPx), borderColor: '#ff5d6c', backgroundColor: '#ff5d6c', showLine: false, pointStyle: 'triangle', rotation: 180, pointRadius: 10, pointHoverRadius: 12 },
     ];
-    charts.cPm = new Chart($('cPm'), { type: 'line', data: { labels: lab, datasets: ds }, plugins: [triLabels],
+    const yr = ohlc ? { suggestedMin: Math.min(...c.map((k) => k[3])), suggestedMax: Math.max(...c.map((k) => k[2])) } : {};
+    charts.cPm = new Chart($('cPm'), { type: 'line', data: { labels: lab, datasets: ds }, plugins: [candles, triLabels],
       options: { maintainAspectRatio: false, animation: { duration: 900, easing: 'easeOutQuart' }, interaction: { mode: 'index', intersect: false }, spanGaps: false, layout: { padding: { top: 20, bottom: 6 } },
-        plugins: { legend: { labels: { boxWidth: 14, usePointStyle: true } }, tooltip: { filter: (x) => x.raw != null, callbacks: { label: (x) => `${x.dataset.label}: ${fp(x.raw)}` } } },
-        scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { grace: '6%', ticks: { callback: (v) => fp(v) } } } } });
+        plugins: { legend: { labels: { boxWidth: 14, usePointStyle: true } }, tooltip: { filter: (x) => x.raw != null, callbacks: { label: (x) => { const k = x.dataset._ohlc?.[x.dataIndex]; return k ? `${T('Açılış')} ${fp(k[1])} · ${T('Yüksek')} ${fp(k[2])} · ${T('Düşük')} ${fp(k[3])} · ${T('Kapanış')} ${fp(k[4])}` : `${x.dataset.label}: ${fp(x.raw)}`; } } } },
+        scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { grace: '6%', ...yr, ticks: { callback: (v) => fp(v) } } } } });
     $('pmL').textContent = `${T('mum aralığı')} ${j.interval} · ${c.length} ${T('mum')} · ${T('sunucu 5 dakikada bir günceller')}`;
   } catch (e) { $('pmL').textContent = `${T('Grafik alınamadı')}: ${e.message}`; }
   applyLang();
