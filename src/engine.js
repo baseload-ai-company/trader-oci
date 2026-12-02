@@ -16,7 +16,8 @@ const CFG = {
   maxOpen: 10, // Ali: up to 10 parallel positions (21 Nov). 3 sent 24 v2 signals (PF 1.64) to shadow only (27 Nov review)
   minQv: 50e6,
   topN: 10,
-  switchMinN: 10, switchPF: 1.3, switchEdge: 0.3, // trade-count switch rule
+  switchMinN: 20, switchPF: 1.3, switchEdge: 0.3, // slow in (Ali, 2 Dec): a candidate needs 20 shadow trades to go live
+  exitStreak: 3, exitCheckN: 5, exitEvRatio: 0.5, benchH: 24, // fast out: 3 losses in a row, or real EV < 0.5 x shadow EV after 5 trades
   evWindow: 20, evEdge: 0.02, // EV switch rule: last 20 shadow trades, candidate EV must beat active by 0.02 USDT/trade
   evalEveryTrades: 10, // evaluate after every 10 closed trades (real + lab), not on a clock
 };
@@ -227,17 +228,9 @@ function evaluate(s, now) {
   }));
   const act = by[s.active] || { n: 0, ev: 0 };
   const note = { t: now, active: s.active, stats: by, trigger: `${s.closedSinceEval || 0} closed trades`, rule: 'EV' };
-  if (s.probation) { // first 10 real trades after a switch must keep EV >= 0, else the candidate bar goes back to 20 trades
-    const rt = db.lines('trades.jsonl').filter((t) => t.openedAt >= s.probation.since);
-    if (rt.length >= 10) {
-      const p = stats(rt.slice(0, 10));
-      s.switchMinN = p.net < 0 ? 20 : CFG.switchMinN;
-      note.probation = { ev: rd(p.net / 10, 4), minN: s.switchMinN };
-      s.probation = null;
-    }
-  }
+  s.switchMinN = CFG.switchMinN; // fixed 20-trade bar; the old probation is replaced by fastExit()
   const ranked = Object.entries(by)
-    .filter(([id, x]) => id !== s.active && x.n >= s.switchMinN && x.ev > 0 && x.ev >= act.ev + CFG.evEdge)
+    .filter(([id, x]) => id !== s.active && !isBenched(s, id, now) && x.n >= CFG.switchMinN && x.ev > 0 && x.ev >= act.ev + CFG.evEdge)
     .sort((a, b) => b[1].ev - a[1].ev || b[1].n - a[1].n);
   const best = ranked[0];
   const tied = best ? ranked.filter(([, x]) => x.ev === best[1].ev && x.n === best[1].n).map(([id]) => id) : [];
@@ -248,9 +241,59 @@ function evaluate(s, now) {
     s.history.push({ t: now, from: s.active, to: best[0], ev: best[1].ev, pf: best[1].pf, n: best[1].n });
     s.active = best[0];
     s.activeSince = now;
-    s.probation = { since: now };
+    s.entryEv = best[1].ev;
+    s.probation = null;
   }
   s.closedSinceEval = 0;
+  db.append('evals.jsonl', note);
+  return note;
+}
+
+// ---------- fast exit (Ali, 2 Dec: "yanlış 20 işlem boyunca aktif kalmasın") ----------
+function isBenched(s, id, now) { return !!(s.benched && s.benched[id] && now - s.benched[id] < CFG.benchH * 3.6e6); }
+
+function shadowEv(sh, id) {
+  const t = sh.filter((y) => y.strategy === id).slice(-CFG.evWindow);
+  const st = stats(t);
+  return { id, n: t.length, ev: t.length ? rd(st.net / t.length, 4) : 0, pf: st.pf };
+}
+
+function fastExit(s, now) {
+  const rt = db.lines('trades.jsonl').filter((t) => t.strategy === s.active && t.openedAt >= s.activeSince).sort((a, b) => a.closedAt - b.closedAt);
+  const tail = rt.slice(-CFG.exitStreak);
+  const streak = tail.length === CFG.exitStreak && tail.every((t) => t.net < 0);
+  const realEv = rt.length ? rt.reduce((a, t) => a + t.net, 0) / rt.length : 0;
+  const ref = typeof s.entryEv === 'number' ? s.entryEv : 0;
+  const weak = rt.length >= CFG.exitCheckN && realEv < (ref > 0 ? ref * CFG.exitEvRatio : 0);
+  if (!streak && !weak) return null;
+  const why = streak
+    ? `art arda ${CFG.exitStreak} zarar`
+    : `${rt.length} gerçek işlemde EV ${rd(realEv, 4)} USDT/işlem < gölge EV ${ref} USDT/işlem × ${CFG.exitEvRatio}`;
+  s.benched = s.benched || {};
+  s.benched[s.active] = now;
+  const sh = db.lines('strades.jsonl').sort((x, y) => x.closedAt - y.closedAt);
+  const cand = STRATEGIES.map((x) => shadowEv(sh, x.id))
+    .filter((x) => x.id !== s.active && !isBenched(s, x.id, now) && x.n >= CFG.switchMinN && x.ev > 0)
+    .sort((a, b) => b.ev - a.ev || b.n - a.n);
+  const hist = (s.history || []).slice().reverse().find((h) => h.to === s.active);
+  const prev = hist && hist.from !== s.active ? hist.from : null;
+  const to = cand[0] ? cand[0].id : prev;
+  const note = { t: now, active: s.active, rule: 'FAST_EXIT', why, realN: rt.length, realEv: rd(realEv, 4), entryEv: ref };
+  if (!to) { // nobody qualifies: keep the active strategy, log once per activation
+    delete s.benched[s.active];
+    if (s.exitNoTarget === s.activeSince) return null;
+    s.exitNoTarget = s.activeSince;
+    note.result = 'aday yok, aktif kaldı';
+    db.append('evals.jsonl', note);
+    return note;
+  }
+  const toEv = cand[0] ? cand[0] : shadowEv(sh, to);
+  note.switch = { from: s.active, to, ev: toEv.ev, pf: toEv.pf, n: toEv.n, why, fallback: !cand[0] };
+  s.history.push({ t: now, from: s.active, to, ev: toEv.ev, pf: toEv.pf, n: toEv.n, why });
+  s.active = to;
+  s.activeSince = now;
+  s.entryEv = toEv.ev;
+  s.probation = null;
   db.append('evals.jsonl', note);
   return note;
 }
@@ -267,6 +310,7 @@ async function hour() {
   const realR = await processBook(db.read('pos.json', []), s, now, true, cache);
   const shR = await processBook(db.read('spos.json', []), s, now, false, cache);
   let pos = realR.keep, spos = shR.keep;
+  const exitNote = fastExit(s, now); // checked every run so a wrong active strategy is dropped before new entries
 
   const market = await snapshot();
   const btc = market.find((m) => m.s === 'BTCUSDT');
@@ -311,11 +355,12 @@ async function hour() {
     open: pos.length, shadowOpen: spos.length, shadowClosed: shR.closed.length, movers: market.length - 1,
     closedSinceEval: s.closedSinceEval,
     ...(evalNote ? { eval: evalNote.switch || (evalNote.tie ? `beraberlik (${evalNote.tie.ids.join(', ')}), bekleniyor` : 'değişiklik yok') } : {}),
+    ...(exitNote ? { fastExit: exitNote.switch || exitNote.result } : {}),
   };
   summary.full = full;
   summary.changed = realR.closed.length + shR.closed.length + opened.length + (spos.length !== shR.keep.length ? 1 : 0) > 0;
-  if (full || summary.changed || evalNote) db.append('runs.jsonl', summary);
+  if (full || summary.changed || evalNote || exitNote) db.append('runs.jsonl', summary);
   return summary;
 }
 
-module.exports = { hour, _test: { replay, matches, indicators, leverageFor, stats, evaluate, getState } };
+module.exports = { hour, _test: { replay, matches, indicators, leverageFor, stats, evaluate, fastExit, getState } };
