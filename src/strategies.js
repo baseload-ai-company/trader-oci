@@ -134,6 +134,14 @@ const STRATEGIES = [
   // L-engatr entry and ATR15 exit, skip coins with ATR1h > 5 %. (L-atrfit capped momentum at 2.5 % with a fixed stop; different.)
   { id: 'L-engatrlo', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['atr1h', '<=', 5]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['atr1h', '<=', 5]], exit: EX_ATR15, cooldownH: 12,
     desc: 'L-engatr girişleri, yalnız ATR1h ≤ 5 % coinler; ATR stopu SL = ATR1h ×1,5 (1,5–7,5 %), TP = 1,5×SL, 8 saat' },
+  // [Opus 5.5 — 2026-12-02 07:00] Lab refill (2 slots): on the fixed std stop both filters lifted engulf on their own
+  // (L-engulf PF 1.15 → L-engbtc PF 1.95, L-engrsi PF 1.36) but were never combined; BTC + other exits (ATR15, wide) were
+  // retired, so keep EX_STD. Leader L-engatr: real LONG trades EV −0.006 USDT/trade (n 16, 6 time exits) vs SHORT +0.139
+  // → engulf against the 24 h move looks like a bounce that fades; require ch24 on the trade side.
+  { id: 'L-engbtcrsi', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['btc.ch1h', '>', 0], ['rsi', '>=', 40], ['rsi', '<=', 65]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['btc.ch1h', '<', 0], ['rsi', '>=', 35], ['rsi', '<=', 60]], exit: EX_STD, cooldownH: 12,
+    desc: 'L-engbtc girişleri + RSI(14) 40–65 (short 35–60); SL = ATR1h ×1 (0,8–2,5 %), TP = 3×SL, 12 saat' },
+  { id: 'L-engatr24', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['ch24', '>', 0]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['ch24', '<', 0]], exit: EX_ATR15, cooldownH: 12,
+    desc: 'L-engatr girişleri + 24s değişim işlem yönünde; ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };

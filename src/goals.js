@@ -43,4 +43,6 @@ module.exports = {
   'L-engatr4h': 'Aktif L-engatr işlemlerinden 8 saatlik süre sonuna kalan 4 tanesi net −0,40 USDT kaybettirdi; hedefe erken gitmeyen yutan mum sinyalini 4 saatte kesmek.',
   'L-btcrsi': 'RSI filtresi yutan mumda PF’yi 1,16 → 1,36 yükseltti (L-engrsi); en çok işlem yapan kârlı aile BTC filtreli momentumda (L-btcwide PF 1,45, n 49) uzamış girişleri (RSI > 70 / < 30) elemek.',
   'L-engatrlo': 'Yutan mum ailesinde (n 171) stop ≥ 8 % olan aşırı oynak coinler PF 1,07, stop 2–8 % olanlar PF 1,48–1,58; lider L-engatr girişini ATR1h ≤ 5 % coinlerle sınırlamak.',
+  'L-engbtcrsi': 'Yutan mumu tek başına yükselten iki filtreyi (BTC aynı yön: PF 1,95; RSI aşırı değil: PF 1,36) aynı sabit stopla birleştirmek.',
+  'L-engatr24': 'Lider L-engatr gerçek LONG işlemlerinde EV −0,006 USDT/işlem (n 16), SHORT +0,139; 24 saatlik harekete ters yutan mumu (sönen sıçrama) elemek.',
 };
