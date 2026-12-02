@@ -808,7 +808,8 @@ async function showPos(o) {
     const j = cs.filter((x) => Math.abs(x.openedAt - o.openedAt) <= 30 * 60000).sort((a, b) => ((b.closedAt ?? null) === (o.closedAt ?? null)) - ((a.closedAt ?? null) === (o.closedAt ?? null)) || lastTs(b) - lastTs(a) || Math.abs(a.openedAt - o.openedAt) - Math.abs(b.openedAt - o.openedAt))[0];
     if (!j || Math.abs(j.openedAt - o.openedAt) > 30 * 60000) throw new Error(T('bu işlem için grafik verisi yok (son 20 gerçek ve 30 gölge işlem tutulur)'));
     const c = j.candles, lab = c.map((k) => tsi(k[0])), ohlc = c.length && c[0].length >= 5 && c[0][2] != null;
-    const near = (ts) => { let b = 0; for (let i = 0; i < c.length; i++) if (Math.abs(c[i][0] - ts) < Math.abs(c[b][0] - ts)) b = i; return b; };
+    // üçgen, anı İÇEREN muma konur (açılışı ≤ ts olan son mum); en yakın mum 09:56 girişini 10:00 mumuna kaydırıp iğneyi örtüyordu
+    const near = (ts) => { let b = 0; for (let i = 0; i < c.length; i++) if (c[i][0] <= ts) b = i; return b; };
     const flat = (v) => c.map(() => v);
     // üçgen yalnız o an grafiğin içindeyse çizilir (15 dk mum + 15 dk tolerans); açık işlemde yalnız açılış üçgeni
     const inR = (ts) => ts >= c[0][0] - 9e5 && ts <= c[c.length - 1][0] + 18e5;
