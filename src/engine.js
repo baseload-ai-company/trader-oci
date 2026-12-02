@@ -20,6 +20,7 @@ const CFG = {
   exitStreak: 3, exitCheckN: 5, exitEvRatio: 0.5, benchH: 24, // fast out: 3 losses in a row, or real EV < 0.5 x shadow EV after 5 trades
   evWindow: 20, evEdge: 0.02, // EV switch rule: last 20 shadow trades, candidate EV must beat active by 0.02 USDT/trade
   evalEveryTrades: 10, // evaluate after every 10 closed trades (real + lab), not on a clock
+  backupGapH: 3, backupMinN: 20, backupPF: 1.3, // idle fill (Ali, 2 Dec: "işlemsiz boş geçmesin"): no real entry for 3 h => top lab backup may trade
   killN: 30, killPF: 1.1, // kill rule (Ali, 2 Dec: "trader kendisi yargılasın"): 30 trades with PF < 1.1 => retired for good
 };
 const FLAT = 'FLAT'; // no active strategy: the wallet stands aside until a lab candidate passes the EV switch rule
@@ -191,7 +192,7 @@ function settle(pos, exit, s, real) {
     entry: rd(pos.entry, 8), exit: rd(px, 8), sl_pct: pos.sl_pct, tp_pct: pos.tp_pct, notional: rd(pos.notional, 2),
     margin: rd(pos.margin, 4), net: rd(net, 4), roiMarginPct: rd((net / pos.margin) * 100, 1),
     sl: rd(pos.sl, 8), tp: rd(pos.tp, 8), feeIn: rd(pos.feeIn, 6), feeOut: rd(feeOut, 6), funding: rd(pos.funding, 6),
-    reason: pos.reason, supports: [pos.strategy], lab: !real, version: pos.strategy,
+    reason: pos.reason, supports: [pos.strategy], lab: !real, version: pos.strategy, ...(pos.backup ? { backup: true } : {}),
     mfe: rd(pos.mfe, 2), mae: rd(pos.mae, 2), exitReason: exit.reason, real: !!real,
     ...(real ? { walletAfter: rd(s.wallet, 4) } : {}),
   };
@@ -345,6 +346,23 @@ function killRule(s, now) {
   return note;
 }
 
+// ---------- idle fill (Ali, 2 Dec: "işlemsiz boş geçmesini istemiyorum") ----------
+// When the wallet has opened nothing for CFG.backupGapH hours, the single best lab strategy (EV over its last 20 shadow
+// trades, all-time shadow n >= backupMinN, PF >= backupPF, EV > 0, not benched / kill-eligible) may also open real trades
+// until the next real entry resets the clock. Only the #1 backup: on 8 days of shadow data (24 Nov – 2 Dec) letting ANY
+// qualifying backup trade dropped PF (0.94 -> 0.92), the #1 only raised it (0.94 -> 0.97; backup trades n 8, PF 1.53).
+// Backup trades are real trades under the backup's id, so they never count toward the active strategy's kill/exit record.
+function backupFor(s, now) {
+  const last = s.lastRealOpen || Math.max(0, ...db.lines('trades.jsonl').map((t) => t.openedAt), ...db.read('pos.json', []).map((p) => p.openedAt));
+  s.lastRealOpen = last;
+  if (now - last < CFG.backupGapH * 3.6e6) return null;
+  const sh = db.lines('strades.jsonl').sort((x, y) => x.closedAt - y.closedAt);
+  const best = STRATEGIES.map((x) => ({ ...shadowEv(sh, x.id), all: stats(sh.filter((t) => t.strategy === x.id)) }))
+    .filter((x) => x.id !== s.active && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.all.n >= CFG.backupMinN && x.all.pf >= CFG.backupPF && x.ev > 0)
+    .sort((a, b) => b.ev - a.ev || b.n - a.n)[0];
+  return best ? { id: best.id, ev: best.ev, pf: best.all.pf, n: best.all.n, idleH: rd((now - last) / 3.6e6, 1) } : null;
+}
+
 // ---------- run: every 5 min (scan + exits); minute < 5 = full hourly run (equity, decision log) ----------
 async function hour() {
   const now = Date.now();
@@ -366,6 +384,7 @@ async function hour() {
   db.write('market.json', { ts: now, market: market.filter((m) => m.s !== 'BTCUSDT').map((m) => ({ s: m.s, px: m.px, ch24: m.ch24, ch1h: m.ch1h })) });
   const lastEntry = db.read('cooldown.json', {});
   const opened = [];
+  const backup = backupFor(s, now);
   const upnl = pos.reduce((a, p) => a + p.qty * (p.last - p.entry) * p.dir, 0);
   const equity = s.wallet + upnl;
   for (const st of STRATEGIES) {
@@ -380,10 +399,13 @@ async function hour() {
       if (spos.some((p) => p.strategy === st.id && p.symbol === m.s)) continue;
       spos.push(buildPos(st.id, side, m, s, equity));
       lastEntry[ck] = now;
-      if (st.id === s.active && pos.length < CFG.maxOpen && !pos.some((p) => p.symbol === m.s)) {
+      const viaBackup = st.id !== s.active && backup && st.id === backup.id && now - s.lastRealOpen >= CFG.backupGapH * 3.6e6;
+      if ((st.id === s.active || viaBackup) && pos.length < CFG.maxOpen && !pos.some((p) => p.symbol === m.s)) {
         const p = buildPos(st.id, side, m, s, equity);
+        if (viaBackup) { p.backup = true; p.reason = `YEDEK (${backup.idleH} saat işlemsiz, aktif ${s.active}): ${p.reason}`; }
         pos.push(p);
         opened.push(p);
+        s.lastRealOpen = now;
       }
     }
   }
@@ -401,7 +423,8 @@ async function hour() {
   const summary = {
     t: new Date(now).toISOString(), active: s.active, wallet: rd(s.wallet, 4),
     closed: realR.closed.map((t) => `${t.symbol} ${t.side} ${t.exitReason} ${t.net} USDT`),
-    opened: opened.map((p) => `${p.symbol} ${p.side} ${p.lev}x SL ${p.sl_pct}% TP ${p.tp_pct}%`),
+    opened: opened.map((p) => `${p.symbol} ${p.side} ${p.lev}x SL ${p.sl_pct}% TP ${p.tp_pct}%${p.backup ? ` (yedek ${p.strategy})` : ''}`),
+    ...(backup ? { backup } : {}),
     open: pos.length, shadowOpen: spos.length, shadowClosed: shR.closed.length, movers: market.length - 1,
     closedSinceEval: s.closedSinceEval,
     ...(evalNote ? { eval: evalNote.switch || (evalNote.tie ? `beraberlik (${evalNote.tie.ids.join(', ')}), bekleniyor` : 'değişiklik yok') } : {}),
@@ -414,4 +437,4 @@ async function hour() {
   return summary;
 }
 
-module.exports = { hour, _test: { replay, matches, indicators, leverageFor, stats, evaluate, fastExit, killRule, getState }, CFG, FLAT };
+module.exports = { hour, _test: { replay, matches, indicators, leverageFor, stats, evaluate, fastExit, killRule, backupFor, getState }, CFG, FLAT };
