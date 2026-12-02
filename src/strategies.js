@@ -129,6 +129,11 @@ const STRATEGIES = [
   // wide stop wins) but enters after a strong hour → drop stretched entries (RSI > 70 long / < 30 short), keep EX_WIDE.
   { id: 'L-btcrsi', long: [...MOM_L, ['btc.ch1h', '>', 0], ['rsi', '<=', 70]], short: [...MOM_S, ['btc.ch1h', '<', 0], ['rsi', '>=', 30]], exit: EX_WIDE, cooldownH: 12,
     desc: 'L-btcwide girişleri + RSI(14) aşırı değil (long ≤ 70, short ≥ 30); geniş stop SL = ATR1h ×1,5 (1,2–4 %), TP = 2×SL' },
+  // [Opus 5.5 — 2026-12-02 04:00] Lab refill (1 slot): engulf family shadow trades (n 171) by stop size: SL 2–4 % PF 1.58,
+  // 4–8 % PF 1.48, SL ≥ 8 % (ATR1h ≳ 5.3 %) PF 1.07 — the hyper-volatile coins carry the edge away. Keep the leader
+  // L-engatr entry and ATR15 exit, skip coins with ATR1h > 5 %. (L-atrfit capped momentum at 2.5 % with a fixed stop; different.)
+  { id: 'L-engatrlo', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['atr1h', '<=', 5]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['atr1h', '<=', 5]], exit: EX_ATR15, cooldownH: 12,
+    desc: 'L-engatr girişleri, yalnız ATR1h ≤ 5 % coinler; ATR stopu SL = ATR1h ×1,5 (1,5–7,5 %), TP = 1,5×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };

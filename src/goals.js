@@ -42,4 +42,5 @@ module.exports = {
   'L-btccap': 'L-btc (n 81) kayıplarının %51.8 kadarı 15 dakikada stop oluyor; sınırsız ATR stopu kaybetti (L-btcatr PF 0.80), 4 % tavanlı geniş stop kazandı (L-btcwide PF 1.31) → ATR stopunu 6 % tavanla denemek.',
   'L-engatr4h': 'Aktif L-engatr işlemlerinden 8 saatlik süre sonuna kalan 4 tanesi net −0,40 USDT kaybettirdi; hedefe erken gitmeyen yutan mum sinyalini 4 saatte kesmek.',
   'L-btcrsi': 'RSI filtresi yutan mumda PF’yi 1,16 → 1,36 yükseltti (L-engrsi); en çok işlem yapan kârlı aile BTC filtreli momentumda (L-btcwide PF 1,45, n 49) uzamış girişleri (RSI > 70 / < 30) elemek.',
+  'L-engatrlo': 'Yutan mum ailesinde (n 171) stop ≥ 8 % olan aşırı oynak coinler PF 1,07, stop 2–8 % olanlar PF 1,48–1,58; lider L-engatr girişini ATR1h ≤ 5 % coinlerle sınırlamak.',
 };
