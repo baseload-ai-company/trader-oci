@@ -20,7 +20,9 @@ const CFG = {
   exitStreak: 3, exitCheckN: 5, exitEvRatio: 0.5, benchH: 24, // fast out: 3 losses in a row, or real EV < 0.5 x shadow EV after 5 trades
   evWindow: 20, evEdge: 0.02, // EV switch rule: last 20 shadow trades, candidate EV must beat active by 0.02 USDT/trade
   evalEveryTrades: 10, // evaluate after every 10 closed trades (real + lab), not on a clock
+  killN: 30, killPF: 1.1, // kill rule (Ali, 2 Dec: "trader kendisi yargılasın"): 30 trades with PF < 1.1 => retired for good
 };
+const FLAT = 'FLAT'; // no active strategy: the wallet stands aside until a lab candidate passes the EV switch rule
 const MIN = 60_000;
 const rd = (x, d = 4) => (x == null || !isFinite(x) ? x : Math.round(x * 10 ** d) / 10 ** d);
 
@@ -230,7 +232,7 @@ function evaluate(s, now) {
   const note = { t: now, active: s.active, stats: by, trigger: `${s.closedSinceEval || 0} closed trades`, rule: 'EV' };
   s.switchMinN = CFG.switchMinN; // fixed 20-trade bar; the old probation is replaced by fastExit()
   const ranked = Object.entries(by)
-    .filter(([id, x]) => id !== s.active && !isBenched(s, id, now) && x.n >= CFG.switchMinN && x.ev > 0 && x.ev >= act.ev + CFG.evEdge)
+    .filter(([id, x]) => id !== s.active && !isBenched(s, id, now) && !killed(sh, id) && x.n >= CFG.switchMinN && x.ev > 0 && x.ev >= act.ev + CFG.evEdge)
     .sort((a, b) => b[1].ev - a[1].ev || b[1].n - a[1].n);
   const best = ranked[0];
   const tied = best ? ranked.filter(([, x]) => x.ev === best[1].ev && x.n === best[1].n).map(([id]) => id) : [];
@@ -273,10 +275,10 @@ function fastExit(s, now) {
   s.benched[s.active] = now;
   const sh = db.lines('strades.jsonl').sort((x, y) => x.closedAt - y.closedAt);
   const cand = STRATEGIES.map((x) => shadowEv(sh, x.id))
-    .filter((x) => x.id !== s.active && !isBenched(s, x.id, now) && x.n >= CFG.switchMinN && x.ev > 0)
+    .filter((x) => x.id !== s.active && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.n >= CFG.switchMinN && x.ev > 0)
     .sort((a, b) => b.ev - a.ev || b.n - a.n);
   const hist = (s.history || []).slice().reverse().find((h) => h.to === s.active);
-  const prev = hist && hist.from !== s.active ? hist.from : null;
+  const prev = hist && hist.from !== s.active && hist.from !== FLAT && STRATEGIES.some((x) => x.id === hist.from) && !killed(sh, hist.from) ? hist.from : null;
   const to = cand[0] ? cand[0].id : prev;
   const note = { t: now, active: s.active, rule: 'FAST_EXIT', why, realN: rt.length, realEv: rd(realEv, 4), entryEv: ref };
   if (!to) { // nobody qualifies: keep the active strategy, log once per activation
@@ -298,6 +300,51 @@ function fastExit(s, now) {
   return note;
 }
 
+// ---------- kill rule (Ali, 2 Dec: "ben niye yargılıyorum, trader neden yapmıyor?") ----------
+// Every strategy is judged on its whole record once it has CFG.killN closed trades: PF < CFG.killPF => retired for good
+// (retired.json, rule KILL). The active strategy is judged on its REAL trades (all activations), lab strategies on their
+// shadow trades. A killed active strategy hands over to the best lab candidate that meets the switch bar (n >= switchMinN
+// shadow trades, EV > 0, not itself kill-eligible); if none qualifies the wallet goes FLAT (no new real entries) and
+// evaluate() lets the first qualifying candidate back in. Open real positions run to their own SL/TP/time exit.
+function killed(sh, id) { const st = stats(sh.filter((t) => t.strategy === id)); return st.n >= CFG.killN && st.pf < CFG.killPF; }
+
+function killRule(s, now) {
+  const ret = db.read('retired.json', {});
+  const sh = db.lines('strades.jsonl').sort((x, y) => x.closedAt - y.closedAt);
+  const real = db.lines('trades.jsonl');
+  const notes = [];
+  const kill = (id, t, book) => {
+    const st = stats(t);
+    if (st.n < CFG.killN || st.pf >= CFG.killPF) return false;
+    const why = `${st.n} ${book} işlemde PF ${st.pf} < ${CFG.killPF}`;
+    ret[id] = { at: new Date(now).toISOString(), rule: 'KILL', book, n: st.n, pf: st.pf, net: st.net, why };
+    notes.push({ id, why, n: st.n, pf: st.pf, net: st.net, book });
+    return true;
+  };
+  let activeKilled = null;
+  if (s.active !== FLAT && !ret[s.active] && kill(s.active, real.filter((t) => t.strategy === s.active), 'gerçek')) activeKilled = notes[notes.length - 1];
+  for (const x of STRATEGIES) if (x.id !== s.active && !ret[x.id]) kill(x.id, sh.filter((t) => t.strategy === x.id), 'gölge');
+  if (!notes.length) return null;
+  db.write('retired.json', ret);
+  const note = { t: now, active: s.active, rule: 'KILL', killed: notes };
+  if (activeKilled) {
+    const dead = new Set(notes.map((k) => k.id));
+    const cand = STRATEGIES.map((x) => shadowEv(sh, x.id))
+      .filter((x) => !dead.has(x.id) && !ret[x.id] && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.n >= CFG.switchMinN && x.ev > 0)
+      .sort((a, b) => b.ev - a.ev || b.n - a.n);
+    const to = cand[0] ? cand[0].id : FLAT;
+    const why = `KILL: ${activeKilled.why}`;
+    note.switch = { from: s.active, to, ev: cand[0] ? cand[0].ev : null, pf: cand[0] ? cand[0].pf : null, n: cand[0] ? cand[0].n : 0, why };
+    s.history.push({ t: now, from: s.active, to, ev: note.switch.ev, pf: note.switch.pf, n: note.switch.n, why, rule: 'KILL' });
+    s.active = to;
+    s.activeSince = now;
+    s.entryEv = cand[0] ? cand[0].ev : 0;
+    s.probation = null;
+  }
+  db.append('evals.jsonl', note);
+  return note;
+}
+
 // ---------- run: every 5 min (scan + exits); minute < 5 = full hourly run (equity, decision log) ----------
 async function hour() {
   const now = Date.now();
@@ -310,6 +357,8 @@ async function hour() {
   const realR = await processBook(db.read('pos.json', []), s, now, true, cache);
   const shR = await processBook(db.read('spos.json', []), s, now, false, cache);
   let pos = realR.keep, spos = shR.keep;
+  const killNote = killRule(s, now); // before entries: a killed strategy opens nothing this run
+  const dead = new Set(killNote ? killNote.killed.map((k) => k.id) : []);
   const exitNote = fastExit(s, now); // checked every run so a wrong active strategy is dropped before new entries
 
   const market = await snapshot();
@@ -320,6 +369,7 @@ async function hour() {
   const upnl = pos.reduce((a, p) => a + p.qty * (p.last - p.entry) * p.dir, 0);
   const equity = s.wallet + upnl;
   for (const st of STRATEGIES) {
+    if (dead.has(st.id)) continue;
     for (const m of market) {
       if (m.s === 'BTCUSDT') continue;
       const side = matches(st.long, m, btc) ? 'LONG' : matches(st.short, m, btc) ? 'SHORT' : null;
@@ -356,11 +406,12 @@ async function hour() {
     closedSinceEval: s.closedSinceEval,
     ...(evalNote ? { eval: evalNote.switch || (evalNote.tie ? `beraberlik (${evalNote.tie.ids.join(', ')}), bekleniyor` : 'değişiklik yok') } : {}),
     ...(exitNote ? { fastExit: exitNote.switch || exitNote.result } : {}),
+    ...(killNote ? { kill: { killed: killNote.killed, switch: killNote.switch || null } } : {}),
   };
   summary.full = full;
   summary.changed = realR.closed.length + shR.closed.length + opened.length + (spos.length !== shR.keep.length ? 1 : 0) > 0;
-  if (full || summary.changed || evalNote || exitNote) db.append('runs.jsonl', summary);
+  if (full || summary.changed || evalNote || exitNote || killNote) db.append('runs.jsonl', summary);
   return summary;
 }
 
-module.exports = { hour, _test: { replay, matches, indicators, leverageFor, stats, evaluate, fastExit, getState } };
+module.exports = { hour, _test: { replay, matches, indicators, leverageFor, stats, evaluate, fastExit, killRule, getState }, CFG, FLAT };

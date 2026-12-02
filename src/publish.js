@@ -36,10 +36,15 @@ function triedSummary(strades, s) {
       else why = `PF ${pf.toFixed(2)}: kazançlar kayıpları karşılamıyor.`;
       if (status === 'emekli') why = `Emekli (${los.length} kayıp, PF ${pf.toFixed(2)}). ${why}`;
     }
+    const k = KILLS()[L.id];
+    if (k) why = `KILL kuralıyla emekli: ${k.why}. ${why}`;
     return { no: i + 1, id: L.id, name: L.desc, status, n, pnl_usdt: Math.round(pnl * 1e4) / 1e4, pf: Math.round(pf * 100) / 100,
       bsr_pct: pct(bsr), wsr_pct: pct(wsr), wsr_gt_bsr: n > 0 && wsr > bsr, goal: GOALS[L.id] || '', why };
   }).sort((a, b) => b.pnl_usdt - a.pnl_usdt);
 }
+
+// Kill-rule retirements (engine.killRule): retired.json entries with rule KILL.
+const KILLS = () => Object.fromEntries(Object.entries(db.read('retired.json', {})).filter(([, v]) => v && v.rule === 'KILL'));
 
 const REPO = 'baseload-ai-company/trader-oci';
 const BRANCH = 'gh-pages';
@@ -65,9 +70,10 @@ function runSummary(r) {
   const did = [
     r.opened.length ? `Açılan: ${r.opened.join('; ')}` : r.open >= CFG.maxOpen ? `Yeni pozisyon yok: ${CFG.maxOpen} pozisyon sınırı dolu.` : 'Pozisyon bulunmadı.',
     r.closed.length ? `Kapanan: ${r.closed.join('; ')}` : '',
+    r.kill ? `KILL kuralı: ${r.kill.killed.map((k) => `${k.id} emekli (${k.why})`).join('; ')}${r.kill.switch ? `. Aktif ${r.kill.switch.from} → ${r.kill.switch.to === 'FLAT' ? 'FLAT (uygun aday yok, yeni gerçek işlem açılmıyor)' : `${r.kill.switch.to} (EV ${r.kill.switch.ev} USDT/işlem, ${r.kill.switch.n} gölge işlem)`}` : ''}.` : '',
     r.eval ? `İşlem sayısı bazlı değerlendirme: ${typeof r.eval === 'string' ? r.eval : `${r.eval.from} → ${r.eval.to} (EV ${r.eval.ev} USDT/işlem, ${r.eval.n} işlem)`}` : '',
   ].filter(Boolean).join(' ');
-  const exp = `Kural motoru: aktif strateji ${r.active}; SL/TP 1 dakikalık mumlarla izleniyor.`;
+  const exp = r.active === 'FLAT' ? 'Kural motoru: FLAT, aktif strateji yok; bir lab adayı geçiş barını (20 gölge işlem, EV > 0) geçince devralır.' : `Kural motoru: aktif strateji ${r.active}; SL/TP 1 dakikalık mumlarla izleniyor.`;
   return `Gördüm: ${saw}\nKarar: ${did}\nBeklenti: ${exp}`;
 }
 
@@ -141,8 +147,8 @@ async function build() {
   const liveEq = (s.wallet || 0) + open.reduce((a, p) => a + (p.upnl_usdt || 0), 0);
   const equity = [...db.lines('equity.jsonl').slice(-1999), { ts: now, equity: Math.round(liveEq * 1e4) / 1e4, live: true }];
   const strategies = [{ version: 'v1', at: s.createdAt, rules: STRATEGIES.find((x) => x.id === 'v1').desc, reason: 'Oracle Frankfurt üzerinde yeni sistemin başlangıç stratejisi (kural motoru, saatlik).' },
-    ...(s.history || []).map((h) => ({ version: h.to, at: h.t, rules: (STRATEGIES.find((x) => x.id === h.to) || {}).desc || h.to,
-      reason: `EV kuralı: ${h.from} yerine geçti (${h.ev != null ? `EV ${h.ev} USDT/işlem, ` : ''}PF ${h.pf}, ${h.n} gölge işlem).` }))];
+    ...(s.history || []).map((h) => ({ version: h.to, at: h.t, rules: h.to === 'FLAT' ? 'FLAT: aktif strateji yok, yeni gerçek işlem açılmıyor' : (STRATEGIES.find((x) => x.id === h.to) || {}).desc || h.to,
+      reason: h.rule === 'KILL' ? `${h.from} öldürüldü (${h.why})${h.to === 'FLAT' ? '; uygun aday yok, kasa beklemede.' : `; yerine EV ${h.ev} USDT/işlem, PF ${h.pf}, ${h.n} gölge işlemle geçti.`}` : `EV kuralı: ${h.from} yerine geçti (${h.ev != null ? `EV ${h.ev} USDT/işlem, ` : ''}PF ${h.pf}, ${h.n} gölge işlem).` }))];
   // EV per strategy, same as engine.evaluate(): net USDT per trade over the last 20 closed shadow trades.
   const evBy = {};
   for (const t of [...strades].sort((x, y) => x.closedAt - y.closedAt)) (evBy[t.strategy] = evBy[t.strategy] || []).push(t.net);
@@ -159,6 +165,8 @@ async function build() {
   return {
     generated_utc: new Date(now).toISOString(),
     config: CFG,
+    kills: Object.entries(KILLS()).map(([id, v]) => ({ id, ...v })).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)),
+    kill_rule: { n: require('./engine').CFG.killN, pf: require('./engine').CFG.killPF },
     state: { wallet: s.wallet, startWallet: s.startWallet, version: s.active, createdAt: s.createdAt, activeSince: s.activeSince, switchMinN: s.switchMinN },
     open, trades: trades.slice(-300), equity,
     decisions: runs.map(decision), decision_window_h: DECISION_WINDOW / H,

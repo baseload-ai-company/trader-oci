@@ -182,6 +182,7 @@ main [data-view]:not([hidden]){animation:rise .55s cubic-bezier(.2,.8,.2,1) both
   <div>
     <h1>Claude Trader <span class="pill" id="ver">—</span></h1>
     <div class="sub">Binance USDT-M · intraday forward test · isolated margin · notional 6 USDT’den büyüyor · maks. güvenli kaldıraç</div>
+    <div class="sub" id="kill"></div>
   </div>
   <div class="hdr-r">
     <button class="dl" id="appbtn" type="button">⬇ Uygulama olarak indir</button>
@@ -400,7 +401,9 @@ function render(d) {
   const st = d.state, tr = d.trades, S = stats(tr), view = document.body.dataset.view || 'ozet';
   const eqLast = d.equity.length ? d.equity[d.equity.length - 1].equity : st.wallet;
   const net = eqLast - st.startWallet, ret = net / st.startWallet * 100;
-  $('ver').textContent = `aktif strateji ${st.version}`;
+  $('ver').textContent = st.version === 'FLAT' ? 'FLAT · aktif strateji yok' : `aktif strateji ${st.version}`;
+  { const kr = d.kill_rule, k = (d.kills || [])[0];
+    $('kill').textContent = kr ? `Kill kuralı: ${kr.n} işlemde PF < ${kr.pf} → otomatik emekli${k ? ` · son: ${k.id} (${k.why}, ${tsi(Date.parse(k.at))} TSİ)` : ' · henüz tetiklenmedi'}` : ''; }
   $('upd').innerHTML = `<span class="live"></span>son veri ${tsi(gen)} TSİ · 5 dk’da bir yenilenir`;
 
   // ===== Özet =====
