@@ -3,7 +3,7 @@
 // strategy (never touches the wallet) so strategies can be compared on the same hours.
 const bn = require('./binance');
 const db = require('./store');
-const { STRATEGIES, matches, exitFor } = require('./strategies');
+const { STRATEGIES, matches, exitFor, noiseOk } = require('./strategies');
 
 const CFG = {
   fee: 0.0005, // 0.05 % taker per side
@@ -393,6 +393,7 @@ async function hour() {
       if (m.s === 'BTCUSDT') continue;
       const side = matches(st.long, m, btc) ? 'LONG' : matches(st.short, m, btc) ? 'SHORT' : null;
       if (!side) continue;
+      if (!noiseOk(exitFor(st.exit, m.atr1h), m.atr1h)) continue; // stop inside hourly noise: neither wallet nor lab enters
       const ck = `${st.id}|${m.s}`;
       const cdH = Math.max(st.cooldownH || 0, 1); // 5-min scan: same strategy+coin never re-enters within 1 h (hourly-run equivalent)
       if (lastEntry[ck] && now - lastEntry[ck] < cdH * 3.6e6) continue;

@@ -159,7 +159,13 @@ function exitFor(e, atr1h) {
   return { sl_pct: Math.round(sl * 100) / 100, tp_pct: Math.round(sl * e.tp_mult * 100) / 100, max_hold_h: e.max_hold_h };
 }
 
+// Noise gate (Ali, 3 Dec: "karar mekanizması kendi giriyor olmalı"): no strategy enters when its stop would sit inside
+// the coin's hourly noise. 991 trades (real + shadow, 24 Nov - 3 Dec): SL < 0.5 x ATR1h -> n 325, -10.82 USDT, PF 0.75
+// (both halves < 1: 0.66 / 0.90; real only PF 0.29, 56 % stopped within 30 min); the rest PF 1.27, +29.33 USDT.
+const NOISE_MIN_SL_ATR = 0.5;
+const noiseOk = (ex, atr1h) => !(atr1h > 0) || ex.sl_pct >= NOISE_MIN_SL_ATR * atr1h;
+
 // Retired strategies (retire.js) are left out of the scan and the switch rule; their closed trades stay in the history.
 const RETIRED = new Set(require('./retire').retiredIds());
 
-module.exports = { STRATEGIES: STRATEGIES.filter((x) => !RETIRED.has(x.id)), ALL_STRATEGIES: STRATEGIES, RETIRED, matches, exitFor };
+module.exports = { STRATEGIES: STRATEGIES.filter((x) => !RETIRED.has(x.id)), ALL_STRATEGIES: STRATEGIES, RETIRED, matches, exitFor, noiseOk, NOISE_MIN_SL_ATR };

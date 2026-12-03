@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 process.env.TRADER_DATA = process.env.TRADER_DATA || fs.mkdtempSync(path.join(require('os').tmpdir(), 'bt-'));
 const { _test } = require('../src/engine');
-const { ALL_STRATEGIES, matches, exitFor } = require('../src/strategies');
+const { ALL_STRATEGIES, matches, exitFor, noiseOk } = require('../src/strategies');
 const { CANDIDATES } = require('./candidates');
 
 const [dataDir = 'bt/data', outDir = 'bt/out'] = process.argv.slice(2);
@@ -102,6 +102,7 @@ for (let t = Math.ceil(t0 / M5) * M5; t <= tEnd; t += M5) {
       if (lastEntry[k] && t - lastEntry[k] < Math.max(st.cooldownH || 0, 1) * H) continue;
       if (openUntil[k] && openUntil[k] > t) continue;
       const ex = exitFor(st.exit, m.atr1h);
+      if (!noiseOk(ex, m.atr1h)) continue;
       const entry = m.mark * (1 + side * SLIP);
       const x = exitTrade(m.s, side, entry, ex.sl_pct, ex.tp_pct, ex.max_hold_h, m.mi, t);
       lastEntry[k] = t;
