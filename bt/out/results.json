@@ -1174,6 +1174,32 @@
    "desc": "L-engatr girişleri + 24s değişim işlem yönünde; ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat"
   },
   {
+   "id": "L-engvrlo",
+   "family": "lab",
+   "all": {
+    "n": 395,
+    "pf": 0.69,
+    "net": -11.913,
+    "wr": 0.38,
+    "ev": -0.0302
+   },
+   "is": {
+    "n": 330,
+    "pf": 0.71,
+    "net": -8.614,
+    "wr": 0.39,
+    "ev": -0.0261
+   },
+   "oos": {
+    "n": 65,
+    "pf": 0.6,
+    "net": -3.3,
+    "wr": 0.32,
+    "ev": -0.0508
+   },
+   "desc": "L-engvr girişleri, yalnız ATR1h ≤ 5 % coinler; ATR stopu SL = ATR1h ×1,5 (1,5–7,5 %), TP = 1,5×SL, 8 saat"
+  },
+  {
    "id": "S-sw24-std",
    "family": "sweep",
    "all": {
