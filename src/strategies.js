@@ -142,6 +142,11 @@ const STRATEGIES = [
     desc: 'L-engbtc girişleri + RSI(14) 40–65 (short 35–60); SL = ATR1h ×1 (0,8–2,5 %), TP = 3×SL, 12 saat' },
   { id: 'L-engatr24', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['ch24', '>', 0]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['ch24', '<', 0]], exit: EX_ATR15, cooldownH: 12,
     desc: 'L-engatr girişleri + 24s değişim işlem yönünde; ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
+  // [Opus 5.5 — 2026-12-04 hourly] Lab refill (1 slot): two filters each lifted the leader L-engatr (PF 1.62, n 43) on
+  // their own — strong candle L-engvr (vr ≥ 1.6 + range side, PF 3.08, n 11) and calm coins L-engatrlo (ATR1h ≤ 5 %,
+  // n 7, no loss) — never combined. Same entry family and ATR15 exit; L-engatr24 / L-engatr4h (WSR ≤ BSR) not repeated.
+  { id: 'L-engvrlo', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.6], ['rng', '>=', 0.6], ['atr1h', '<=', 5]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.6], ['rng', '<=', 0.4], ['atr1h', '<=', 5]], exit: EX_ATR15, cooldownH: 12,
+    desc: 'L-engvr girişleri, yalnız ATR1h ≤ 5 % coinler; ATR stopu SL = ATR1h ×1,5 (1,5–7,5 %), TP = 1,5×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
