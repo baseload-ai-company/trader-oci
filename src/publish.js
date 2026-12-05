@@ -158,7 +158,13 @@ async function build() {
 // wallet stood aside, because the strategy was not active or the position cap / same-coin rule blocked it.
   const realKey = new Set(trades.map((t) => `${t.strategy}|${t.symbol}|${Math.round(t.openedAt / 6e4)}`));
   const isTaken = (t) => [-1, 0, 1].some((d) => realKey.has(`${t.strategy}|${t.symbol}|${Math.round(t.openedAt / 6e4) + d}`));
-  const skipped = strades.slice(-1000).map((t) => ({ ...t, ev: evBy[t.strategy] ?? null, taken: isTaken(t) }));
+  // activeThen = the signal's strategy was the ACTIVE one when the signal fired (Ali, 5 Ara): only those skips are real
+  // "would-have" money; lab skips of other strategies or other periods never could have opened, so the dashboard KPIs ignore them.
+  const spans = [{ t: Number(s.createdAt) || 0, to: 'v1' }, ...(s.history || []).map((h) => ({ t: typeof h.t === 'number' ? h.t : Date.parse(h.t), to: h.to }))].sort((a, b) => a.t - b.t);
+  const activeAt = (ts) => { let a = null; for (const x of spans) { if (x.t <= ts) a = x.to; else break; } return a; };
+  const activeThen = (strategy, ts) => strategy != null && activeAt(ts) === strategy;
+  for (const p of sopen) p.activeThen = activeThen(p.version, p.openedAt);
+  const skipped = strades.slice(-1000).map((t) => ({ ...t, ev: evBy[t.strategy] ?? null, taken: isTaken(t), activeThen: activeThen(t.strategy, t.openedAt) }));
   const tried = triedSummary(strades, s);
   const chartItems = [...open, ...sopen.slice(-30)].map((p) => ({ sym: p.sym, openedAt: p.openedAt }))
     .concat([...trades.slice(-20), ...skipped.slice(-30)].map((t) => ({ sym: t.symbol, openedAt: t.openedAt, closedAt: t.closedAt })));
