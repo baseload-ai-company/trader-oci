@@ -16,7 +16,7 @@ const CFG = {
   maxOpen: 10, // Ali: up to 10 parallel positions (21 Nov). 3 sent 24 v2 signals (PF 1.64) to shadow only (27 Nov review)
   minQv: 50e6,
   topN: 10,
-  switchMinN: 20, switchPF: 1.3, switchEdge: 0.3, // slow in (Ali, 2 Dec): a candidate needs 20 shadow trades to go live
+  switchMinN: 50, switchPF: 1.3, switchEdge: 0.3, // stable in (4 Dec): a candidate needs 50 shadow trades, EV > 0 all-time AND in both halves
   exitStreak: 3, exitCheckN: 5, exitEvRatio: 0.5, benchH: 24, // fast out: 3 losses in a row, or real EV < 0.5 x shadow EV after 5 trades
   evWindow: 20, evEdge: 0.02, // EV switch rule: last 20 shadow trades, candidate EV must beat active by 0.02 USDT/trade
   evalEveryTrades: 10, // evaluate after every 10 closed trades (real + lab), not on a clock
@@ -224,16 +224,12 @@ function evaluate(s, now) {
   // takes over when it has >= minN trades, EV > 0 and EV >= active EV + CFG.evEdge. PF is reported, not used.
   if (!s.evRule) { s.evRule = true; s.switchMinN = CFG.switchMinN; } // one-time: the 20-trade bar came from the old PF probation
   const sh = db.lines('strades.jsonl').sort((x, y) => x.closedAt - y.closedAt);
-  const by = Object.fromEntries(STRATEGIES.map((x) => {
-    const t = sh.filter((y) => y.strategy === x.id).slice(-CFG.evWindow);
-    const st = stats(t);
-    return [x.id, { ...st, ev: t.length ? rd(st.net / t.length, 4) : 0 }];
-  }));
+  const by = Object.fromEntries(STRATEGIES.map((x) => [x.id, stableEv(sh, x.id)]));
   const act = by[s.active] || { n: 0, ev: 0 };
   const note = { t: now, active: s.active, stats: by, trigger: `${s.closedSinceEval || 0} closed trades`, rule: 'EV' };
   s.switchMinN = CFG.switchMinN; // fixed 20-trade bar; the old probation is replaced by fastExit()
   const ranked = Object.entries(by)
-    .filter(([id, x]) => id !== s.active && !isBenched(s, id, now) && !killed(sh, id) && x.n >= CFG.switchMinN && x.ev > 0 && x.ev >= act.ev + CFG.evEdge)
+    .filter(([id, x]) => id !== s.active && !isBenched(s, id, now) && !killed(sh, id) && x.n >= CFG.switchMinN && x.stable && x.ev > 0 && x.ev >= act.ev + CFG.evEdge)
     .sort((a, b) => b[1].ev - a[1].ev || b[1].n - a[1].n);
   const best = ranked[0];
   const tied = best ? ranked.filter(([, x]) => x.ev === best[1].ev && x.n === best[1].n).map(([id]) => id) : [];
@@ -255,6 +251,18 @@ function evaluate(s, now) {
 // ---------- fast exit (Ali, 2 Dec: "yanlış 20 işlem boyunca aktif kalmasın") ----------
 function isBenched(s, id, now) { return !!(s.benched && s.benched[id] && now - s.benched[id] < CFG.benchH * 3.6e6); }
 
+// Stable score (4 Dec, Ali: "kendi karar versin"): the switch rules rank by ALL-TIME shadow EV and only accept a strategy
+// whose first and second half of shadow trades are both net positive. The old last-20 EV chased hot streaks: 14 switches
+// in 10 days, promoted strategies fell from shadow PF 1.6-4.4 to real PF ~1 or worse. Replay on 1 020 shadow+real trades
+// (24 Nov - 4 Dec): old rule (last-20, n >= 20) -5.09 USDT / 24 switches; this rule (all-time, halves, n >= 50) +0.69 / 6.
+function stableEv(sh, id) {
+  const all = sh.filter((y) => y.strategy === id);
+  const h = Math.floor(all.length / 2);
+  const net = (a) => a.reduce((x, t) => x + t.net, 0);
+  const st = stats(all);
+  return { id, n: all.length, ev: all.length ? rd(st.net / all.length, 4) : 0, pf: st.pf, stable: all.length >= 2 && net(all.slice(0, h)) > 0 && net(all.slice(h)) > 0 };
+}
+
 function shadowEv(sh, id) {
   const t = sh.filter((y) => y.strategy === id).slice(-CFG.evWindow);
   const st = stats(t);
@@ -275,8 +283,8 @@ function fastExit(s, now) {
   s.benched = s.benched || {};
   s.benched[s.active] = now;
   const sh = db.lines('strades.jsonl').sort((x, y) => x.closedAt - y.closedAt);
-  const cand = STRATEGIES.map((x) => shadowEv(sh, x.id))
-    .filter((x) => x.id !== s.active && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.n >= CFG.switchMinN && x.ev > 0)
+  const cand = STRATEGIES.map((x) => stableEv(sh, x.id))
+    .filter((x) => x.id !== s.active && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.n >= CFG.switchMinN && x.stable && x.ev > 0)
     .sort((a, b) => b.ev - a.ev || b.n - a.n);
   const hist = (s.history || []).slice().reverse().find((h) => h.to === s.active);
   const prev = hist && hist.from !== s.active && hist.from !== FLAT && STRATEGIES.some((x) => x.id === hist.from) && !killed(sh, hist.from) ? hist.from : null;
@@ -290,7 +298,7 @@ function fastExit(s, now) {
     db.append('evals.jsonl', note);
     return note;
   }
-  const toEv = cand[0] ? cand[0] : shadowEv(sh, to);
+  const toEv = cand[0] ? cand[0] : stableEv(sh, to);
   note.switch = { from: s.active, to, ev: toEv.ev, pf: toEv.pf, n: toEv.n, why, fallback: !cand[0] };
   s.history.push({ t: now, from: s.active, to, ev: toEv.ev, pf: toEv.pf, n: toEv.n, why });
   s.active = to;
@@ -330,8 +338,8 @@ function killRule(s, now) {
   const note = { t: now, active: s.active, rule: 'KILL', killed: notes };
   if (activeKilled) {
     const dead = new Set(notes.map((k) => k.id));
-    const cand = STRATEGIES.map((x) => shadowEv(sh, x.id))
-      .filter((x) => !dead.has(x.id) && !ret[x.id] && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.n >= CFG.switchMinN && x.ev > 0)
+    const cand = STRATEGIES.map((x) => stableEv(sh, x.id))
+      .filter((x) => !dead.has(x.id) && !ret[x.id] && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.n >= CFG.switchMinN && x.stable && x.ev > 0)
       .sort((a, b) => b.ev - a.ev || b.n - a.n);
     const to = cand[0] ? cand[0].id : FLAT;
     const why = `KILL: ${activeKilled.why}`;
@@ -438,4 +446,4 @@ async function hour() {
   return summary;
 }
 
-module.exports = { hour, _test: { replay, matches, indicators, leverageFor, stats, evaluate, fastExit, killRule, backupFor, getState }, CFG, FLAT };
+module.exports = { hour, _test: { stableEv, replay, matches, indicators, leverageFor, stats, evaluate, fastExit, killRule, backupFor, getState }, CFG, FLAT };
