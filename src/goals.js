@@ -46,4 +46,5 @@ module.exports = {
   'L-engbtcrsi': 'Yutan mumu tek başına yükselten iki filtreyi (BTC aynı yön: PF 1,95; RSI aşırı değil: PF 1,36) aynı sabit stopla birleştirmek.',
   'L-engatr24': 'Lider L-engatr gerçek LONG işlemlerinde EV −0,006 USDT/işlem (n 16), SHORT +0,139; 24 saatlik harekete ters yutan mumu (sönen sıçrama) elemek.',
   'L-engvrlo': 'Lideri ayrı ayrı yükselten iki filtreyi birleştirmek: güçlü mum (L-engvr PF 3,08, n 11) + sakin coin (L-engatrlo ATR1h ≤ 5 %, n 7 kayıpsız); çıkış aynı (ATR15).',
+  'L-engvr16': 'Yutan mum + ATR15 gölge işlemlerinde (n 109) vr ≥ 1,6 olanlar EV +0,236 USDT/işlem (PF 2,44), vr < 1,6 olanlar EV +0,002 (PF 1,01); aralık filtresi olmadan yalnız güçlü hacmi test edip 50 işlem barına hızlı ulaşmak.',
 };

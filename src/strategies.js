@@ -147,6 +147,11 @@ const STRATEGIES = [
   // n 7, no loss) — never combined. Same entry family and ATR15 exit; L-engatr24 / L-engatr4h (WSR ≤ BSR) not repeated.
   { id: 'L-engvrlo', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.6], ['rng', '>=', 0.6], ['atr1h', '<=', 5]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.6], ['rng', '<=', 0.4], ['atr1h', '<=', 5]], exit: EX_ATR15, cooldownH: 12,
     desc: 'L-engvr girişleri, yalnız ATR1h ≤ 5 % coinler; ATR stopu SL = ATR1h ×1,5 (1,5–7,5 %), TP = 1,5×SL, 8 saat' },
+  // [Opus 5.5 — 2026-12-07 hourly] Lab refill (1 slot): engulf + ATR15 shadow trades (n 109): vr ≥ 1.6 → n 73, EV +0.236
+  // USDT/trade, PF 2.44; vr < 1.6 → n 36, EV +0.002, PF 1.01 — the volume threshold alone carries the edge, ch24/ch1h side
+  // add nothing. L-engvr also needs the range-side filter and is slow (n 22); test vr ≥ 1.6 alone to reach the 50-trade bar.
+  { id: 'L-engvr16', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.6]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.6]], exit: EX_ATR15, cooldownH: 12,
+    desc: 'L-engatr girişleri, yalnız güçlü hacim (vr ≥ 1,6, aralık filtresi yok); ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
