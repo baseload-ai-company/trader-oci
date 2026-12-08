@@ -12,6 +12,7 @@ const EX_WIDE = { sl_atr_k: 1.5, sl_min: 1.2, sl_max: 4, tp_mult: 2, max_hold_h:
 const EX_ATR15 = { sl_atr_k: 1.5, sl_min: 1.5, sl_max: 15, tp_mult: 1.5, max_hold_h: 8 }; // stop outside 1h noise, nearer target; lev follows the stop
 const EX_NEAR = { sl_atr_k: 1, sl_min: 0.8, sl_max: 2.5, tp_mult: 1.5, max_hold_h: 8 }; // nearer target: losses that saw half the TP then reversed
 const EX_ATR2 = { sl_atr_k: 1.5, sl_min: 1.5, sl_max: 15, tp_mult: 2, max_hold_h: 12 }; // ATR15 stop, farther target for winners
+const EX_ATR15T = { ...EX_ATR15, tp_mult: 4, trail_act: 1, trail_k: 0.5 }; // ATR15 stop; after +1×SL the stop trails 0.5×SL behind the best price, far cap 4×SL
 const EX_ATR = { sl_atr_k: 1, sl_min: 0.8, sl_max: 12, tp_mult: 2, max_hold_h: 12 }; // stop follows real ATR; leverageFor() lowers lev to keep SL inside liq
 
 const STRATEGIES = [
@@ -152,6 +153,11 @@ const STRATEGIES = [
   // add nothing. L-engvr also needs the range-side filter and is slow (n 22); test vr ≥ 1.6 alone to reach the 50-trade bar.
   { id: 'L-engvr16', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.6]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.6]], exit: EX_ATR15, cooldownH: 12,
     desc: 'L-engatr girişleri, yalnız güçlü hacim (vr ≥ 1,6, aralık filtresi yok); ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
+  // [Opus 5.5 — 2026-12-08] Trailing test (Ali: "uygula"): L-engatr's wallet profit came from top-mover alts hitting the
+  // 16–24 % TP; a fixed 1.5×SL target caps those runs. Same entry and ATR15 stop; no fixed 1.5×SL target: after +1×SL the
+  // stop trails 0.5×SL behind the best 1m price (locks ≥ +0.5×SL), far cap 4×SL, 8 h. Shadow only until it earns the switch bar.
+  { id: 'L-engatrtr', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2]], exit: EX_ATR15T, cooldownH: 12,
+    desc: 'L-engatr girişleri, iz süren stop: SL = ATR1h ×1,5 (1,5–15 %); +1×SL sonrası stop en iyi fiyatın 0,5×SL gerisinden izler, üst hedef 4×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
@@ -166,7 +172,9 @@ function matches(conds, snap, btc) {
 
 function exitFor(e, atr1h) {
   const sl = Math.min(e.sl_max, Math.max(e.sl_min, (atr1h || e.sl_min) * e.sl_atr_k));
-  return { sl_pct: Math.round(sl * 100) / 100, tp_pct: Math.round(sl * e.tp_mult * 100) / 100, max_hold_h: e.max_hold_h };
+  const r2 = (x) => Math.round(x * 100) / 100;
+  return { sl_pct: r2(sl), tp_pct: r2(sl * e.tp_mult), max_hold_h: e.max_hold_h,
+    ...(e.trail_k ? { trail_act: r2(sl * e.trail_act), trail_dist: r2(sl * e.trail_k) } : {}) }; // trailing: % from entry, % behind best price
 }
 
 // Noise gate (Ali, 3 Dec: "karar mekanizması kendi giriyor olmalı"): no strategy enters when its stop would sit inside

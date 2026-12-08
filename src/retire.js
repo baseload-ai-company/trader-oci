@@ -7,7 +7,8 @@ const RULE = { maxLosers: 7, pf: 1.0, cap: 15 };
 
 // Retired by hand to keep the lab at RULE.cap (27 Nov: L-stfade PF 0, L-atrfit PF 0.24 — slots go to L-atr15 / L-engatr).
 // 1 Dec: L-tfwide (live n 3, PF 0; offline backtest n 774, PF 0.80) gives its slot to L-sweeptr.
-const MANUAL = ['L-stfade', 'L-atrfit', 'L-tfwide'];
+// 8 Dec: L-engrsi (fixed 2.5 % stop, shadow n 14, PF 1.14; its ATR-stop twin L-engrsiatr PF 1.97) gives its slot to L-engatrtr.
+const MANUAL = ['L-stfade', 'L-atrfit', 'L-tfwide', 'L-engrsi'];
 const retiredIds = () => [...new Set([...Object.keys(db.read('retired.json', {})), ...MANUAL])];
 
 function retire(active) {

@@ -20,4 +20,8 @@ const ENTRIES = {
 const CANDIDATES = [];
 for (const [e, en] of Object.entries(ENTRIES)) for (const [x, exit] of Object.entries(EXITS))
   CANDIDATES.push({ id: `S-${e}-${x}`, family: 'sweep', long: en.long, short: en.short, exit, cooldownH: 12, desc: `${en.desc}; çıkış ${x}` });
+// Trailing-stop grid on the L-engatr entry (8 Dec): activation × trail distance, both in SL multiples, far cap 4×SL.
+const ENG = { long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2]] };
+for (const [act, k] of [[0.5, 0.5], [1, 1], [1.5, 0.5], [1, 0.75]])
+  CANDIDATES.push({ id: `T-engatr-a${act}-k${k}`, family: 'trail', ...ENG, exit: { ...EXITS.atr15, tp_mult: 4, trail_act: act, trail_k: k }, cooldownH: 12, desc: `L-engatr girişi; +${act}×SL sonrası stop ${k}×SL geriden izler, üst hedef 4×SL, 8 saat` });
 module.exports = { CANDIDATES, EXITS, ENTRIES };

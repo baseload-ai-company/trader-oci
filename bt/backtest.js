@@ -70,13 +70,19 @@ function snap(s, t, full = true) {
   };
 }
 
-function exitTrade(s, dir, entry, slPct, tpPct, holdH, mi0, t0) {
-  const m = D[s].m5, sl = entry * (1 - (dir * slPct) / 100), tp = entry * (1 + (dir * tpPct) / 100);
+function exitTrade(s, dir, entry, slPct, tpPct, holdH, mi0, t0, ex = {}) {
+  const m = D[s].m5, tp = entry * (1 + (dir * tpPct) / 100);
+  let sl = entry * (1 - (dir * slPct) / 100), mfe = 0, trailed = false;
   for (let j = mi0 + 1; j < m.length; j++) {
     const ot = m[j][0], o = +m[j][1], h = +m[j][2], l = +m[j][3];
     if (ot - t0 >= holdH * H) return { px: o, why: 'SÜRE', t: ot };
-    if (dir === 1 ? l <= sl : h >= sl) return { px: (dir === 1 ? o <= sl : o >= sl) ? o : sl, why: 'STOP', t: ot };
+    if (dir === 1 ? l <= sl : h >= sl) return { px: (dir === 1 ? o <= sl : o >= sl) ? o : sl, why: trailed ? 'İZ STOP' : 'STOP', t: ot };
     if (dir === 1 ? h >= tp : l <= tp) return { px: (dir === 1 ? o >= tp : o <= tp) ? o : tp, why: 'TP', t: ot };
+    mfe = Math.max(mfe, (dir * ((dir === 1 ? h : l) - entry) / entry) * 100);
+    if (ex.trail_act && mfe >= ex.trail_act) { // same trailing rule as engine.replay(), on 5m bars
+      const nsl = entry * (1 + (dir * (mfe - ex.trail_dist)) / 100);
+      if (dir === 1 ? nsl > sl : nsl < sl) { sl = nsl; trailed = true; }
+    }
   }
   return null; // still open at data end: dropped
 }
@@ -104,7 +110,7 @@ for (let t = Math.ceil(t0 / M5) * M5; t <= tEnd; t += M5) {
       const ex = exitFor(st.exit, m.atr1h);
       if (!noiseOk(ex, m.atr1h)) continue;
       const entry = m.mark * (1 + side * SLIP);
-      const x = exitTrade(m.s, side, entry, ex.sl_pct, ex.tp_pct, ex.max_hold_h, m.mi, t);
+      const x = exitTrade(m.s, side, entry, ex.sl_pct, ex.tp_pct, ex.max_hold_h, m.mi, t, ex);
       lastEntry[k] = t;
       if (!x) continue;
       openUntil[k] = x.t;

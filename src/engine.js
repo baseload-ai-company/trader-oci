@@ -22,6 +22,7 @@ const CFG = {
   evalEveryTrades: 10, // evaluate after every 10 closed trades (real + lab), not on a clock
   backupGapH: 3, backupMinN: 20, backupPF: 1.3, // idle fill (Ali, 2 Dec: "işlemsiz boş geçmesin"): no real entry for 3 h => top lab backup may trade
   killN: 30, killPF: 1.1, // kill rule (Ali, 2 Dec: "trader kendisi yargılasın"): 30 trades with PF < 1.1 => retired for good
+  lockN: 100, // lock (Ali, 8 Dec: "uygula"): the active strategy stays until 100 wallet trades; only the kill rule removes it earlier
 };
 const FLAT = 'FLAT'; // no active strategy: the wallet stands aside until a lab candidate passes the EV switch rule
 const MIN = 60_000;
@@ -124,9 +125,13 @@ function replay(pos, kl, now) {
       const gap = d === 1 ? o <= pos.sl : o >= pos.sl;
       const px = gap ? o : pos.sl;
       const beyondLiq = d === 1 ? px <= pos.liq : px >= pos.liq;
-      return { price: px, reason: beyondLiq ? 'LİKİDASYON' : 'STOP', ts: ot };
+      return { price: px, reason: beyondLiq ? 'LİKİDASYON' : pos.trailed ? 'İZ STOP' : 'STOP', ts: ot };
     }
     if (hitTP) return { price: (d === 1 ? o >= pos.tp : o <= pos.tp) ? o : pos.tp, reason: 'TP', ts: ot };
+    if (pos.trailAct && pos.mfe >= pos.trailAct) { // trailing stop: after +trailAct % the stop follows the best price at trailDist %
+      const sl = pos.entry * (1 + (d * (pos.mfe - pos.trailDist)) / 100);
+      if (d === 1 ? sl > pos.sl : sl < pos.sl) { pos.sl = sl; pos.trailed = true; } // checked from the next 1m candle on
+    }
     pos.checkedTs = ct + 1;
     pos.last = c;
   }
@@ -172,6 +177,7 @@ function buildPos(sid, side, snap, s, equity) {
     sl: entry * (1 - (dir * ex.sl_pct) / 100), tp: entry * (1 + (dir * ex.tp_pct) / 100),
     liq: entry * (1 - dir * (1 / lev - CFG.mmr)),
     openedAt: now, checkedTs: now, fundingCheckedTs: now, maxHoldMs: ex.max_hold_h * 3.6e6,
+    ...(ex.trail_act ? { trailAct: ex.trail_act, trailDist: ex.trail_dist } : {}),
     mfe: 0, mae: 0, last: entry, snap,
     reason: `${sid}: ${st.desc} · ch24 ${snap.ch24} % · ch1h ${snap.ch1h} % · vr ${snap.vr}x · ATR1h ${snap.atr1h} %`,
     supports: [sid],
@@ -231,6 +237,13 @@ function evaluate(s, now) {
   const ranked = Object.entries(by)
     .filter(([id, x]) => id !== s.active && !isBenched(s, id, now) && !killed(sh, id) && x.n >= CFG.switchMinN && x.stable && x.ev > 0 && x.ev >= act.ev + CFG.evEdge)
     .sort((a, b) => b[1].ev - a[1].ev || b[1].n - a[1].n);
+  const lock = lockFor(s);
+  if (lock) { // locked: stats are logged, nobody takes over before the active has CFG.lockN wallet trades
+    note.lock = lock;
+    s.closedSinceEval = 0;
+    db.append('evals.jsonl', note);
+    return note;
+  }
   const best = ranked[0];
   const tied = best ? ranked.filter(([, x]) => x.ev === best[1].ev && x.n === best[1].n).map(([id]) => id) : [];
   if (tied.length > 1) { // tie: no switch, wait until the results separate
@@ -246,6 +259,20 @@ function evaluate(s, now) {
   s.closedSinceEval = 0;
   db.append('evals.jsonl', note);
   return note;
+}
+
+// ---------- 100-trade lock (Ali, 8 Dec: "uygula") ----------
+// Every promoted strategy fell from a hot shadow record to wallet PF ~1 (selection bias), and each switch reset the sample.
+// Once a strategy is active it keeps the wallet until it has CFG.lockN closed wallet trades under its id (all activations,
+// its own idle-fill trades included — the same record the kill rule judges). Until then neither the EV switch nor the
+// fast exit may replace it; the kill rule (>= 30 trades, PF < 1.1) still retires it. Idle fill keeps running: backup trades
+// are filed under the backup's id, so they neither count toward nor replace the active. FLAT and an active strategy that
+// is no longer in the lab are never locked. Replay 30 Nov - 8 Dec on 1 008 shadow trades: no lock 71 trades, +0.74 USDT,
+// PF 1.07, 9 switches; lock 60 trades, +6.51 USDT, PF 1.48, 0 switches.
+function lockFor(s) {
+  if (s.active === FLAT || !STRATEGIES.some((x) => x.id === s.active)) return null;
+  const n = db.lines('trades.jsonl').filter((t) => t.strategy === s.active).length;
+  return n < CFG.lockN ? { id: s.active, n, of: CFG.lockN } : null;
 }
 
 // ---------- fast exit (Ali, 2 Dec: "yanlış 20 işlem boyunca aktif kalmasın") ----------
@@ -270,6 +297,7 @@ function shadowEv(sh, id) {
 }
 
 function fastExit(s, now) {
+  if (lockFor(s)) return null; // 100-trade lock: no fast exit, only the kill rule can end it early
   const rt = db.lines('trades.jsonl').filter((t) => t.strategy === s.active && t.openedAt >= s.activeSince).sort((a, b) => a.closedAt - b.closedAt);
   const tail = rt.slice(-CFG.exitStreak);
   const streak = tail.length === CFG.exitStreak && tail.every((t) => t.net < 0);
@@ -427,6 +455,7 @@ async function hour() {
 
   s.closedSinceEval = (s.closedSinceEval || 0) + realR.closed.length + shR.closed.length;
   const evalNote = s.closedSinceEval >= CFG.evalEveryTrades ? evaluate(s, now) : null;
+  s.lock = lockFor(s);
   db.write('state.json', s);
 
   const summary = {
@@ -436,7 +465,8 @@ async function hour() {
     ...(backup ? { backup } : {}),
     open: pos.length, shadowOpen: spos.length, shadowClosed: shR.closed.length, movers: market.length - 1,
     closedSinceEval: s.closedSinceEval,
-    ...(evalNote ? { eval: evalNote.switch || (evalNote.tie ? `beraberlik (${evalNote.tie.ids.join(', ')}), bekleniyor` : 'değişiklik yok') } : {}),
+    ...(s.lock ? { lock: `${s.lock.id} ${s.lock.n}/${s.lock.of}` } : {}),
+    ...(evalNote ? { eval: evalNote.switch || (evalNote.lock ? `kilitli (${evalNote.lock.n}/${evalNote.lock.of} kasa işlemi)` : null) || (evalNote.tie ? `beraberlik (${evalNote.tie.ids.join(', ')}), bekleniyor` : 'değişiklik yok') } : {}),
     ...(exitNote ? { fastExit: exitNote.switch || exitNote.result } : {}),
     ...(killNote ? { kill: { killed: killNote.killed, switch: killNote.switch || null } } : {}),
   };
@@ -446,4 +476,4 @@ async function hour() {
   return summary;
 }
 
-module.exports = { hour, _test: { stableEv, replay, matches, indicators, leverageFor, stats, evaluate, fastExit, killRule, backupFor, getState }, CFG, FLAT };
+module.exports = { hour, _test: { lockFor, stableEv, replay, matches, indicators, leverageFor, stats, evaluate, fastExit, killRule, backupFor, getState }, CFG, FLAT };
