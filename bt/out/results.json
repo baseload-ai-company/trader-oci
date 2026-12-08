@@ -1252,6 +1252,32 @@
    "desc": "L-engatr girişleri, iz süren stop: SL = ATR1h ×1,5 (1,5–15 %); +1×SL sonrası stop en iyi fiyatın 0,5×SL gerisinden izler, üst hedef 4×SL, 8 saat"
   },
   {
+   "id": "L-engup",
+   "family": "lab",
+   "all": {
+    "n": 132,
+    "pf": 1.33,
+    "net": 4.443,
+    "wr": 0.44,
+    "ev": 0.0337
+   },
+   "is": {
+    "n": 104,
+    "pf": 1.48,
+    "net": 4.325,
+    "wr": 0.45,
+    "ev": 0.0416
+   },
+   "oos": {
+    "n": 28,
+    "pf": 1.03,
+    "net": 0.118,
+    "wr": 0.39,
+    "ev": 0.0042
+   },
+   "desc": "Rejim slotu: BTC 24s > +%1,5 iken L-engatr girişi yalnız LONG; ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat"
+  },
+  {
    "id": "S-sw24-std",
    "family": "sweep",
    "all": {
