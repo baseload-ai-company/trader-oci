@@ -1200,6 +1200,84 @@
    "desc": "L-engvr girişleri, yalnız ATR1h ≤ 5 % coinler; ATR stopu SL = ATR1h ×1,5 (1,5–7,5 %), TP = 1,5×SL, 8 saat"
   },
   {
+   "id": "L-engvr16",
+   "family": "lab",
+   "all": {
+    "n": 548,
+    "pf": 0.87,
+    "net": -10.478,
+    "wr": 0.4,
+    "ev": -0.0191
+   },
+   "is": {
+    "n": 411,
+    "pf": 0.9,
+    "net": -4.983,
+    "wr": 0.41,
+    "ev": -0.0121
+   },
+   "oos": {
+    "n": 137,
+    "pf": 0.82,
+    "net": -5.495,
+    "wr": 0.36,
+    "ev": -0.0401
+   },
+   "desc": "L-engatr girişleri, yalnız güçlü hacim (vr ≥ 1,6, aralık filtresi yok); ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat"
+  },
+  {
+   "id": "L-engatrtr",
+   "family": "lab",
+   "all": {
+    "n": 785,
+    "pf": 0.97,
+    "net": -2.775,
+    "wr": 0.47,
+    "ev": -0.0035
+   },
+   "is": {
+    "n": 589,
+    "pf": 0.89,
+    "net": -6.496,
+    "wr": 0.47,
+    "ev": -0.011
+   },
+   "oos": {
+    "n": 196,
+    "pf": 1.11,
+    "net": 3.721,
+    "wr": 0.49,
+    "ev": 0.019
+   },
+   "desc": "L-engatr girişleri, iz süren stop: SL = ATR1h ×1,5 (1,5–15 %); +1×SL sonrası stop en iyi fiyatın 0,5×SL gerisinden izler, üst hedef 4×SL, 8 saat"
+  },
+  {
+   "id": "L-engup",
+   "family": "lab",
+   "all": {
+    "n": 132,
+    "pf": 1.33,
+    "net": 4.443,
+    "wr": 0.44,
+    "ev": 0.0337
+   },
+   "is": {
+    "n": 104,
+    "pf": 1.48,
+    "net": 4.325,
+    "wr": 0.45,
+    "ev": 0.0416
+   },
+   "oos": {
+    "n": 28,
+    "pf": 1.03,
+    "net": 0.118,
+    "wr": 0.39,
+    "ev": 0.0042
+   },
+   "desc": "Rejim slotu: BTC 24s > +%1,5 iken L-engatr girişi yalnız LONG; ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat"
+  },
+  {
    "id": "S-sw24-std",
    "family": "sweep",
    "all": {
@@ -2368,6 +2446,110 @@
     "ev": -0.1139
    },
    "desc": "Onaylı sweep + 4s trend aynı yönde; çıkış cap6"
+  },
+  {
+   "id": "T-engatr-a0.5-k0.5",
+   "family": "trail",
+   "all": {
+    "n": 785,
+    "pf": 0.88,
+    "net": -8.913,
+    "wr": 0.56,
+    "ev": -0.0114
+   },
+   "is": {
+    "n": 589,
+    "pf": 0.81,
+    "net": -9.192,
+    "wr": 0.54,
+    "ev": -0.0156
+   },
+   "oos": {
+    "n": 196,
+    "pf": 1.01,
+    "net": 0.279,
+    "wr": 0.62,
+    "ev": 0.0014
+   },
+   "desc": "L-engatr girişi; +0.5×SL sonrası stop 0.5×SL geriden izler, üst hedef 4×SL, 8 saat"
+  },
+  {
+   "id": "T-engatr-a1-k1",
+   "family": "trail",
+   "all": {
+    "n": 785,
+    "pf": 0.91,
+    "net": -7.869,
+    "wr": 0.45,
+    "ev": -0.01
+   },
+   "is": {
+    "n": 589,
+    "pf": 0.87,
+    "net": -7.515,
+    "wr": 0.45,
+    "ev": -0.0128
+   },
+   "oos": {
+    "n": 196,
+    "pf": 0.99,
+    "net": -0.354,
+    "wr": 0.47,
+    "ev": -0.0018
+   },
+   "desc": "L-engatr girişi; +1×SL sonrası stop 1×SL geriden izler, üst hedef 4×SL, 8 saat"
+  },
+  {
+   "id": "T-engatr-a1.5-k0.5",
+   "family": "trail",
+   "all": {
+    "n": 785,
+    "pf": 0.86,
+    "net": -14.709,
+    "wr": 0.4,
+    "ev": -0.0187
+   },
+   "is": {
+    "n": 589,
+    "pf": 0.84,
+    "net": -10.374,
+    "wr": 0.41,
+    "ev": -0.0176
+   },
+   "oos": {
+    "n": 196,
+    "pf": 0.89,
+    "net": -4.336,
+    "wr": 0.39,
+    "ev": -0.0221
+   },
+   "desc": "L-engatr girişi; +1.5×SL sonrası stop 0.5×SL geriden izler, üst hedef 4×SL, 8 saat"
+  },
+  {
+   "id": "T-engatr-a1-k0.75",
+   "family": "trail",
+   "all": {
+    "n": 785,
+    "pf": 0.95,
+    "net": -4.736,
+    "wr": 0.47,
+    "ev": -0.006
+   },
+   "is": {
+    "n": 589,
+    "pf": 0.91,
+    "net": -5.621,
+    "wr": 0.47,
+    "ev": -0.0095
+   },
+   "oos": {
+    "n": 196,
+    "pf": 1.03,
+    "net": 0.885,
+    "wr": 0.49,
+    "ev": 0.0045
+   },
+   "desc": "L-engatr girişi; +1×SL sonrası stop 0.75×SL geriden izler, üst hedef 4×SL, 8 saat"
   }
  ]
 }
