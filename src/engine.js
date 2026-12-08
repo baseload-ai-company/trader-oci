@@ -115,7 +115,27 @@ async function snapshot() {
       ...indicators(done, last),
     });
   }
+  out.breadth = breadthOf(tk, perp, prem);
   return out;
+}
+
+// Whole-market breadth (logging only, no trading effect; Ali 8 Dec: "tüm market nereye gidiyor"): every USDT perp from the
+// same 24 h ticker call, plus the liquid subset (quoteVolume >= minQv). up = % of coins up over 24 h, med/avg = 24 h change %,
+// fund = mean last funding rate %, fundPos = % of coins with positive funding.
+function breadthOf(tk, perp, prem) {
+  const agg = (rows) => {
+    const ch = rows.map((t) => +t.priceChangePercent).filter(Number.isFinite).sort((a, b) => a - b);
+    const fr = rows.map((t) => prem.get(t.symbol)).filter(Boolean).map((p) => +p.lastFundingRate * 100).filter(Number.isFinite);
+    if (!ch.length) return null;
+    return {
+      n: ch.length, up: rd((ch.filter((x) => x > 0).length / ch.length) * 100, 1), med: rd(ch[Math.floor(ch.length / 2)], 2),
+      avg: rd(ch.reduce((a, b) => a + b, 0) / ch.length, 2),
+      fund: fr.length ? rd(fr.reduce((a, b) => a + b, 0) / fr.length, 4) : null,
+      fundPos: fr.length ? rd((fr.filter((x) => x > 0).length / fr.length) * 100, 1) : null,
+    };
+  };
+  const all = tk.filter((t) => perp.has(t.symbol));
+  return { all: agg(all), liq: agg(all.filter((t) => +t.quoteVolume >= CFG.minQv)) };
 }
 
 // ---------- 1m replay: same-candle SL+TP => SL (conservative) ----------
@@ -171,7 +191,7 @@ async function applyFunding(pos, endTs) {
   pos.fundingCheckedTs = endTs;
 }
 
-function buildPos(sid, side, snap, s, equity, btc) {
+function buildPos(sid, side, snap, s, equity, btc, br) {
   const st = STRATEGIES.find((x) => x.id === sid);
   const ex = exitFor(st.exit, snap.atr1h);
   const notional = notionalFor(s, equity);
@@ -188,7 +208,7 @@ function buildPos(sid, side, snap, s, equity, btc) {
     liq: entry * (1 - dir * (1 / lev - CFG.mmr)),
     openedAt: now, checkedTs: now, fundingCheckedTs: now, maxHoldMs: ex.max_hold_h * 3.6e6,
     ...(ex.trail_act ? { trailAct: ex.trail_act, trailDist: ex.trail_dist } : {}),
-    mfe: 0, mae: 0, last: entry, snap, btc24: btc ? btc.ch24 : null,
+    mfe: 0, mae: 0, last: entry, snap, btc24: btc ? btc.ch24 : null, ...(br ? { br } : {}),
     reason: `${sid}: ${st.desc} · ch24 ${snap.ch24} % · ch1h ${snap.ch1h} % · vr ${snap.vr}x · ATR1h ${snap.atr1h} %`,
     supports: [sid],
   };
@@ -209,7 +229,7 @@ function settle(pos, exit, s, real) {
     margin: rd(pos.margin, 4), net: rd(net, 4), roiMarginPct: rd((net / pos.margin) * 100, 1),
     sl: rd(pos.sl, 8), tp: rd(pos.tp, 8), feeIn: rd(pos.feeIn, 6), feeOut: rd(feeOut, 6), funding: rd(pos.funding, 6),
     reason: pos.reason, supports: [pos.strategy], lab: !real, version: pos.strategy, ...(pos.backup ? { backup: true } : {}), ...(pos.regime ? { regime: true } : {}),
-    mfe: rd(pos.mfe, 2), mae: rd(pos.mae, 2), exitReason: exit.reason, real: !!real, ...(pos.btc24 != null ? { btc24: pos.btc24 } : {}),
+    mfe: rd(pos.mfe, 2), mae: rd(pos.mae, 2), exitReason: exit.reason, real: !!real, ...(pos.btc24 != null ? { btc24: pos.btc24 } : {}), ...(pos.br ? { br: pos.br } : {}),
     ...(real ? { walletAfter: rd(s.wallet, 4) } : {}),
   };
   db.append(real ? 'trades.jsonl' : 'strades.jsonl', t);
@@ -428,6 +448,7 @@ async function hour() {
 
   const market = await snapshot();
   const btc = market.find((m) => m.s === 'BTCUSDT');
+  const br = market.breadth && market.breadth.all ? { up: market.breadth.all.up, med: market.breadth.all.med, upL: market.breadth.liq ? market.breadth.liq.up : null, fund: market.breadth.all.fund } : null;
   db.write('market.json', { ts: now, market: market.filter((m) => m.s !== 'BTCUSDT').map((m) => ({ s: m.s, px: m.px, ch24: m.ch24, ch1h: m.ch1h })) });
   const lastEntry = db.read('cooldown.json', {});
   const opened = [];
@@ -445,13 +466,13 @@ async function hour() {
       const cdH = Math.max(st.cooldownH || 0, 1); // 5-min scan: same strategy+coin never re-enters within 1 h (hourly-run equivalent)
       if (lastEntry[ck] && now - lastEntry[ck] < cdH * 3.6e6) continue;
       if (spos.some((p) => p.strategy === st.id && p.symbol === m.s)) continue;
-      spos.push(buildPos(st.id, side, m, s, equity, btc));
+      spos.push(buildPos(st.id, side, m, s, equity, btc, br));
       lastEntry[ck] = now;
       const up = inRegime(btc);
       const viaBackup = !up && st.id !== s.active && backup && st.id === backup.id && now - s.lastRealOpen >= CFG.backupGapH * 3.6e6;
       const viaRegime = up && isRegime(st.id);
       if (((st.id === s.active && !up) || viaBackup || viaRegime) && pos.length < CFG.maxOpen && !pos.some((p) => p.symbol === m.s)) {
-        const p = buildPos(st.id, side, m, s, equity, btc);
+        const p = buildPos(st.id, side, m, s, equity, btc, br);
         if (viaRegime) { p.regime = true; p.reason = `REJİM (BTC 24s ${btc.ch24} % > ${CFG.regime.btcCh24} %): ${p.reason}`; }
         if (viaBackup) { p.backup = true; p.reason = `YEDEK (${backup.idleH} saat işlemsiz, aktif ${s.active}): ${p.reason}`; }
         pos.push(p);
@@ -471,6 +492,7 @@ async function hour() {
   const evalNote = s.closedSinceEval >= CFG.evalEveryTrades ? evaluate(s, now) : null;
   s.lock = lockFor(s);
   s.regime = { on: inRegime(btc), btc24: btc ? btc.ch24 : null, id: CFG.regime.id, th: CFG.regime.btcCh24, at: now };
+  s.breadth = market.breadth ? { ...market.breadth, at: now } : null;
   db.write('state.json', s);
 
   const summary = {
@@ -478,6 +500,7 @@ async function hour() {
     closed: realR.closed.map((t) => `${t.symbol} ${t.side} ${t.exitReason} ${t.net} USDT`),
     opened: opened.map((p) => `${p.symbol} ${p.side} ${p.lev}x SL ${p.sl_pct}% TP ${p.tp_pct}%${p.backup ? ` (yedek ${p.strategy})` : ''}`),
     ...(backup ? { backup } : {}), regime: inRegime(btc) ? `AÇIK (BTC 24s ${btc.ch24} %): yalnız ${CFG.regime.id}` : 'kapalı',
+    ...(market.breadth ? { breadth: market.breadth } : {}),
     open: pos.length, shadowOpen: spos.length, shadowClosed: shR.closed.length, movers: market.length - 1,
     closedSinceEval: s.closedSinceEval,
     ...(s.lock ? { lock: `${s.lock.id} ${s.lock.n}/${s.lock.of}` } : {}),

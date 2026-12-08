@@ -1,0 +1,26 @@
+name: breadth-rebuild
+# Rebuilds hourly whole-market breadth for the forward-trade window from data.binance.vision (Binance API is
+# unreachable from cloud sessions); commits research/breadth/out/breadth.json back to the branch.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['research/breadth/**', '.github/workflows/breadth.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  breadth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: bash research/breadth/fetch.sh /tmp/bd 2>&1 | tail -3
+      - run: node research/breadth/build.js /tmp/bd research/breadth/out/breadth.json
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/breadth/out
+          git diff --cached --quiet && echo "no change" || (git commit -m "breadth: rebuilt series [skip ci]" && git push)
