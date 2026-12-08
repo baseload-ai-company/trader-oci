@@ -173,7 +173,7 @@ async function build() {
     config: CFG,
     kills: Object.entries(KILLS()).map(([id, v]) => ({ id, ...v })).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)),
     kill_rule: { n: require('./engine').CFG.killN, pf: require('./engine').CFG.killPF },
-    state: { wallet: s.wallet, startWallet: s.startWallet, version: s.active, createdAt: s.createdAt, activeSince: s.activeSince, switchMinN: s.switchMinN, lock: s.lock || null },
+    state: { wallet: s.wallet, startWallet: s.startWallet, version: s.active, createdAt: s.createdAt, activeSince: s.activeSince, switchMinN: s.switchMinN, lock: s.lock || null, regime: s.regime || null },
     open, trades: trades.slice(-300), equity,
     decisions: runs.map(decision), decision_window_h: DECISION_WINDOW / H,
     strategies, market: db.read('market.json', null),

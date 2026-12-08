@@ -470,6 +470,7 @@ async function hour() {
   s.closedSinceEval = (s.closedSinceEval || 0) + realR.closed.length + shR.closed.length;
   const evalNote = s.closedSinceEval >= CFG.evalEveryTrades ? evaluate(s, now) : null;
   s.lock = lockFor(s);
+  s.regime = { on: inRegime(btc), btc24: btc ? btc.ch24 : null, id: CFG.regime.id, th: CFG.regime.btcCh24, at: now };
   db.write('state.json', s);
 
   const summary = {
