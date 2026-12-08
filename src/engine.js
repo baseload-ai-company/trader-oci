@@ -22,8 +22,18 @@ const CFG = {
   evalEveryTrades: 10, // evaluate after every 10 closed trades (real + lab), not on a clock
   backupGapH: 3, backupMinN: 20, backupPF: 1.3, // idle fill (Ali, 2 Dec: "işlemsiz boş geçmesin"): no real entry for 3 h => top lab backup may trade
   killN: 30, killPF: 1.1, // kill rule (Ali, 2 Dec: "trader kendisi yargılasın"): 30 trades with PF < 1.1 => retired for good
+  regime: { id: 'L-engup', btcCh24: 1.5 }, // regime slot (Ali, 8 Dec: "dönemsel kârı cebe atıp dönemsel olmayan için ayrı strateji")
   lockN: 100, // lock (Ali, 8 Dec: "uygula"): the active strategy stays until 100 wallet trades; only the kill rule removes it earlier
 };
+// Regime slot: while BTC is up > CFG.regime.btcCh24 % over 24 h, the wallet trades only the regime strategy (L-engatr
+// entry, LONG only); otherwise the engine's active strategy trades. bt 4 months walk-forward (Sep/Oct/Nov unseen):
+// L-engatr long in that regime PF 2.10 (3.18 / 1.35 / 1.91), short side PF 0.58 overall; self equity-curve gates failed.
+// The active is chosen, judged for switches and fast exit on its shadow trades OUTSIDE the regime (trades without btc24,
+// from before this rule, count as unknown and stay in). The regime strategy is never active, backup or switch target;
+// the kill rule judges it on its shadow book like any lab strategy.
+const isRegime = (id) => id === CFG.regime.id;
+const inRegime = (btc) => !!btc && btc.ch24 > CFG.regime.btcCh24;
+const offRegime = (sh) => sh.filter((t) => !(t.btc24 > CFG.regime.btcCh24));
 const FLAT = 'FLAT'; // no active strategy: the wallet stands aside until a lab candidate passes the EV switch rule
 const MIN = 60_000;
 const rd = (x, d = 4) => (x == null || !isFinite(x) ? x : Math.round(x * 10 ** d) / 10 ** d);
@@ -161,7 +171,7 @@ async function applyFunding(pos, endTs) {
   pos.fundingCheckedTs = endTs;
 }
 
-function buildPos(sid, side, snap, s, equity) {
+function buildPos(sid, side, snap, s, equity, btc) {
   const st = STRATEGIES.find((x) => x.id === sid);
   const ex = exitFor(st.exit, snap.atr1h);
   const notional = notionalFor(s, equity);
@@ -178,7 +188,7 @@ function buildPos(sid, side, snap, s, equity) {
     liq: entry * (1 - dir * (1 / lev - CFG.mmr)),
     openedAt: now, checkedTs: now, fundingCheckedTs: now, maxHoldMs: ex.max_hold_h * 3.6e6,
     ...(ex.trail_act ? { trailAct: ex.trail_act, trailDist: ex.trail_dist } : {}),
-    mfe: 0, mae: 0, last: entry, snap,
+    mfe: 0, mae: 0, last: entry, snap, btc24: btc ? btc.ch24 : null,
     reason: `${sid}: ${st.desc} · ch24 ${snap.ch24} % · ch1h ${snap.ch1h} % · vr ${snap.vr}x · ATR1h ${snap.atr1h} %`,
     supports: [sid],
   };
@@ -198,8 +208,8 @@ function settle(pos, exit, s, real) {
     entry: rd(pos.entry, 8), exit: rd(px, 8), sl_pct: pos.sl_pct, tp_pct: pos.tp_pct, notional: rd(pos.notional, 2),
     margin: rd(pos.margin, 4), net: rd(net, 4), roiMarginPct: rd((net / pos.margin) * 100, 1),
     sl: rd(pos.sl, 8), tp: rd(pos.tp, 8), feeIn: rd(pos.feeIn, 6), feeOut: rd(feeOut, 6), funding: rd(pos.funding, 6),
-    reason: pos.reason, supports: [pos.strategy], lab: !real, version: pos.strategy, ...(pos.backup ? { backup: true } : {}),
-    mfe: rd(pos.mfe, 2), mae: rd(pos.mae, 2), exitReason: exit.reason, real: !!real,
+    reason: pos.reason, supports: [pos.strategy], lab: !real, version: pos.strategy, ...(pos.backup ? { backup: true } : {}), ...(pos.regime ? { regime: true } : {}),
+    mfe: rd(pos.mfe, 2), mae: rd(pos.mae, 2), exitReason: exit.reason, real: !!real, ...(pos.btc24 != null ? { btc24: pos.btc24 } : {}),
     ...(real ? { walletAfter: rd(s.wallet, 4) } : {}),
   };
   db.append(real ? 'trades.jsonl' : 'strades.jsonl', t);
@@ -230,7 +240,8 @@ function evaluate(s, now) {
   // takes over when it has >= minN trades, EV > 0 and EV >= active EV + CFG.evEdge. PF is reported, not used.
   if (!s.evRule) { s.evRule = true; s.switchMinN = CFG.switchMinN; } // one-time: the 20-trade bar came from the old PF probation
   const sh = db.lines('strades.jsonl').sort((x, y) => x.closedAt - y.closedAt);
-  const by = Object.fromEntries(STRATEGIES.map((x) => [x.id, stableEv(sh, x.id)]));
+  const shOff = offRegime(sh);
+  const by = Object.fromEntries(STRATEGIES.filter((x) => !isRegime(x.id)).map((x) => [x.id, stableEv(shOff, x.id)]));
   const act = by[s.active] || { n: 0, ev: 0 };
   const note = { t: now, active: s.active, stats: by, trigger: `${s.closedSinceEval || 0} closed trades`, rule: 'EV' };
   s.switchMinN = CFG.switchMinN; // fixed 20-trade bar; the old probation is replaced by fastExit()
@@ -298,7 +309,7 @@ function shadowEv(sh, id) {
 
 function fastExit(s, now) {
   if (lockFor(s)) return null; // 100-trade lock: no fast exit, only the kill rule can end it early
-  const rt = db.lines('trades.jsonl').filter((t) => t.strategy === s.active && t.openedAt >= s.activeSince).sort((a, b) => a.closedAt - b.closedAt);
+  const rt = offRegime(db.lines('trades.jsonl')).filter((t) => t.strategy === s.active && t.openedAt >= s.activeSince).sort((a, b) => a.closedAt - b.closedAt);
   const tail = rt.slice(-CFG.exitStreak);
   const streak = tail.length === CFG.exitStreak && tail.every((t) => t.net < 0);
   const realEv = rt.length ? rt.reduce((a, t) => a + t.net, 0) / rt.length : 0;
@@ -311,7 +322,7 @@ function fastExit(s, now) {
   s.benched = s.benched || {};
   s.benched[s.active] = now;
   const sh = db.lines('strades.jsonl').sort((x, y) => x.closedAt - y.closedAt);
-  const cand = STRATEGIES.map((x) => stableEv(sh, x.id))
+  const cand = STRATEGIES.filter((x) => !isRegime(x.id)).map((x) => stableEv(offRegime(sh), x.id))
     .filter((x) => x.id !== s.active && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.n >= CFG.switchMinN && x.stable && x.ev > 0)
     .sort((a, b) => b.ev - a.ev || b.n - a.n);
   const hist = (s.history || []).slice().reverse().find((h) => h.to === s.active);
@@ -326,7 +337,7 @@ function fastExit(s, now) {
     db.append('evals.jsonl', note);
     return note;
   }
-  const toEv = cand[0] ? cand[0] : stableEv(sh, to);
+  const toEv = cand[0] ? cand[0] : stableEv(offRegime(sh), to);
   note.switch = { from: s.active, to, ev: toEv.ev, pf: toEv.pf, n: toEv.n, why, fallback: !cand[0] };
   s.history.push({ t: now, from: s.active, to, ev: toEv.ev, pf: toEv.pf, n: toEv.n, why });
   s.active = to;
@@ -366,7 +377,7 @@ function killRule(s, now) {
   const note = { t: now, active: s.active, rule: 'KILL', killed: notes };
   if (activeKilled) {
     const dead = new Set(notes.map((k) => k.id));
-    const cand = STRATEGIES.map((x) => stableEv(sh, x.id))
+    const cand = STRATEGIES.filter((x) => !isRegime(x.id)).map((x) => stableEv(offRegime(sh), x.id))
       .filter((x) => !dead.has(x.id) && !ret[x.id] && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.n >= CFG.switchMinN && x.stable && x.ev > 0)
       .sort((a, b) => b.ev - a.ev || b.n - a.n);
     const to = cand[0] ? cand[0].id : FLAT;
@@ -394,7 +405,7 @@ function backupFor(s, now) {
   if (now - last < CFG.backupGapH * 3.6e6) return null;
   const sh = db.lines('strades.jsonl').sort((x, y) => x.closedAt - y.closedAt);
   const best = STRATEGIES.map((x) => ({ ...shadowEv(sh, x.id), all: stats(sh.filter((t) => t.strategy === x.id)) }))
-    .filter((x) => x.id !== s.active && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.all.n >= CFG.backupMinN && x.all.pf >= CFG.backupPF && x.ev > 0)
+    .filter((x) => x.id !== s.active && !isRegime(x.id) && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.all.n >= CFG.backupMinN && x.all.pf >= CFG.backupPF && x.ev > 0)
     .sort((a, b) => b.ev - a.ev || b.n - a.n)[0];
   return best ? { id: best.id, ev: best.ev, pf: best.all.pf, n: best.all.n, idleH: rd((now - last) / 3.6e6, 1) } : null;
 }
@@ -434,11 +445,14 @@ async function hour() {
       const cdH = Math.max(st.cooldownH || 0, 1); // 5-min scan: same strategy+coin never re-enters within 1 h (hourly-run equivalent)
       if (lastEntry[ck] && now - lastEntry[ck] < cdH * 3.6e6) continue;
       if (spos.some((p) => p.strategy === st.id && p.symbol === m.s)) continue;
-      spos.push(buildPos(st.id, side, m, s, equity));
+      spos.push(buildPos(st.id, side, m, s, equity, btc));
       lastEntry[ck] = now;
-      const viaBackup = st.id !== s.active && backup && st.id === backup.id && now - s.lastRealOpen >= CFG.backupGapH * 3.6e6;
-      if ((st.id === s.active || viaBackup) && pos.length < CFG.maxOpen && !pos.some((p) => p.symbol === m.s)) {
-        const p = buildPos(st.id, side, m, s, equity);
+      const up = inRegime(btc);
+      const viaBackup = !up && st.id !== s.active && backup && st.id === backup.id && now - s.lastRealOpen >= CFG.backupGapH * 3.6e6;
+      const viaRegime = up && isRegime(st.id);
+      if (((st.id === s.active && !up) || viaBackup || viaRegime) && pos.length < CFG.maxOpen && !pos.some((p) => p.symbol === m.s)) {
+        const p = buildPos(st.id, side, m, s, equity, btc);
+        if (viaRegime) { p.regime = true; p.reason = `REJİM (BTC 24s ${btc.ch24} % > ${CFG.regime.btcCh24} %): ${p.reason}`; }
         if (viaBackup) { p.backup = true; p.reason = `YEDEK (${backup.idleH} saat işlemsiz, aktif ${s.active}): ${p.reason}`; }
         pos.push(p);
         opened.push(p);
@@ -462,7 +476,7 @@ async function hour() {
     t: new Date(now).toISOString(), active: s.active, wallet: rd(s.wallet, 4),
     closed: realR.closed.map((t) => `${t.symbol} ${t.side} ${t.exitReason} ${t.net} USDT`),
     opened: opened.map((p) => `${p.symbol} ${p.side} ${p.lev}x SL ${p.sl_pct}% TP ${p.tp_pct}%${p.backup ? ` (yedek ${p.strategy})` : ''}`),
-    ...(backup ? { backup } : {}),
+    ...(backup ? { backup } : {}), regime: inRegime(btc) ? `AÇIK (BTC 24s ${btc.ch24} %): yalnız ${CFG.regime.id}` : 'kapalı',
     open: pos.length, shadowOpen: spos.length, shadowClosed: shR.closed.length, movers: market.length - 1,
     closedSinceEval: s.closedSinceEval,
     ...(s.lock ? { lock: `${s.lock.id} ${s.lock.n}/${s.lock.of}` } : {}),

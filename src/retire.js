@@ -21,7 +21,7 @@ function retire(active) {
   }
   const now = [];
   for (const [id, s] of Object.entries(by)) {
-    if (id === active || ret[id]) continue;
+    if (id === active || id === 'L-engup' || ret[id]) continue; // regime slot: only the kill rule judges it
     const pf = s.l > 0 ? s.w / s.l : 99;
     if (s.losers >= RULE.maxLosers && pf < RULE.pf) {
       ret[id] = { at: new Date().toISOString(), n: s.n, losers: s.losers, pf: Math.round(pf * 100) / 100, net: Math.round((s.w - s.l) * 1e4) / 1e4 };

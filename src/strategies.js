@@ -158,6 +158,10 @@ const STRATEGIES = [
   // stop trails 0.5×SL behind the best 1m price (locks ≥ +0.5×SL), far cap 4×SL, 8 h. Shadow only until it earns the switch bar.
   { id: 'L-engatrtr', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2]], exit: EX_ATR15T, cooldownH: 12,
     desc: 'L-engatr girişleri, iz süren stop: SL = ATR1h ×1,5 (1,5–15 %); +1×SL sonrası stop en iyi fiyatın 0,5×SL gerisinden izler, üst hedef 4×SL, 8 saat' },
+  // [2026-12-08] Regime slot (engine CFG.regime, not a switch candidate): L-engatr entry LONG only while BTC 24 h > +1.5 %.
+  // bt walk-forward PF 2.10 (Sep 3.18 / Oct 1.35 / Nov 1.91, n 72, p 0.001); L-engatr short side PF 0.58.
+  { id: 'L-engup', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['btc.ch24', '>', 1.5]], short: [['btc.ch24', '<', -1e9]], exit: EX_ATR15, cooldownH: 12,
+    desc: 'Rejim slotu: BTC 24s > +%1,5 iken L-engatr girişi yalnız LONG; ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
