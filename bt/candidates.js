@@ -40,5 +40,7 @@ const TL = {
   wFakeTr: ['whale', { long: [['tlFake', '==', 1], ['ema50', '==', 1]], short: [['tlFake', '==', -1], ['ema50', '==', -1]] }, 'Balina: EMA50 yönünde sahte kırılım tersi'],
 };
 for (const [e, [fam, en, desc]] of Object.entries(TL)) for (const [x, exit] of Object.entries(EXITS))
-  CANDIDATES.push({ id: `TL-${e}-${x}`, family: `tl-${fam}`, long: en.long, short: en.short, exit, cooldownH: 12, desc: `${desc}; çıkış ${x}` });
+  CANDIDATES.push({ id: `TL-${e}-${x}`, family: `tl-${fam}`, long: en.long, short: en.short, exit, cooldownH: 12, desc: `${desc}; çıkış ${x}` },
+    // Mirror (Ali, 9 Dec: "normali öldüyse mirror etkisini de koy"): same signal, opposite side, same exit profile.
+    { id: `TLM-${e}-${x}`, family: `tlm-${fam}`, long: en.short, short: en.long, exit, cooldownH: 12, desc: `AYNA · ${desc} → ters yönde; çıkış ${x}` });
 module.exports = { CANDIDATES, EXITS, ENTRIES, TL };
