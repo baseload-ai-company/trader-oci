@@ -268,7 +268,7 @@ main [data-view]:not([hidden]){animation:rise .55s cubic-bezier(.2,.8,.2,1) both
   <section class="card" id="sec-denenen" data-view="strateji"><h2>Denenen stratejiler</h2><div class="sub" style="margin:-4px 0 10px">Laboratuvarda denenen her strateji: gölge işlemlerin PnL (USDT), BSR (kazanan işlem oranı) ve WSR (kazançların toplam mutlak PnL içindeki payı). Ölçüt: WSR &gt; BSR.</div><div class="scroll"><table id="tTried"></table></div></section>
 
   <section class="card" id="sec-arsiv" data-view="arsiv"><h2>Karar arşivi</h2><div class="sub" style="margin:-4px 0 10px">Özet sayfası yalnız son 2 saati gösterir. Buradaki kayıtlar sunucuda her saat güncellenen arşivden gelir (son 3000 karar).</div><div class="fbar" id="arF"><input id="arQ" type="search" placeholder="Ara… (coin, AÇ, KAPAT, TP)"><select id="arV"><option value="">Strateji: tümü</option></select><label class="sub"><input type="checkbox" id="arA"> yalnız işlem olanlar</label><span class="fc" id="arC"></span></div><div id="arL"></div><button class="btn2" id="arM" type="button" hidden>Daha fazla göster</button></section>
-  <section class="card" id="sec-ta" data-view="ta"><h2>Teknik Analiz · trend çizgileri · 15 dk</h2>
+  <section class="card" id="sec-ta" data-view="ta"><h2>Teknik Analiz · iki çizgi: uzun trend (1 saat) + mevcut durum (15 dk)</h2>
     <div class="ta-top"><span class="seg" id="taSeg"><button data-m="0" class="on" type="button">Normal</button><button data-m="1" class="m" type="button">Mirror</button></span><span class="sub" id="taInfo"></span></div>
     <div class="ta-warn raw" id="taWarn"></div>
     <div class="ta-cols" style="margin-top:14px"><div class="ta-col"><h3 id="taLh">Retail trader</h3><div class="sub" id="taLs"></div><div id="taL"></div></div><div class="ta-col"><h3 id="taRh">Balina</h3><div class="sub" id="taRs"></div><div id="taR"></div></div></div>
@@ -923,31 +923,34 @@ async function loadTA() {
 }
 const taFmt = (x) => x == null ? '–' : x >= 100 ? x.toFixed(2) : x >= 1 ? x.toFixed(4) : x.toPrecision(4);
 function taSvg(c, pk, who) {
-  // Completed 15m bars + the bar forming now (index n). Entry = that bar's open: the marker sits on it, "ŞİMDİ".
-  const W = 600, Hh = 170, P = 4, n = c.bars.length, ext = 6, cw = (W - 2 * P) / (n + 1 + ext);
-  const L = c.lines, at = (z, i) => z.va + (z.vb - z.va) * (i - z.a) / (z.b - z.a);
+  // Completed 15m bars + the bar forming now (index n, entry = its open). Long trend line (1h) and current line (15m) by time.
+  const W = 600, Hh = 170, P = 4, n = c.bars.length, ext = 6, cw = (W - 2 * P) / (n + 1 + ext), M = 9e5;
+  const ix = (t) => (t - c.t0 - M / 2) / M; // time → bar index (bar centre)
+  const at = (z, t) => z.va + (z.vb - z.va) * (t - z.ta) / (z.tb - z.ta), tAt = (i) => c.t0 + M / 2 + i * M;
   const all = c.live ? [...c.bars, c.live] : c.bars;
   let lo = Math.min(...all.map((b) => b[2])), hi = Math.max(...all.map((b) => b[1]));
-  const extra = [pk.entry, pk.stop, pk.tp, pk.hunt].filter((x) => x != null);
-  for (const z of [L.res, L.sup]) if (z) extra.push(at(z, n + ext));
-  const span0 = hi - lo; for (const x of extra) if (x > lo - span0 * 0.5 && x < hi + span0 * 0.5) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+  const ln = c.lines || {}, extra = [pk.entry, pk.stop, pk.tp, pk.hunt].filter((x) => x != null);
+  for (const z of [ln.L, ln.S]) if (z) extra.push(at(z, tAt(n + ext)), at(z, tAt(Math.max(0, ix(z.ta)))));
+  const span0 = hi - lo; for (const x of extra) if (x > lo - span0 * 0.6 && x < hi + span0 * 0.6) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
   const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
   const y = (v) => (Hh - P) - ((v - lo) / (hi - lo)) * (Hh - 2 * P), X = (i) => P + (i + 0.5) * cw;
   let g = '';
   const candle = (b, i, op) => { const up = b[3] >= b[0], col = up ? '#2fd18b' : '#ff5d6c'; return `<g opacity="${op}"><line x1="${X(i)}" x2="${X(i)}" y1="${y(b[1])}" y2="${y(b[2])}" stroke="${col}" stroke-width="1"/><rect x="${X(i) - cw * 0.35}" y="${Math.min(y(b[0]), y(b[3]))}" width="${cw * 0.7}" height="${Math.max(1, Math.abs(y(b[0]) - y(b[3])))}" fill="${col}"/></g>`; };
   c.bars.forEach((b, i) => { g += candle(b, i, 1); });
   if (c.live) g += `<rect x="${X(n) - cw * 0.6}" y="0" width="${cw * 1.2}" height="${Hh}" fill="#5aa9ff" opacity=".10"/>` + candle(c.live, n, 0.75);
-  for (const [z, col, nm] of [[L.res, '#ff8a5c', 'res'], [L.sup, '#5aa9ff', 'sup']]) if (z) {
-    const w = pk.line === nm ? 2.2 : 1.2, op = pk.line === nm ? 1 : 0.55;
-    g += `<line x1="${X(z.a)}" x2="${X(n + ext)}" y1="${y(z.va)}" y2="${y(at(z, n + ext))}" stroke="${col}" stroke-width="${w}" opacity="${op}"/><circle cx="${X(z.a)}" cy="${y(z.va)}" r="3" fill="${col}" opacity="${op}"/><circle cx="${X(z.b)}" cy="${y(z.vb)}" r="3" fill="${col}" opacity="${op}"/>`;
+  // long trend line (1h, thick, purple) — drawn from the chart's left edge if its pivots are older; current line (15m, orange)
+  for (const [z, col, w, nm] of [[ln.L, '#b48cff', 2.6, 'uzun trend (1s)'], [ln.S, '#ff8a5c', 1.8, 'mevcut (15dk)']]) if (z) {
+    const i0 = Math.max(0, ix(z.ta)), i1 = n + ext;
+    g += `<line x1="${X(i0)}" x2="${X(i1)}" y1="${y(at(z, tAt(i0)))}" y2="${y(at(z, tAt(i1)))}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+    for (const [t, v] of [[z.ta, z.va], [z.tb, z.vb]]) if (ix(t) >= 0) g += `<circle cx="${X(ix(t))}" cy="${y(v)}" r="3" fill="${col}"/>`;
+    g += `<text x="${X(i0) + 3}" y="${y(at(z, tAt(i0))) + (nm.startsWith('uzun') ? 13 : -5)}" fill="${col}" font-size="10" font-family="Inter,sans-serif">${nm}</text>`;
   }
   if (pk.hunt != null && who === 'whale') g += `<rect x="${X(n - 10)}" width="${X(n + ext) - X(n - 10)}" y="${Math.min(y(pk.hunt), y(pk.stop ?? pk.hunt)) - 2}" height="${Math.abs(y(pk.hunt) - y(pk.stop ?? pk.hunt)) + 4}" fill="#f5b544" opacity=".13"/>`;
   const hl = (v, col, t) => v == null ? '' : `<line x1="${X(n)}" x2="${X(n + ext)}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-dasharray="4 3" stroke-width="1.3"/><text x="${X(n + ext) - 2}" y="${y(v) - 3}" fill="${col}" font-size="10" text-anchor="end" font-family="JetBrains Mono,monospace">${t}</text>`;
   g += hl(pk.stop, '#f5b544', 'stop') + hl(pk.tp, '#2fd18b', 'TP');
   if (pk.dir && pk.entry != null) {
     const ex = X(n), ey = y(pk.entry), col = pk.dir > 0 ? '#2fd18b' : '#ff5d6c', s = 7, tip = pk.dir > 0 ? ey + 3 : ey - 3, base = pk.dir > 0 ? tip + s * 1.6 : tip - s * 1.6;
-    g += `<line x1="${ex}" x2="${X(n + ext)}" y1="${ey}" y2="${ey}" stroke="#e6e9ef" stroke-width="1.4"/><polygon points="${ex},${tip} ${ex - s},${base} ${ex + s},${base}" fill="${col}" stroke="#0b0e13" stroke-width="1"/><circle cx="${ex}" cy="${ey}" r="3.2" fill="#e6e9ef"/>`
-      + `<text x="${ex - s - 3}" y="${pk.dir > 0 ? base + 9 : base - 3}" fill="${col}" font-size="10.5" font-weight="600" text-anchor="end" font-family="Inter,sans-serif">${pk.dir > 0 ? 'LONG' : 'SHORT'} ŞİMDİ</text>`;
+    g += `<line x1="${ex}" x2="${X(n + ext)}" y1="${ey}" y2="${ey}" stroke="#e6e9ef" stroke-width="1.4"/><polygon points="${ex},${tip} ${ex - s},${base} ${ex + s},${base}" fill="${col}" stroke="#0b0e13" stroke-width="1"/><circle cx="${ex}" cy="${ey}" r="3.2" fill="#e6e9ef"/>`;
   }
   return `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="${esc(c.sym)} 15 dk grafik">${g}</svg>`;
 }
@@ -961,22 +964,22 @@ function taCol(who) {
     const d = p.dir > 0 ? ['L', 'LONG'] : p.dir < 0 ? ['S', 'SHORT'] : ['N', 'İLGİLENMİYOR'];
     return `<div class="ta-c" style="animation-delay:${Math.min(i, 12) * 0.04}s"><div class="ta-h"><span class="ta-rk">${i + 1}</span><span class="ta-sym">${esc(c.sym.replace('USDT', ''))}</span><span class="ta-d ${d[0]}">${d[1]}</span><span class="sub mono">${taFmt(c.px)} · 24s ${c.ch24 > 0 ? '+' : ''}${c.ch24}%</span><span class="ta-sc">tercih <b>${p.score.toFixed(2)}</b></span></div>`
       + `<div class="ta-s raw">${esc(p.setup)}</div>`
-      + (p.dir ? `<div class="ta-lv raw">giriş ${taFmt(p.entry)} (${c.liveT ? new Date(c.liveT).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }) : 'son'} mumu açılışı) · stop ${taFmt(p.stop)} · TP ${taFmt(p.tp)}${p.hunt != null ? ` · stop avı bölgesi ${taFmt(p.hunt)}` : ''} · ATR15dk %${c.atr} · dokunuş ${p.line && c.lines[p.line] ? c.lines[p.line].touches : '–'}</div>` : '')
+      + (p.dir ? `<div class="ta-lv raw">giriş ${taFmt(p.entry)} (${c.liveT ? new Date(c.liveT).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }) : 'son'} mumu açılışı) · stop ${taFmt(p.stop)} · TP ${taFmt(p.tp)}${p.hunt != null ? ` · stop avı bölgesi ${taFmt(p.hunt)}` : ''} · ATR15dk %${c.atr}</div>` : '')
       + taSvg(c, p, who) + '</div>';
   }).join('');
 }
 function drawTA() {
   if (!TA) return;
   const bt = TA.bt || {}, m = bt.mirror;
-  const f = (x) => x ? `${x.id}: n ${x.n}, PF ${x.pf} (train ${x.is}, OOS ${x.oos})` : 'hesaplanıyor';
+  const f = (x) => x ? `${x.id}: n ${x.n}, PF ${x.pf} (train ${x.is}, OOS ${x.oos})${x.pf0 != null ? `, ücretsiz PF ${x.pf0}` : ''}` : 'hesaplanıyor';
   $('taInfo').textContent = `${TA.coins.length} coin · 15 dk mum · son ${TA.bars} mum (24 saat) · giriş = şu an oluşan mumun açılışı · güncellendi ${tsi(Date.parse(TA.generated_utc))} TSİ`;
   $('taWarn').innerHTML = taMirror
-    ? `<b>Mirror:</b> aynı yerde ters yön aranır; stop ve TP o yönün kendi yapısına göre (en yakın çizgi ya da son 4 mumun tepesi/dibi ötesi, TP = 1,5 × risk). Backtest (ücret+kayma dahil, 1s çizgiler, 66 coin, Ağu–Kas): retail ayna ${esc(f(m && m.retail))} · balina ayna ${esc(f(m && m.whale))}. ${esc(bt.note || '')}`
-    : `<b>Normal:</b> ${esc(bt.note || '')} Backtest (ücret+kayma dahil, 1s çizgiler, 66 coin, Ağu–Kas): en iyi retail ${esc(f(bt.retail))} · en iyi balina ${esc(f(bt.whale))}. İkisi de PF &lt; 1.`;
+    ? `<b>Mirror:</b> aynı yerde ters yön aranır; stop ve TP o yönün kendi yapısına göre (en yakın çizgi ya da son 4 mumun tepesi/dibi ötesi, TP = 1,5 × risk). Backtest (iki çizgi, ücret+kayma dahil, 66 coin, Ağu–Kas): retail ayna ${esc(f(m && m.retail))} · balina ayna ${esc(f(m && m.whale))}. ${esc(bt.note || '')}`
+    : `<b>Normal:</b> ${esc(bt.note || '')} Backtest (iki çizgi, ücret+kayma dahil, 66 coin, Ağu–Kas): en iyi retail ${esc(f(bt.retail))} · en iyi balina ${esc(f(bt.whale))}.`;
   $('taLh').textContent = taMirror ? 'Retail · ayna' : 'Retail trader';
   $('taRh').textContent = taMirror ? 'Balina · ayna' : 'Balina';
-  $('taLs').textContent = 'Ders kitabı okuması: çizgi kırılırsa kırılım yönüne, çizgiye değerse dönüşe girer; stop çizginin hemen ötesinde.';
-  $('taRs').textContent = 'Likidite okuması: retail stoplarının ve kırılım emirlerinin biriktiği yeri (çizginin hemen ötesi) süpürür, sonra ters yöne girer. Hacmi büyük coin öne çıkar.';
+  $('taLs').textContent = 'Ders kitabı okuması: uzun trend ile mevcut çizgi zıtsa (geri çekilme), mevcut çizgi kırılınca ya da fiyat uzun çizgiden dönünce trend yönüne girer. Çizgiler zıt değilse pozisyon yok.';
+  $('taRs').textContent = 'Likidite okuması: retail stopları uzun trend çizgisinin hemen ötesinde, kırılım emirleri mevcut çizgide birikir. Balina önce oraları süpürür, sahte kırılımı tersine oynar. Hacmi büyük coin öne çıkar.';
   $('taL').innerHTML = taCol('retail'); $('taR').innerHTML = taCol('whale');
   $('taSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.m === '1') === taMirror));
 }

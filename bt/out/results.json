@@ -9704,6 +9704,1966 @@
     }
    },
    "desc": "AYNA · Balina: EMA50 yönünde sahte kırılım tersi → ters yönde; çıkış cap6"
+  },
+  {
+   "id": "T2-r2brk-std",
+   "family": "t2-retail",
+   "all": {
+    "n": 836,
+    "pf": 0.82,
+    "net": -11.645,
+    "wr": 0.31,
+    "ev": -0.0139
+   },
+   "is": {
+    "n": 676,
+    "pf": 0.81,
+    "net": -9.731,
+    "wr": 0.31,
+    "ev": -0.0144
+   },
+   "oos": {
+    "n": 160,
+    "pf": 0.86,
+    "net": -1.914,
+    "wr": 0.34,
+    "ev": -0.012
+   },
+   "g": {
+    "all": {
+     "n": 836,
+     "pf": 0.97,
+     "net": -1.622,
+     "wr": 0.33,
+     "ev": -0.0019
+    },
+    "is": {
+     "n": 676,
+     "pf": 0.97,
+     "net": -1.621,
+     "wr": 0.33,
+     "ev": -0.0024
+    },
+    "oos": {
+     "n": 160,
+     "pf": 1,
+     "net": 0,
+     "wr": 0.35,
+     "ev": 0
+    }
+   },
+   "desc": "İki çizgi · kısa karşı çizgi uzun trend yönünde kırıldı (geri çekilme bitti); çıkış std"
+  },
+  {
+   "id": "T2M-r2brk-std",
+   "family": "t2m-retail",
+   "all": {
+    "n": 835,
+    "pf": 0.81,
+    "net": -12.814,
+    "wr": 0.3,
+    "ev": -0.0153
+   },
+   "is": {
+    "n": 678,
+    "pf": 0.78,
+    "net": -11.694,
+    "wr": 0.3,
+    "ev": -0.0172
+   },
+   "oos": {
+    "n": 157,
+    "pf": 0.92,
+    "net": -1.121,
+    "wr": 0.31,
+    "ev": -0.0071
+   },
+   "g": {
+    "all": {
+     "n": 835,
+     "pf": 0.95,
+     "net": -2.792,
+     "wr": 0.31,
+     "ev": -0.0033
+    },
+    "is": {
+     "n": 678,
+     "pf": 0.92,
+     "net": -3.557,
+     "wr": 0.32,
+     "ev": -0.0052
+    },
+    "oos": {
+     "n": 157,
+     "pf": 1.06,
+     "net": 0.764,
+     "wr": 0.31,
+     "ev": 0.0049
+    }
+   },
+   "desc": "AYNA · iki çizgi · kısa karşı çizgi uzun trend yönünde kırıldı (geri çekilme bitti) → ters yön; çıkış std"
+  },
+  {
+   "id": "T2-r2brk-near",
+   "family": "t2-retail",
+   "all": {
+    "n": 892,
+    "pf": 0.87,
+    "net": -7.662,
+    "wr": 0.41,
+    "ev": -0.0086
+   },
+   "is": {
+    "n": 721,
+    "pf": 0.88,
+    "net": -5.41,
+    "wr": 0.41,
+    "ev": -0.0075
+   },
+   "oos": {
+    "n": 171,
+    "pf": 0.81,
+    "net": -2.252,
+    "wr": 0.4,
+    "ev": -0.0132
+   },
+   "g": {
+    "all": {
+     "n": 892,
+     "pf": 1.06,
+     "net": 3.044,
+     "wr": 0.43,
+     "ev": 0.0034
+    },
+    "is": {
+     "n": 721,
+     "pf": 1.08,
+     "net": 3.244,
+     "wr": 0.43,
+     "ev": 0.0045
+    },
+    "oos": {
+     "n": 171,
+     "pf": 0.98,
+     "net": -0.201,
+     "wr": 0.42,
+     "ev": -0.0012
+    }
+   },
+   "desc": "İki çizgi · kısa karşı çizgi uzun trend yönünde kırıldı (geri çekilme bitti); çıkış near"
+  },
+  {
+   "id": "T2M-r2brk-near",
+   "family": "t2m-retail",
+   "all": {
+    "n": 883,
+    "pf": 0.79,
+    "net": -12.49,
+    "wr": 0.39,
+    "ev": -0.0141
+   },
+   "is": {
+    "n": 713,
+    "pf": 0.75,
+    "net": -11.939,
+    "wr": 0.39,
+    "ev": -0.0167
+   },
+   "oos": {
+    "n": 170,
+    "pf": 0.95,
+    "net": -0.551,
+    "wr": 0.42,
+    "ev": -0.0032
+   },
+   "g": {
+    "all": {
+     "n": 883,
+     "pf": 0.96,
+     "net": -1.891,
+     "wr": 0.41,
+     "ev": -0.0021
+    },
+    "is": {
+     "n": 713,
+     "pf": 0.92,
+     "net": -3.382,
+     "wr": 0.4,
+     "ev": -0.0047
+    },
+    "oos": {
+     "n": 170,
+     "pf": 1.15,
+     "net": 1.49,
+     "wr": 0.45,
+     "ev": 0.0088
+    }
+   },
+   "desc": "AYNA · iki çizgi · kısa karşı çizgi uzun trend yönünde kırıldı (geri çekilme bitti) → ters yön; çıkış near"
+  },
+  {
+   "id": "T2-r2brk-wide",
+   "family": "t2-retail",
+   "all": {
+    "n": 977,
+    "pf": 0.94,
+    "net": -6.203,
+    "wr": 0.39,
+    "ev": -0.0063
+   },
+   "is": {
+    "n": 735,
+    "pf": 0.88,
+    "net": -8.672,
+    "wr": 0.39,
+    "ev": -0.0118
+   },
+   "oos": {
+    "n": 242,
+    "pf": 1.08,
+    "net": 2.469,
+    "wr": 0.41,
+    "ev": 0.0102
+   },
+   "g": {
+    "all": {
+     "n": 977,
+     "pf": 1.06,
+     "net": 5.52,
+     "wr": 0.41,
+     "ev": 0.0056
+    },
+    "is": {
+     "n": 735,
+     "pf": 1,
+     "net": 0.15,
+     "wr": 0.41,
+     "ev": 0.0002
+    },
+    "oos": {
+     "n": 242,
+     "pf": 1.2,
+     "net": 5.37,
+     "wr": 0.43,
+     "ev": 0.0222
+    }
+   },
+   "desc": "İki çizgi · kısa karşı çizgi uzun trend yönünde kırıldı (geri çekilme bitti); çıkış wide"
+  },
+  {
+   "id": "T2M-r2brk-wide",
+   "family": "t2m-retail",
+   "all": {
+    "n": 976,
+    "pf": 0.78,
+    "net": -23.997,
+    "wr": 0.36,
+    "ev": -0.0246
+   },
+   "is": {
+    "n": 735,
+    "pf": 0.75,
+    "net": -18.804,
+    "wr": 0.36,
+    "ev": -0.0256
+   },
+   "oos": {
+    "n": 241,
+    "pf": 0.83,
+    "net": -5.193,
+    "wr": 0.34,
+    "ev": -0.0215
+   },
+   "g": {
+    "all": {
+     "n": 976,
+     "pf": 0.88,
+     "net": -12.276,
+     "wr": 0.38,
+     "ev": -0.0126
+    },
+    "is": {
+     "n": 735,
+     "pf": 0.86,
+     "net": -9.975,
+     "wr": 0.39,
+     "ev": -0.0136
+    },
+    "oos": {
+     "n": 241,
+     "pf": 0.92,
+     "net": -2.301,
+     "wr": 0.34,
+     "ev": -0.0095
+    }
+   },
+   "desc": "AYNA · iki çizgi · kısa karşı çizgi uzun trend yönünde kırıldı (geri çekilme bitti) → ters yön; çıkış wide"
+  },
+  {
+   "id": "T2-r2brk-atr15",
+   "family": "t2-retail",
+   "all": {
+    "n": 1143,
+    "pf": 0.88,
+    "net": -18.394,
+    "wr": 0.44,
+    "ev": -0.0161
+   },
+   "is": {
+    "n": 832,
+    "pf": 0.83,
+    "net": -16.572,
+    "wr": 0.43,
+    "ev": -0.0199
+   },
+   "oos": {
+    "n": 311,
+    "pf": 0.97,
+    "net": -1.822,
+    "wr": 0.45,
+    "ev": -0.0059
+   },
+   "g": {
+    "all": {
+     "n": 1143,
+     "pf": 0.97,
+     "net": -4.676,
+     "wr": 0.46,
+     "ev": -0.0041
+    },
+    "is": {
+     "n": 832,
+     "pf": 0.93,
+     "net": -6.593,
+     "wr": 0.46,
+     "ev": -0.0079
+    },
+    "oos": {
+     "n": 311,
+     "pf": 1.03,
+     "net": 1.918,
+     "wr": 0.48,
+     "ev": 0.0062
+    }
+   },
+   "desc": "İki çizgi · kısa karşı çizgi uzun trend yönünde kırıldı (geri çekilme bitti); çıkış atr15"
+  },
+  {
+   "id": "T2M-r2brk-atr15",
+   "family": "t2m-retail",
+   "all": {
+    "n": 1133,
+    "pf": 0.92,
+    "net": -12.298,
+    "wr": 0.44,
+    "ev": -0.0109
+   },
+   "is": {
+    "n": 824,
+    "pf": 0.9,
+    "net": -9.2,
+    "wr": 0.44,
+    "ev": -0.0112
+   },
+   "oos": {
+    "n": 309,
+    "pf": 0.95,
+    "net": -3.098,
+    "wr": 0.44,
+    "ev": -0.01
+   },
+   "g": {
+    "all": {
+     "n": 1133,
+     "pf": 1.01,
+     "net": 1.322,
+     "wr": 0.47,
+     "ev": 0.0012
+    },
+    "is": {
+     "n": 824,
+     "pf": 1.01,
+     "net": 0.696,
+     "wr": 0.47,
+     "ev": 0.0008
+    },
+    "oos": {
+     "n": 309,
+     "pf": 1.01,
+     "net": 0.626,
+     "wr": 0.46,
+     "ev": 0.002
+    }
+   },
+   "desc": "AYNA · iki çizgi · kısa karşı çizgi uzun trend yönünde kırıldı (geri çekilme bitti) → ters yön; çıkış atr15"
+  },
+  {
+   "id": "T2-r2brk-cap6",
+   "family": "t2-retail",
+   "all": {
+    "n": 1134,
+    "pf": 0.96,
+    "net": -4.767,
+    "wr": 0.43,
+    "ev": -0.0042
+   },
+   "is": {
+    "n": 825,
+    "pf": 0.95,
+    "net": -4.294,
+    "wr": 0.43,
+    "ev": -0.0052
+   },
+   "oos": {
+    "n": 309,
+    "pf": 0.99,
+    "net": -0.473,
+    "wr": 0.43,
+    "ev": -0.0015
+   },
+   "g": {
+    "all": {
+     "n": 1134,
+     "pf": 1.07,
+     "net": 8.846,
+     "wr": 0.46,
+     "ev": 0.0078
+    },
+    "is": {
+     "n": 825,
+     "pf": 1.07,
+     "net": 5.608,
+     "wr": 0.46,
+     "ev": 0.0068
+    },
+    "oos": {
+     "n": 309,
+     "pf": 1.08,
+     "net": 3.238,
+     "wr": 0.46,
+     "ev": 0.0105
+    }
+   },
+   "desc": "İki çizgi · kısa karşı çizgi uzun trend yönünde kırıldı (geri çekilme bitti); çıkış cap6"
+  },
+  {
+   "id": "T2M-r2brk-cap6",
+   "family": "t2m-retail",
+   "all": {
+    "n": 1122,
+    "pf": 0.87,
+    "net": -17.001,
+    "wr": 0.43,
+    "ev": -0.0152
+   },
+   "is": {
+    "n": 820,
+    "pf": 0.83,
+    "net": -14.166,
+    "wr": 0.43,
+    "ev": -0.0173
+   },
+   "oos": {
+    "n": 302,
+    "pf": 0.94,
+    "net": -2.835,
+    "wr": 0.42,
+    "ev": -0.0094
+   },
+   "g": {
+    "all": {
+     "n": 1122,
+     "pf": 0.97,
+     "net": -3.533,
+     "wr": 0.45,
+     "ev": -0.0031
+    },
+    "is": {
+     "n": 820,
+     "pf": 0.94,
+     "net": -4.325,
+     "wr": 0.46,
+     "ev": -0.0053
+    },
+    "oos": {
+     "n": 302,
+     "pf": 1.02,
+     "net": 0.793,
+     "wr": 0.43,
+     "ev": 0.0026
+    }
+   },
+   "desc": "AYNA · iki çizgi · kısa karşı çizgi uzun trend yönünde kırıldı (geri çekilme bitti) → ters yön; çıkış cap6"
+  },
+  {
+   "id": "T2-r2bnc-std",
+   "family": "t2-retail",
+   "all": {
+    "n": 115,
+    "pf": 0.62,
+    "net": -3.657,
+    "wr": 0.24,
+    "ev": -0.0318
+   },
+   "is": {
+    "n": 108,
+    "pf": 0.66,
+    "net": -3.003,
+    "wr": 0.26,
+    "ev": -0.0278
+   },
+   "oos": {
+    "n": 7,
+    "pf": 0,
+    "net": -0.654,
+    "wr": 0,
+    "ev": -0.0935
+   },
+   "g": {
+    "all": {
+     "n": 115,
+     "pf": 0.73,
+     "net": -2.28,
+     "wr": 0.25,
+     "ev": -0.0198
+    },
+    "is": {
+     "n": 108,
+     "pf": 0.78,
+     "net": -1.71,
+     "wr": 0.27,
+     "ev": -0.0158
+    },
+    "oos": {
+     "n": 7,
+     "pf": 0,
+     "net": -0.57,
+     "wr": 0,
+     "ev": -0.0814
+    }
+   },
+   "desc": "İki çizgi · uzun trend çizgisine değip trend yönünde kapandı; çıkış std"
+  },
+  {
+   "id": "T2M-r2bnc-std",
+   "family": "t2m-retail",
+   "all": {
+    "n": 115,
+    "pf": 1.15,
+    "net": 1.165,
+    "wr": 0.36,
+    "ev": 0.0101
+   },
+   "is": {
+    "n": 109,
+    "pf": 1.21,
+    "net": 1.562,
+    "wr": 0.37,
+    "ev": 0.0143
+   },
+   "oos": {
+    "n": 6,
+    "pf": 0.24,
+    "net": -0.398,
+    "wr": 0.17,
+    "ev": -0.0663
+   },
+   "g": {
+    "all": {
+     "n": 115,
+     "pf": 1.36,
+     "net": 2.54,
+     "wr": 0.37,
+     "ev": 0.0221
+    },
+    "is": {
+     "n": 109,
+     "pf": 1.44,
+     "net": 2.867,
+     "wr": 0.38,
+     "ev": 0.0263
+    },
+    "oos": {
+     "n": 6,
+     "pf": 0.29,
+     "net": -0.327,
+     "wr": 0.17,
+     "ev": -0.0544
+    }
+   },
+   "desc": "AYNA · iki çizgi · uzun trend çizgisine değip trend yönünde kapandı → ters yön; çıkış std"
+  },
+  {
+   "id": "T2-r2bnc-near",
+   "family": "t2-retail",
+   "all": {
+    "n": 116,
+    "pf": 0.7,
+    "net": -2.362,
+    "wr": 0.36,
+    "ev": -0.0204
+   },
+   "is": {
+    "n": 109,
+    "pf": 0.71,
+    "net": -2.119,
+    "wr": 0.37,
+    "ev": -0.0194
+   },
+   "oos": {
+    "n": 7,
+    "pf": 0.49,
+    "net": -0.243,
+    "wr": 0.29,
+    "ev": -0.0348
+   },
+   "g": {
+    "all": {
+     "n": 116,
+     "pf": 0.86,
+     "net": -0.976,
+     "wr": 0.38,
+     "ev": -0.0084
+    },
+    "is": {
+     "n": 109,
+     "pf": 0.88,
+     "net": -0.817,
+     "wr": 0.39,
+     "ev": -0.0075
+    },
+    "oos": {
+     "n": 7,
+     "pf": 0.61,
+     "net": -0.16,
+     "wr": 0.29,
+     "ev": -0.0228
+    }
+   },
+   "desc": "İki çizgi · uzun trend çizgisine değip trend yönünde kapandı; çıkış near"
+  },
+  {
+   "id": "T2M-r2bnc-near",
+   "family": "t2m-retail",
+   "all": {
+    "n": 116,
+    "pf": 1.05,
+    "net": 0.338,
+    "wr": 0.47,
+    "ev": 0.0029
+   },
+   "is": {
+    "n": 109,
+    "pf": 1.06,
+    "net": 0.361,
+    "wr": 0.47,
+    "ev": 0.0033
+   },
+   "oos": {
+    "n": 7,
+    "pf": 0.94,
+    "net": -0.024,
+    "wr": 0.43,
+    "ev": -0.0034
+   },
+   "g": {
+    "all": {
+     "n": 116,
+     "pf": 1.29,
+     "net": 1.721,
+     "wr": 0.47,
+     "ev": 0.0148
+    },
+    "is": {
+     "n": 109,
+     "pf": 1.3,
+     "net": 1.662,
+     "wr": 0.47,
+     "ev": 0.0152
+    },
+    "oos": {
+     "n": 7,
+     "pf": 1.16,
+     "net": 0.06,
+     "wr": 0.43,
+     "ev": 0.0085
+    }
+   },
+   "desc": "AYNA · iki çizgi · uzun trend çizgisine değip trend yönünde kapandı → ters yön; çıkış near"
+  },
+  {
+   "id": "T2-r2bnc-wide",
+   "family": "t2-retail",
+   "all": {
+    "n": 140,
+    "pf": 0.56,
+    "net": -7.383,
+    "wr": 0.31,
+    "ev": -0.0527
+   },
+   "is": {
+    "n": 123,
+    "pf": 0.56,
+    "net": -6.351,
+    "wr": 0.31,
+    "ev": -0.0516
+   },
+   "oos": {
+    "n": 17,
+    "pf": 0.58,
+    "net": -1.032,
+    "wr": 0.29,
+    "ev": -0.0607
+   },
+   "g": {
+    "all": {
+     "n": 140,
+     "pf": 0.64,
+     "net": -5.712,
+     "wr": 0.33,
+     "ev": -0.0408
+    },
+    "is": {
+     "n": 123,
+     "pf": 0.64,
+     "net": -4.884,
+     "wr": 0.33,
+     "ev": -0.0397
+    },
+    "oos": {
+     "n": 17,
+     "pf": 0.64,
+     "net": -0.828,
+     "wr": 0.29,
+     "ev": -0.0487
+    }
+   },
+   "desc": "İki çizgi · uzun trend çizgisine değip trend yönünde kapandı; çıkış wide"
+  },
+  {
+   "id": "T2M-r2bnc-wide",
+   "family": "t2m-retail",
+   "all": {
+    "n": 139,
+    "pf": 1.31,
+    "net": 3.761,
+    "wr": 0.44,
+    "ev": 0.0271
+   },
+   "is": {
+    "n": 124,
+    "pf": 1.32,
+    "net": 3.363,
+    "wr": 0.44,
+    "ev": 0.0271
+   },
+   "oos": {
+    "n": 15,
+    "pf": 1.22,
+    "net": 0.398,
+    "wr": 0.4,
+    "ev": 0.0265
+   },
+   "g": {
+    "all": {
+     "n": 139,
+     "pf": 1.48,
+     "net": 5.421,
+     "wr": 0.46,
+     "ev": 0.039
+    },
+    "is": {
+     "n": 124,
+     "pf": 1.5,
+     "net": 4.844,
+     "wr": 0.47,
+     "ev": 0.0391
+    },
+    "oos": {
+     "n": 15,
+     "pf": 1.35,
+     "net": 0.577,
+     "wr": 0.4,
+     "ev": 0.0384
+    }
+   },
+   "desc": "AYNA · iki çizgi · uzun trend çizgisine değip trend yönünde kapandı → ters yön; çıkış wide"
+  },
+  {
+   "id": "T2-r2bnc-atr15",
+   "family": "t2-retail",
+   "all": {
+    "n": 158,
+    "pf": 0.41,
+    "net": -16.36,
+    "wr": 0.34,
+    "ev": -0.1035
+   },
+   "is": {
+    "n": 134,
+    "pf": 0.44,
+    "net": -11.964,
+    "wr": 0.34,
+    "ev": -0.0893
+   },
+   "oos": {
+    "n": 24,
+    "pf": 0.33,
+    "net": -4.396,
+    "wr": 0.33,
+    "ev": -0.1832
+   },
+   "g": {
+    "all": {
+     "n": 158,
+     "pf": 0.46,
+     "net": -14.486,
+     "wr": 0.35,
+     "ev": -0.0917
+    },
+    "is": {
+     "n": 134,
+     "pf": 0.49,
+     "net": -10.374,
+     "wr": 0.36,
+     "ev": -0.0774
+    },
+    "oos": {
+     "n": 24,
+     "pf": 0.36,
+     "net": -4.112,
+     "wr": 0.33,
+     "ev": -0.1713
+    }
+   },
+   "desc": "İki çizgi · uzun trend çizgisine değip trend yönünde kapandı; çıkış atr15"
+  },
+  {
+   "id": "T2M-r2bnc-atr15",
+   "family": "t2m-retail",
+   "all": {
+    "n": 157,
+    "pf": 1.56,
+    "net": 9.086,
+    "wr": 0.54,
+    "ev": 0.0579
+   },
+   "is": {
+    "n": 134,
+    "pf": 1.54,
+    "net": 6.719,
+    "wr": 0.54,
+    "ev": 0.0501
+   },
+   "oos": {
+    "n": 23,
+    "pf": 1.62,
+    "net": 2.367,
+    "wr": 0.52,
+    "ev": 0.1029
+   },
+   "g": {
+    "all": {
+     "n": 157,
+     "pf": 1.71,
+     "net": 10.95,
+     "wr": 0.54,
+     "ev": 0.0697
+    },
+    "is": {
+     "n": 134,
+     "pf": 1.71,
+     "net": 8.306,
+     "wr": 0.54,
+     "ev": 0.062
+    },
+    "oos": {
+     "n": 23,
+     "pf": 1.72,
+     "net": 2.644,
+     "wr": 0.52,
+     "ev": 0.115
+    }
+   },
+   "desc": "AYNA · iki çizgi · uzun trend çizgisine değip trend yönünde kapandı → ters yön; çıkış atr15"
+  },
+  {
+   "id": "T2-r2bnc-cap6",
+   "family": "t2-retail",
+   "all": {
+    "n": 151,
+    "pf": 0.53,
+    "net": -8.787,
+    "wr": 0.36,
+    "ev": -0.0582
+   },
+   "is": {
+    "n": 128,
+    "pf": 0.47,
+    "net": -8.06,
+    "wr": 0.34,
+    "ev": -0.063
+   },
+   "oos": {
+    "n": 23,
+    "pf": 0.81,
+    "net": -0.727,
+    "wr": 0.43,
+    "ev": -0.0316
+   },
+   "g": {
+    "all": {
+     "n": 151,
+     "pf": 0.61,
+     "net": -6.989,
+     "wr": 0.37,
+     "ev": -0.0463
+    },
+    "is": {
+     "n": 128,
+     "pf": 0.54,
+     "net": -6.538,
+     "wr": 0.36,
+     "ev": -0.0511
+    },
+    "oos": {
+     "n": 23,
+     "pf": 0.87,
+     "net": -0.451,
+     "wr": 0.43,
+     "ev": -0.0196
+    }
+   },
+   "desc": "İki çizgi · uzun trend çizgisine değip trend yönünde kapandı; çıkış cap6"
+  },
+  {
+   "id": "T2M-r2bnc-cap6",
+   "family": "t2m-retail",
+   "all": {
+    "n": 150,
+    "pf": 1.19,
+    "net": 2.708,
+    "wr": 0.51,
+    "ev": 0.0181
+   },
+   "is": {
+    "n": 128,
+    "pf": 1.14,
+    "net": 1.551,
+    "wr": 0.51,
+    "ev": 0.0121
+   },
+   "oos": {
+    "n": 22,
+    "pf": 1.4,
+    "net": 1.157,
+    "wr": 0.5,
+    "ev": 0.0526
+   },
+   "g": {
+    "all": {
+     "n": 150,
+     "pf": 1.33,
+     "net": 4.495,
+     "wr": 0.51,
+     "ev": 0.03
+    },
+    "is": {
+     "n": 128,
+     "pf": 1.29,
+     "net": 3.075,
+     "wr": 0.51,
+     "ev": 0.024
+    },
+    "oos": {
+     "n": 22,
+     "pf": 1.51,
+     "net": 1.42,
+     "wr": 0.5,
+     "ev": 0.0646
+    }
+   },
+   "desc": "AYNA · iki çizgi · uzun trend çizgisine değip trend yönünde kapandı → ters yön; çıkış cap6"
+  },
+  {
+   "id": "T2-w2swp-std",
+   "family": "t2-whale",
+   "all": {
+    "n": 255,
+    "pf": 0.78,
+    "net": -4.51,
+    "wr": 0.3,
+    "ev": -0.0177
+   },
+   "is": {
+    "n": 215,
+    "pf": 0.82,
+    "net": -2.939,
+    "wr": 0.31,
+    "ev": -0.0137
+   },
+   "oos": {
+    "n": 40,
+    "pf": 0.56,
+    "net": -1.571,
+    "wr": 0.25,
+    "ev": -0.0393
+   },
+   "g": {
+    "all": {
+     "n": 255,
+     "pf": 0.92,
+     "net": -1.463,
+     "wr": 0.31,
+     "ev": -0.0057
+    },
+    "is": {
+     "n": 215,
+     "pf": 0.98,
+     "net": -0.37,
+     "wr": 0.32,
+     "ev": -0.0017
+    },
+    "oos": {
+     "n": 40,
+     "pf": 0.66,
+     "net": -1.094,
+     "wr": 0.25,
+     "ev": -0.0273
+    }
+   },
+   "desc": "İki çizgi · iğne uzun trend çizgisinin ötesindeki stopları aldı, kapanış trend tarafında; çıkış std"
+  },
+  {
+   "id": "T2M-w2swp-std",
+   "family": "t2m-whale",
+   "all": {
+    "n": 257,
+    "pf": 0.91,
+    "net": -1.698,
+    "wr": 0.3,
+    "ev": -0.0066
+   },
+   "is": {
+    "n": 218,
+    "pf": 0.84,
+    "net": -2.734,
+    "wr": 0.3,
+    "ev": -0.0125
+   },
+   "oos": {
+    "n": 39,
+    "pf": 1.36,
+    "net": 1.036,
+    "wr": 0.31,
+    "ev": 0.0266
+   },
+   "g": {
+    "all": {
+     "n": 257,
+     "pf": 1.08,
+     "net": 1.382,
+     "wr": 0.32,
+     "ev": 0.0054
+    },
+    "is": {
+     "n": 218,
+     "pf": 0.99,
+     "net": -0.121,
+     "wr": 0.32,
+     "ev": -0.0006
+    },
+    "oos": {
+     "n": 39,
+     "pf": 1.59,
+     "net": 1.504,
+     "wr": 0.31,
+     "ev": 0.0386
+    }
+   },
+   "desc": "AYNA · iki çizgi · iğne uzun trend çizgisinin ötesindeki stopları aldı, kapanış trend tarafında → ters yön; çıkış std"
+  },
+  {
+   "id": "T2-w2swp-near",
+   "family": "t2-whale",
+   "all": {
+    "n": 259,
+    "pf": 0.79,
+    "net": -3.582,
+    "wr": 0.39,
+    "ev": -0.0138
+   },
+   "is": {
+    "n": 219,
+    "pf": 0.84,
+    "net": -2.225,
+    "wr": 0.39,
+    "ev": -0.0102
+   },
+   "oos": {
+    "n": 40,
+    "pf": 0.56,
+    "net": -1.358,
+    "wr": 0.35,
+    "ev": -0.0339
+   },
+   "g": {
+    "all": {
+     "n": 259,
+     "pf": 0.97,
+     "net": -0.481,
+     "wr": 0.4,
+     "ev": -0.0019
+    },
+    "is": {
+     "n": 219,
+     "pf": 1.03,
+     "net": 0.397,
+     "wr": 0.41,
+     "ev": 0.0018
+    },
+    "oos": {
+     "n": 40,
+     "pf": 0.68,
+     "net": -0.878,
+     "wr": 0.35,
+     "ev": -0.0219
+    }
+   },
+   "desc": "İki çizgi · iğne uzun trend çizgisinin ötesindeki stopları aldı, kapanış trend tarafında; çıkış near"
+  },
+  {
+   "id": "T2M-w2swp-near",
+   "family": "t2m-whale",
+   "all": {
+    "n": 258,
+    "pf": 0.8,
+    "net": -3.309,
+    "wr": 0.38,
+    "ev": -0.0128
+   },
+   "is": {
+    "n": 218,
+    "pf": 0.71,
+    "net": -4.275,
+    "wr": 0.36,
+    "ev": -0.0196
+   },
+   "oos": {
+    "n": 40,
+    "pf": 1.46,
+    "net": 0.966,
+    "wr": 0.5,
+    "ev": 0.0242
+   },
+   "g": {
+    "all": {
+     "n": 258,
+     "pf": 0.99,
+     "net": -0.215,
+     "wr": 0.39,
+     "ev": -0.0008
+    },
+    "is": {
+     "n": 218,
+     "pf": 0.87,
+     "net": -1.661,
+     "wr": 0.37,
+     "ev": -0.0076
+    },
+    "oos": {
+     "n": 40,
+     "pf": 1.78,
+     "net": 1.447,
+     "wr": 0.5,
+     "ev": 0.0362
+    }
+   },
+   "desc": "AYNA · iki çizgi · iğne uzun trend çizgisinin ötesindeki stopları aldı, kapanış trend tarafında → ters yön; çıkış near"
+  },
+  {
+   "id": "T2-w2swp-wide",
+   "family": "t2-whale",
+   "all": {
+    "n": 292,
+    "pf": 0.72,
+    "net": -8.751,
+    "wr": 0.36,
+    "ev": -0.03
+   },
+   "is": {
+    "n": 231,
+    "pf": 0.77,
+    "net": -5.259,
+    "wr": 0.38,
+    "ev": -0.0228
+   },
+   "oos": {
+    "n": 61,
+    "pf": 0.58,
+    "net": -3.493,
+    "wr": 0.3,
+    "ev": -0.0573
+   },
+   "g": {
+    "all": {
+     "n": 292,
+     "pf": 0.82,
+     "net": -5.257,
+     "wr": 0.38,
+     "ev": -0.018
+    },
+    "is": {
+     "n": 231,
+     "pf": 0.88,
+     "net": -2.493,
+     "wr": 0.4,
+     "ev": -0.0108
+    },
+    "oos": {
+     "n": 61,
+     "pf": 0.65,
+     "net": -2.764,
+     "wr": 0.33,
+     "ev": -0.0453
+    }
+   },
+   "desc": "İki çizgi · iğne uzun trend çizgisinin ötesindeki stopları aldı, kapanış trend tarafında; çıkış wide"
+  },
+  {
+   "id": "T2M-w2swp-wide",
+   "family": "t2m-whale",
+   "all": {
+    "n": 299,
+    "pf": 1.02,
+    "net": 0.484,
+    "wr": 0.4,
+    "ev": 0.0016
+   },
+   "is": {
+    "n": 237,
+    "pf": 0.91,
+    "net": -2.078,
+    "wr": 0.4,
+    "ev": -0.0088
+   },
+   "oos": {
+    "n": 62,
+    "pf": 1.37,
+    "net": 2.563,
+    "wr": 0.39,
+    "ev": 0.0413
+   },
+   "g": {
+    "all": {
+     "n": 299,
+     "pf": 1.15,
+     "net": 4.069,
+     "wr": 0.41,
+     "ev": 0.0136
+    },
+    "is": {
+     "n": 237,
+     "pf": 1.04,
+     "net": 0.764,
+     "wr": 0.42,
+     "ev": 0.0032
+    },
+    "oos": {
+     "n": 62,
+     "pf": 1.51,
+     "net": 3.305,
+     "wr": 0.39,
+     "ev": 0.0533
+    }
+   },
+   "desc": "AYNA · iki çizgi · iğne uzun trend çizgisinin ötesindeki stopları aldı, kapanış trend tarafında → ters yön; çıkış wide"
+  },
+  {
+   "id": "T2-w2swp-atr15",
+   "family": "t2-whale",
+   "all": {
+    "n": 328,
+    "pf": 0.65,
+    "net": -14.978,
+    "wr": 0.41,
+    "ev": -0.0457
+   },
+   "is": {
+    "n": 254,
+    "pf": 0.63,
+    "net": -10.703,
+    "wr": 0.4,
+    "ev": -0.0421
+   },
+   "oos": {
+    "n": 74,
+    "pf": 0.7,
+    "net": -4.275,
+    "wr": 0.45,
+    "ev": -0.0578
+   },
+   "g": {
+    "all": {
+     "n": 328,
+     "pf": 0.73,
+     "net": -11.049,
+     "wr": 0.44,
+     "ev": -0.0337
+    },
+    "is": {
+     "n": 254,
+     "pf": 0.72,
+     "net": -7.664,
+     "wr": 0.44,
+     "ev": -0.0302
+    },
+    "oos": {
+     "n": 74,
+     "pf": 0.75,
+     "net": -3.385,
+     "wr": 0.45,
+     "ev": -0.0457
+    }
+   },
+   "desc": "İki çizgi · iğne uzun trend çizgisinin ötesindeki stopları aldı, kapanış trend tarafında; çıkış atr15"
+  },
+  {
+   "id": "T2M-w2swp-atr15",
+   "family": "t2m-whale",
+   "all": {
+    "n": 331,
+    "pf": 1.1,
+    "net": 3.691,
+    "wr": 0.44,
+    "ev": 0.0112
+   },
+   "is": {
+    "n": 257,
+    "pf": 1.17,
+    "net": 4.104,
+    "wr": 0.44,
+    "ev": 0.016
+   },
+   "oos": {
+    "n": 74,
+    "pf": 0.97,
+    "net": -0.413,
+    "wr": 0.43,
+    "ev": -0.0056
+   },
+   "g": {
+    "all": {
+     "n": 331,
+     "pf": 1.22,
+     "net": 7.657,
+     "wr": 0.47,
+     "ev": 0.0231
+    },
+    "is": {
+     "n": 257,
+     "pf": 1.32,
+     "net": 7.18,
+     "wr": 0.48,
+     "ev": 0.0279
+    },
+    "oos": {
+     "n": 74,
+     "pf": 1.04,
+     "net": 0.477,
+     "wr": 0.43,
+     "ev": 0.0064
+    }
+   },
+   "desc": "AYNA · iki çizgi · iğne uzun trend çizgisinin ötesindeki stopları aldı, kapanış trend tarafında → ters yön; çıkış atr15"
+  },
+  {
+   "id": "T2-w2swp-cap6",
+   "family": "t2-whale",
+   "all": {
+    "n": 319,
+    "pf": 0.71,
+    "net": -10.164,
+    "wr": 0.4,
+    "ev": -0.0319
+   },
+   "is": {
+    "n": 247,
+    "pf": 0.72,
+    "net": -6.629,
+    "wr": 0.4,
+    "ev": -0.0268
+   },
+   "oos": {
+    "n": 72,
+    "pf": 0.68,
+    "net": -3.535,
+    "wr": 0.43,
+    "ev": -0.0491
+   },
+   "g": {
+    "all": {
+     "n": 319,
+     "pf": 0.81,
+     "net": -6.338,
+     "wr": 0.44,
+     "ev": -0.0199
+    },
+    "is": {
+     "n": 247,
+     "pf": 0.83,
+     "net": -3.669,
+     "wr": 0.44,
+     "ev": -0.0149
+    },
+    "oos": {
+     "n": 72,
+     "pf": 0.75,
+     "net": -2.669,
+     "wr": 0.43,
+     "ev": -0.0371
+    }
+   },
+   "desc": "İki çizgi · iğne uzun trend çizgisinin ötesindeki stopları aldı, kapanış trend tarafında; çıkış cap6"
+  },
+  {
+   "id": "T2M-w2swp-cap6",
+   "family": "t2m-whale",
+   "all": {
+    "n": 323,
+    "pf": 0.99,
+    "net": -0.481,
+    "wr": 0.43,
+    "ev": -0.0015
+   },
+   "is": {
+    "n": 251,
+    "pf": 0.86,
+    "net": -3.218,
+    "wr": 0.42,
+    "ev": -0.0128
+   },
+   "oos": {
+    "n": 72,
+    "pf": 1.3,
+    "net": 2.738,
+    "wr": 0.46,
+    "ev": 0.038
+   },
+   "g": {
+    "all": {
+     "n": 323,
+     "pf": 1.11,
+     "net": 3.397,
+     "wr": 0.46,
+     "ev": 0.0105
+    },
+    "is": {
+     "n": 251,
+     "pf": 0.99,
+     "net": -0.21,
+     "wr": 0.46,
+     "ev": -0.0008
+    },
+    "oos": {
+     "n": 72,
+     "pf": 1.42,
+     "net": 3.606,
+     "wr": 0.46,
+     "ev": 0.0501
+    }
+   },
+   "desc": "AYNA · iki çizgi · iğne uzun trend çizgisinin ötesindeki stopları aldı, kapanış trend tarafında → ters yön; çıkış cap6"
+  },
+  {
+   "id": "T2-w2fake-std",
+   "family": "t2-whale",
+   "all": {
+    "n": 206,
+    "pf": 0.67,
+    "net": -5.434,
+    "wr": 0.28,
+    "ev": -0.0264
+   },
+   "is": {
+    "n": 168,
+    "pf": 0.75,
+    "net": -3.181,
+    "wr": 0.3,
+    "ev": -0.0189
+   },
+   "oos": {
+    "n": 38,
+    "pf": 0.4,
+    "net": -2.254,
+    "wr": 0.18,
+    "ev": -0.0593
+   },
+   "g": {
+    "all": {
+     "n": 206,
+     "pf": 0.8,
+     "net": -2.961,
+     "wr": 0.29,
+     "ev": -0.0144
+    },
+    "is": {
+     "n": 168,
+     "pf": 0.9,
+     "net": -1.161,
+     "wr": 0.31,
+     "ev": -0.0069
+    },
+    "oos": {
+     "n": 38,
+     "pf": 0.47,
+     "net": -1.8,
+     "wr": 0.18,
+     "ev": -0.0474
+    }
+   },
+   "desc": "İki çizgi · kısa çizgi kırılımı geri döndü (retail tuzakta), uzun trendin tersine; çıkış std"
+  },
+  {
+   "id": "T2M-w2fake-std",
+   "family": "t2m-whale",
+   "all": {
+    "n": 205,
+    "pf": 0.82,
+    "net": -2.782,
+    "wr": 0.32,
+    "ev": -0.0136
+   },
+   "is": {
+    "n": 168,
+    "pf": 0.85,
+    "net": -1.78,
+    "wr": 0.32,
+    "ev": -0.0106
+   },
+   "oos": {
+    "n": 37,
+    "pf": 0.7,
+    "net": -1.002,
+    "wr": 0.35,
+    "ev": -0.0271
+   },
+   "g": {
+    "all": {
+     "n": 205,
+     "pf": 0.98,
+     "net": -0.324,
+     "wr": 0.34,
+     "ev": -0.0016
+    },
+    "is": {
+     "n": 168,
+     "pf": 1.02,
+     "net": 0.236,
+     "wr": 0.34,
+     "ev": 0.0014
+    },
+    "oos": {
+     "n": 37,
+     "pf": 0.82,
+     "net": -0.56,
+     "wr": 0.35,
+     "ev": -0.0151
+    }
+   },
+   "desc": "AYNA · iki çizgi · kısa çizgi kırılımı geri döndü (retail tuzakta), uzun trendin tersine → ters yön; çıkış std"
+  },
+  {
+   "id": "T2-w2fake-near",
+   "family": "t2-whale",
+   "all": {
+    "n": 208,
+    "pf": 0.69,
+    "net": -4.369,
+    "wr": 0.36,
+    "ev": -0.021
+   },
+   "is": {
+    "n": 170,
+    "pf": 0.7,
+    "net": -3.278,
+    "wr": 0.36,
+    "ev": -0.0193
+   },
+   "oos": {
+    "n": 38,
+    "pf": 0.65,
+    "net": -1.09,
+    "wr": 0.32,
+    "ev": -0.0287
+   },
+   "g": {
+    "all": {
+     "n": 208,
+     "pf": 0.85,
+     "net": -1.871,
+     "wr": 0.38,
+     "ev": -0.009
+    },
+    "is": {
+     "n": 170,
+     "pf": 0.87,
+     "net": -1.236,
+     "wr": 0.39,
+     "ev": -0.0073
+    },
+    "oos": {
+     "n": 38,
+     "pf": 0.77,
+     "net": -0.635,
+     "wr": 0.32,
+     "ev": -0.0167
+    }
+   },
+   "desc": "İki çizgi · kısa çizgi kırılımı geri döndü (retail tuzakta), uzun trendin tersine; çıkış near"
+  },
+  {
+   "id": "T2M-w2fake-near",
+   "family": "t2m-whale",
+   "all": {
+    "n": 208,
+    "pf": 0.87,
+    "net": -1.682,
+    "wr": 0.41,
+    "ev": -0.0081
+   },
+   "is": {
+    "n": 170,
+    "pf": 0.89,
+    "net": -1.112,
+    "wr": 0.4,
+    "ev": -0.0065
+   },
+   "oos": {
+    "n": 38,
+    "pf": 0.79,
+    "net": -0.57,
+    "wr": 0.47,
+    "ev": -0.015
+   },
+   "g": {
+    "all": {
+     "n": 208,
+     "pf": 1.07,
+     "net": 0.815,
+     "wr": 0.43,
+     "ev": 0.0039
+    },
+    "is": {
+     "n": 170,
+     "pf": 1.1,
+     "net": 0.929,
+     "wr": 0.42,
+     "ev": 0.0055
+    },
+    "oos": {
+     "n": 38,
+     "pf": 0.95,
+     "net": -0.114,
+     "wr": 0.47,
+     "ev": -0.003
+    }
+   },
+   "desc": "AYNA · iki çizgi · kısa çizgi kırılımı geri döndü (retail tuzakta), uzun trendin tersine → ters yön; çıkış near"
+  },
+  {
+   "id": "T2-w2fake-wide",
+   "family": "t2-whale",
+   "all": {
+    "n": 243,
+    "pf": 0.87,
+    "net": -3.281,
+    "wr": 0.37,
+    "ev": -0.0135
+   },
+   "is": {
+    "n": 183,
+    "pf": 0.75,
+    "net": -4.559,
+    "wr": 0.37,
+    "ev": -0.0249
+   },
+   "oos": {
+    "n": 60,
+    "pf": 1.19,
+    "net": 1.278,
+    "wr": 0.37,
+    "ev": 0.0213
+   },
+   "g": {
+    "all": {
+     "n": 243,
+     "pf": 0.98,
+     "net": -0.36,
+     "wr": 0.38,
+     "ev": -0.0015
+    },
+    "is": {
+     "n": 183,
+     "pf": 0.86,
+     "net": -2.356,
+     "wr": 0.38,
+     "ev": -0.0129
+    },
+    "oos": {
+     "n": 60,
+     "pf": 1.31,
+     "net": 1.995,
+     "wr": 0.38,
+     "ev": 0.0333
+    }
+   },
+   "desc": "İki çizgi · kısa çizgi kırılımı geri döndü (retail tuzakta), uzun trendin tersine; çıkış wide"
+  },
+  {
+   "id": "T2M-w2fake-wide",
+   "family": "t2m-whale",
+   "all": {
+    "n": 240,
+    "pf": 0.86,
+    "net": -3.419,
+    "wr": 0.4,
+    "ev": -0.0142
+   },
+   "is": {
+    "n": 181,
+    "pf": 0.96,
+    "net": -0.599,
+    "wr": 0.4,
+    "ev": -0.0033
+   },
+   "oos": {
+    "n": 59,
+    "pf": 0.65,
+    "net": -2.82,
+    "wr": 0.39,
+    "ev": -0.0478
+   },
+   "g": {
+    "all": {
+     "n": 240,
+     "pf": 0.98,
+     "net": -0.539,
+     "wr": 0.43,
+     "ev": -0.0022
+    },
+    "is": {
+     "n": 181,
+     "pf": 1.11,
+     "net": 1.575,
+     "wr": 0.44,
+     "ev": 0.0087
+    },
+    "oos": {
+     "n": 59,
+     "pf": 0.72,
+     "net": -2.114,
+     "wr": 0.39,
+     "ev": -0.0358
+    }
+   },
+   "desc": "AYNA · iki çizgi · kısa çizgi kırılımı geri döndü (retail tuzakta), uzun trendin tersine → ters yön; çıkış wide"
+  },
+  {
+   "id": "T2-w2fake-atr15",
+   "family": "t2-whale",
+   "all": {
+    "n": 281,
+    "pf": 0.93,
+    "net": -2.597,
+    "wr": 0.43,
+    "ev": -0.0092
+   },
+   "is": {
+    "n": 205,
+    "pf": 0.79,
+    "net": -4.98,
+    "wr": 0.42,
+    "ev": -0.0243
+   },
+   "oos": {
+    "n": 76,
+    "pf": 1.18,
+    "net": 2.383,
+    "wr": 0.46,
+    "ev": 0.0314
+   },
+   "g": {
+    "all": {
+     "n": 281,
+     "pf": 1.02,
+     "net": 0.785,
+     "wr": 0.46,
+     "ev": 0.0028
+    },
+    "is": {
+     "n": 205,
+     "pf": 0.88,
+     "net": -2.513,
+     "wr": 0.45,
+     "ev": -0.0123
+    },
+    "oos": {
+     "n": 76,
+     "pf": 1.26,
+     "net": 3.298,
+     "wr": 0.46,
+     "ev": 0.0434
+    }
+   },
+   "desc": "İki çizgi · kısa çizgi kırılımı geri döndü (retail tuzakta), uzun trendin tersine; çıkış atr15"
+  },
+  {
+   "id": "T2M-w2fake-atr15",
+   "family": "t2m-whale",
+   "all": {
+    "n": 278,
+    "pf": 0.94,
+    "net": -1.979,
+    "wr": 0.46,
+    "ev": -0.0071
+   },
+   "is": {
+    "n": 203,
+    "pf": 1.13,
+    "net": 2.392,
+    "wr": 0.46,
+    "ev": 0.0118
+   },
+   "oos": {
+    "n": 75,
+    "pf": 0.72,
+    "net": -4.371,
+    "wr": 0.47,
+    "ev": -0.0583
+   },
+   "g": {
+    "all": {
+     "n": 278,
+     "pf": 1.04,
+     "net": 1.369,
+     "wr": 0.5,
+     "ev": 0.0049
+    },
+    "is": {
+     "n": 203,
+     "pf": 1.28,
+     "net": 4.839,
+     "wr": 0.52,
+     "ev": 0.0238
+    },
+    "oos": {
+     "n": 75,
+     "pf": 0.77,
+     "net": -3.47,
+     "wr": 0.47,
+     "ev": -0.0463
+    }
+   },
+   "desc": "AYNA · iki çizgi · kısa çizgi kırılımı geri döndü (retail tuzakta), uzun trendin tersine → ters yön; çıkış atr15"
+  },
+  {
+   "id": "T2-w2fake-cap6",
+   "family": "t2-whale",
+   "all": {
+    "n": 272,
+    "pf": 0.97,
+    "net": -0.842,
+    "wr": 0.43,
+    "ev": -0.0031
+   },
+   "is": {
+    "n": 200,
+    "pf": 0.86,
+    "net": -2.77,
+    "wr": 0.43,
+    "ev": -0.0139
+   },
+   "oos": {
+    "n": 72,
+    "pf": 1.2,
+    "net": 1.928,
+    "wr": 0.42,
+    "ev": 0.0268
+   },
+   "g": {
+    "all": {
+     "n": 272,
+     "pf": 1.09,
+     "net": 2.429,
+     "wr": 0.45,
+     "ev": 0.0089
+    },
+    "is": {
+     "n": 200,
+     "pf": 0.98,
+     "net": -0.364,
+     "wr": 0.47,
+     "ev": -0.0018
+    },
+    "oos": {
+     "n": 72,
+     "pf": 1.3,
+     "net": 2.793,
+     "wr": 0.42,
+     "ev": 0.0388
+    }
+   },
+   "desc": "İki çizgi · kısa çizgi kırılımı geri döndü (retail tuzakta), uzun trendin tersine; çıkış cap6"
+  },
+  {
+   "id": "T2M-w2fake-cap6",
+   "family": "t2m-whale",
+   "all": {
+    "n": 269,
+    "pf": 0.96,
+    "net": -0.958,
+    "wr": 0.46,
+    "ev": -0.0036
+   },
+   "is": {
+    "n": 199,
+    "pf": 1.1,
+    "net": 1.535,
+    "wr": 0.45,
+    "ev": 0.0077
+   },
+   "oos": {
+    "n": 70,
+    "pf": 0.77,
+    "net": -2.493,
+    "wr": 0.47,
+    "ev": -0.0356
+   },
+   "g": {
+    "all": {
+     "n": 269,
+     "pf": 1.09,
+     "net": 2.276,
+     "wr": 0.5,
+     "ev": 0.0085
+    },
+    "is": {
+     "n": 199,
+     "pf": 1.26,
+     "net": 3.93,
+     "wr": 0.51,
+     "ev": 0.0197
+    },
+    "oos": {
+     "n": 70,
+     "pf": 0.84,
+     "net": -1.654,
+     "wr": 0.47,
+     "ev": -0.0236
+    }
+   },
+   "desc": "AYNA · iki çizgi · kısa çizgi kırılımı geri döndü (retail tuzakta), uzun trendin tersine → ters yön; çıkış cap6"
   }
  ]
 }

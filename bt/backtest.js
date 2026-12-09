@@ -10,6 +10,7 @@ process.env.TRADER_DATA = process.env.TRADER_DATA || fs.mkdtempSync(path.join(re
 const { _test } = require('../src/engine');
 const { ALL_STRATEGIES, matches, exitFor, noiseOk } = require('../src/strategies');
 const { CANDIDATES } = require('./candidates');
+const { twoLine, agg15 } = require('../src/twoline');
 
 const [dataDir = 'bt/data', outDir = 'bt/out'] = process.argv.slice(2);
 const FEE = 0.0005, SLIP = 0.0005, NOTIONAL = 6, TOPN = 10, MINQV = 50e6, H = 3.6e6, M5 = 3e5;
@@ -34,6 +35,8 @@ for (const s of syms) {
   const h1 = load(s, '1h'), m5 = load(s, '5m');
   if (h1.length < 80 || m5.length < 300) continue;
   D[s] = { h1, m5, hIdx: new Map(h1.map((k, i) => [k[0], i])), mIdx: new Map(m5.map((k, i) => [k[0], i])) };
+  const num = (k) => [k[0], +k[1], +k[2], +k[3], +k[4]];
+  D[s].h1n = h1.map(num); D[s].m5n = m5.map(num);
 }
 const live = Object.keys(D);
 console.log(`symbols with data: ${live.length}/${syms.length}`);
@@ -66,8 +69,17 @@ function snap(s, t, full = true) {
   return {
     s, px: last, mark: last, ch24, ch4h: rd((last / cl[n - 4] - 1) * 100), ch1h: rd((last / cl[n - 1] - 1) * 100),
     atr1h: rd((tr / 14) * 100), vr: rd(qv[n - 1] / avgQv), rng: rd(hi24 > lo24 ? (last - lo24) / (hi24 - lo24) : 0.5), fund: 0, qv24: qvRoll,
-    ..._test.indicators(done, last), mi,
+    ..._test.indicators(done, last), mi, ...tl2(d, t, hi, mi),
   };
+}
+
+
+// Two-line fields (src/twoline.js), only on scans that fall right after a 15m close (entry = open of the new 15m bar).
+const TL2_ZERO = { lt: 0, opp: 0, r2brk: 0, r2bnc: 0, w2swp: 0, w2fake: 0 };
+function tl2(d, t, hi, mi) {
+  if (t % (3 * M5) !== 0 || hi < 119 || mi < 287) return TL2_ZERO;
+  const r = twoLine(d.h1n.slice(hi - 119, hi + 1), agg15(d.m5n.slice(mi - 287, mi + 1)));
+  return r ? { lt: r.lt, opp: r.opp, r2brk: r.r2brk, r2bnc: r.r2bnc, w2swp: r.w2swp, w2fake: r.w2fake } : TL2_ZERO;
 }
 
 function exitTrade(s, dir, entry, slPct, tpPct, holdH, mi0, t0, ex = {}) {
