@@ -23,6 +23,8 @@ const CFG = {
   backupGapH: 3, backupMinN: 20, backupPF: 1.3, // idle fill (Ali, 2 Dec: "işlemsiz boş geçmesin"): no real entry for 3 h => top lab backup may trade
   killN: 30, killPF: 1.1, // kill rule (Ali, 2 Dec: "trader kendisi yargılasın"): 30 trades with PF < 1.1 => retired for good
   regime: { id: 'L-engup', btcCh24: 1.5 }, // regime slot (Ali, 8 Dec: "dönemsel kârı cebe atıp dönemsel olmayan için ayrı strateji")
+  maxLossUsd: 0.5, // loss cap (Ali, 9 Dec: "yap"): notional shrinks so a stop-out costs at most ~0.5 USDT incl. fees/slip.
+  // Replay on 141 wallet trades: PF 1.02 -> 1.03, net +0.48 -> +0.60, worst trade -1.21 -> -0.55; 1000 shadow trades PF 1.18 -> 1.21.
   lockN: 100, // lock (Ali, 8 Dec: "uygula"): the active strategy stays until 100 wallet trades; only the kill rule removes it earlier
 };
 // Regime slot: while BTC is up > CFG.regime.btcCh24 % over 24 h, the wallet trades only the regime strategy (L-engatr
@@ -194,7 +196,7 @@ async function applyFunding(pos, endTs) {
 function buildPos(sid, side, snap, s, equity, btc, br) {
   const st = STRATEGIES.find((x) => x.id === sid);
   const ex = exitFor(st.exit, snap.atr1h);
-  const notional = notionalFor(s, equity);
+  const notional = Math.min(notionalFor(s, equity), CFG.maxLossUsd / (ex.sl_pct / 100 + 2 * (CFG.fee + CFG.slip)));
   const lev = leverageFor(ex.sl_pct);
   const dir = side === 'LONG' ? 1 : -1;
   const entry = snap.mark * (1 + dir * CFG.slip);
