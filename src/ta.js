@@ -49,6 +49,8 @@ function analyse(sym, k5, qv, ch24) {
     trend: tr, pullback: !!v.pullback, fired: !!v.fired,
     // the 5 newest valid OBs (extended right), BOS / CHoCH, major swing high / low
     zones: st.shown().map((z) => ({ d: z.d, i: z.i - off, top: rd(z.top), bot: rd(z.bot) })),
+    // every still-valid OB (for the "Tüm OB'ler" switch), newest first
+    allZones: st.blocks.slice(5).map((z) => ({ d: z.d, i: z.i - off, top: rd(z.top), bot: rd(z.bot) })),
     events: st.breaks.filter((x) => x.i1 >= off).map((x) => ({ k: x.k, d: x.d, lvl: rd(x.lvl), i0: x.i0 - off, i1: x.i1 - off })),
     hiLo: st.major.hi && st.major.lo ? { top: rd(st.major.hi.v), ti: st.major.hi.i - off, topStrong: st.bias < 0, bot: rd(st.major.lo.v), bi: st.major.lo.i - off, botStrong: st.bias > 0 } : null,
     long: v.long && { i0: v.long.i0 - off, v0: rd(v.long.v0), slope: rd(v.long.slope) },
