@@ -62,7 +62,8 @@ function readLine(ln, side, x, h, l, o, c, atr, vr, trend) {
 }
 
 function analyse(sym, k, qv, ch24) {
-  const done = k.slice(0, -1).slice(-BARS);
+  const done = k.slice(0, -1).slice(-BARS), live = k[k.length - 1]; // live = the 15m bar forming now
+  const now = +live[1]; // Ali, 9 Dec: entry is the open of the bar forming now, the chart shows us entering right now
   const n = done.length;
   if (n < 60) return null;
   const o = done.map((x) => +x[1]), h = done.map((x) => +x[2]), l = done.map((x) => +x[3]), c = done.map((x) => +x[4]), v = done.map((x) => +x[7]);
@@ -76,17 +77,34 @@ function analyse(sym, k, qv, ch24) {
   if (res) { const r = readLine(res, 1, x, h, l, o, c, atr, vr, trend); if (r) reads.push({ ...r, line: 'res' }); }
   if (sup) { const r = readLine(sup, -1, x, h, l, o, c, atr, vr, trend); if (r) reads.push({ ...r, line: 'sup' }); }
   const liq = 1 + Math.log10(Math.max(1, qv / MINQV)) * 0.5; // whales go where the size is
+  // Own structure for a trade in direction d entered at the live open: stop just past the nearest structure on the
+  // losing side (the line on that side, or the extreme of the last 4 bars), at least 0.3 ATR away; TP = 1.5 × risk.
+  const A = atr * now;
+  const structStop = (d) => {
+    const lvls = [d > 0 ? Math.min(...l.slice(-4)) : Math.max(...h.slice(-4))];
+    for (const z of [res, sup]) if (z) lvls.push(z.at(x + 1));
+    const ok = lvls.filter((v) => d * (now - v) >= 0.3 * A).sort((a, b) => d * (b - a)); // nearest on the losing side first
+    return ok.length ? ok[0] - d * 0.25 * A : now - d * A;
+  };
+  const trade = (d, stop) => ({ dir: d, entry: rd(now), stop: rd(stop), tp: rd(now + d * 1.5 * Math.abs(now - stop)) });
   const pick = (who) => {
     const best = reads.map((r) => ({ ...r[who], line: r.line, st: r.st })).sort((a, b) => b.score - a.score)[0];
-    if (!best) return { dir: 0, setup: 'yakında çizgi yok, ilgilenmiyor', score: 0 };
-    const s = who === 'whale' ? best.score * liq : best.score;
-    return { dir: best.dir, setup: best.setup, line: best.line, st: best.st, score: Math.round(s * 100) / 100, entry: rd(best.entry), stop: rd(best.stop), ...(best.hunt ? { hunt: rd(best.hunt) } : {}) };
+    if (!best) return { dir: 0, setup: 'yakında çizgi yok, ilgilenmiyor', score: 0, m: { dir: 0, setup: 'yakında çizgi yok', score: 0 } };
+    const s = Math.round((who === 'whale' ? best.score * liq : best.score) * 100) / 100;
+    // setup's own stop level; if the live open is already past it, the nearest structure instead
+    const stop = best.dir * (now - best.stop) >= 0.3 * A ? best.stop : structStop(best.dir);
+    // Mirror (Ali, 9 Dec: "long aradığın yerde short aramak"): same place, opposite search, built on its own structure —
+    // a stop that sat below the entry for the long now sits above it, past the structure the short must not break.
+    const md = -best.dir;
+    return { ...trade(best.dir, stop), setup: best.setup, line: best.line, st: best.st, score: s, ...(best.hunt ? { hunt: rd(best.hunt) } : {}),
+      m: { ...trade(md, structStop(md)), setup: `${best.setup} → burada ${md > 0 ? 'LONG' : 'SHORT'} aranır`, line: best.line, st: best.st, score: s } };
   };
   const ln = (z) => z && { a: z.a, b: z.b, va: rd(z.va), vb: rd(z.vb), touches: z.touches, slope: Math.round(z.slope * 1000) / 1000 };
   return {
     sym, px: rd(c[x]), ch24: Math.round(ch24 * 100) / 100, qvM: Math.round(qv / 1e6), atr: Math.round(atr * 1e4) / 100, vr: Math.round(vr * 100) / 100, trend,
     lines: { res: ln(res), sup: ln(sup) }, retail: pick('retail'), whale: pick('whale'),
     t0: +done[0][0], bars: done.map((b) => [rd(+b[1]), rd(+b[2]), rd(+b[3]), rd(+b[4])]),
+    live: [rd(+live[1]), rd(+live[2]), rd(+live[3]), rd(+live[4])], liveT: +live[0],
   };
 }
 
