@@ -22,7 +22,11 @@ function analyse(sym, k5, qv, ch24) {
   // chart shows the last 300 bars, so every bar index below is shifted by `off`
   const st = new Structure();
   for (const b of all) st.push(b[0], b[1], b[2], b[3], b[4]);
-  const off = all.length - BARS, m5 = all.slice(off), e = live[1], v = setup(st, e), A = v.atr, tr = v.trend;
+  const e = live[1], v = setup(st, e), A = v.atr, tr = v.trend;
+  // the window always reaches back to where the long trend starts (Ali: "uzun trendin başlangıcı görselde görülmeli"):
+  // 300 bars, or from 24 bars before the long line's first OB and the oldest of the 5 OBs, whichever is earlier
+  const first = Math.min(v.long ? v.long.i0 : Infinity, ...st.shown().map((z) => z.i));
+  const off = Math.max(0, Math.min(all.length - BARS, isFinite(first) ? first - 24 : Infinity)), m5 = all.slice(off);
   const prox = (dd, k) => (dd == null || dd < 0 ? 0 : Math.max(0, 1 - dd / k));
   const fix = (d, stop, tp) => (d * (e - stop) > 0.2 * A && d * (tp - e) > 0.2 * A ? [stop, tp] : [e - d * A * 1.5, e + d * A * 2.25]);
   const mk = (d, setup, score, stop, tp, extra = {}) => {
@@ -35,6 +39,7 @@ function analyse(sym, k5, qv, ch24) {
   // one plan per coin (Ali, 9 Dec: no retail / whale split; longs left, shorts right for a natural hedge)
   let plan;
   if (!v.pullback) plan = none('son 5 OB: 2 yeni + 3 eski zıt renk değil');
+  else if (v.rev && !v.rev.ok) plan = none(!v.rev.near ? '(b) uzun çizgi kırıldı ama fiyat çizgiden uzaklaştı: retest beklenir' : !v.rev.slOk ? '(b) uzun çizgi kırıldı ama stop çok uzak' : `(b) uzun çizgi kırıldı ama ödül/risk ${v.rev.rr.toFixed(2)} < 1.5`);
   else if (v.rev) {
     // (b) the long line broke: trade the new direction; stop past the OB of the breaking move, TP at the oldest shown OB
     const R = v.rev.d, age = st.n - 1 - v.rev.at;
@@ -44,6 +49,7 @@ function analyse(sym, k5, qv, ch24) {
   else if (v.dS != null && v.dS > 0 && v.brk == null) plan = mk(tr, `(a) kısa çizgi kırılımı bekleniyor (${v.dS.toFixed(1)} ATR)`, 2 * prox(v.dS, 6), v.stop, v.tp, { case: 'a', wait: true });
   else if (v.short) plan = mk(tr, `(a) kısa çizgi kırılmış, ${tn} trendi devam`, 1.4 * Math.max(0.2, 1 - (st.n - 1 - v.brk) / 48), v.stop, v.tp, { case: 'a' });
   else plan = none('pullback var ama kısa çizgi çizilemedi');
+  if (plan.dir) { const rr = Math.abs(plan.tp - plan.entry) / Math.abs(plan.entry - plan.stop); if (!(rr >= 1.5)) plan = none(`ödül/risk ${rr.toFixed(2)} < 1.5`); }
   return {
     sym, px: rd(m5[m5.length - 1][4]), ch24: Math.round(ch24 * 100) / 100, qvM: Math.round(qv / 1e6), atr: rd((A / e) * 100, 3),
     trend: tr, pullback: !!v.pullback, fired: !!v.fired,
@@ -55,7 +61,7 @@ function analyse(sym, k5, qv, ch24) {
     hiLo: st.major.hi && st.major.lo ? { top: rd(st.major.hi.v), ti: st.major.hi.i - off, topStrong: st.bias < 0, bot: rd(st.major.lo.v), bi: st.major.lo.i - off, botStrong: st.bias > 0 } : null,
     long: v.long && { i0: v.long.i0 - off, v0: rd(v.long.v0), slope: rd(v.long.slope) },
     short: v.short && { i0: v.short.i0 - off, v0: rd(v.short.v0), slope: rd(v.short.slope) },
-    plan, t0: m5[0][0], tf: 3e5,
+    plan, t0: m5[0][0], tf: 3e5, start: v.long ? v.long.i0 - off : null,
     bars: m5.map((b) => [rd(b[1]), rd(b[2]), rd(b[3]), rd(b[4])]), live: [rd(live[1]), rd(live[2]), rd(live[3]), rd(live[4])], liveT: live[0],
   };
 }
@@ -69,8 +75,11 @@ const BT = {
 };
 
 async function build() {
-  const tk = await bn.ticker24h();
-  const ok = tk.filter((t) => t.symbol.endsWith('USDT') && +t.quoteVolume >= MINQV && +t.count > 0);
+  const [tk, info] = await Promise.all([bn.ticker24h(), bn.exchangeInfo()]);
+  // crypto perpetuals only (as the engine): tokenised stock perps (MU, INTC, SAMSUNG …) trade on stock-market hours and gap
+  const perp = new Set(info.symbols.filter((x) => x.status === 'TRADING' && x.contractType === 'PERPETUAL' && x.quoteAsset === 'USDT'
+    && (!x.underlyingType || x.underlyingType === 'COIN') && !(x.underlyingSubType || []).some((u) => /stock|equity|tradfi/i.test(u))).map((x) => x.symbol));
+  const ok = tk.filter((t) => perp.has(t.symbol) && +t.quoteVolume >= MINQV && +t.count > 0);
   const movers = ok.slice().sort((a, b) => Math.abs(+b.priceChangePercent) - Math.abs(+a.priceChangePercent)).slice(0, TOPN).map((t) => t.symbol);
   const syms = [...new Set([...KEEP, ...movers])];
   const by = new Map(tk.map((t) => [t.symbol, t]));

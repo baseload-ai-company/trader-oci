@@ -11,7 +11,7 @@
 //   lowest-low candle there); zone = that candle's low … high. Bearish break → the last up-close candle, mirrored.
 //   An OB is invalid once a close goes through its far side (bull: close < low, bear: close > high).
 //   The chart shows the 5 newest valid OBs.
-const K = 5, KM = 20, SHOW = 5;
+const K = 5, KM = 20, SHOW = 5, MIN_RR = 1.5, MAX_SL_ATR = 5;
 
 class Structure {
   constructor() {
@@ -78,7 +78,11 @@ class Structure {
     }
     const j = pick >= 0 ? pick : ext;
     if (j < 0) return;
-    this.blocks.unshift({ d, top: this.h[j], bot: this.l[j], i: j, at: i });
+    const nb = { d, top: this.h[j], bot: this.l[j], i: j, at: i };
+    // a new OB that overlaps a valid same-colour OB by more than half of the smaller one is the same zone: keep one
+    const dup = this.blocks.findIndex((b) => b.d === d && Math.min(b.top, nb.top) - Math.max(b.bot, nb.bot) > 0.5 * Math.min(b.top - b.bot, nb.top - nb.bot));
+    if (dup >= 0) this.blocks.splice(dup, 1);
+    this.blocks.unshift(nb);
     if (this.blocks.length > 60) this.blocks.pop();
   }
 
@@ -138,8 +142,16 @@ function setup(s, e, loose = false) {
     const R = -T, guard = ob.filter((o) => o.d === R && (R > 0 ? top(o) < pxr : bot(o) > pxr));
     const tgt = ob[ob.length - 1], tp = R > 0 ? bot(tgt) : top(tgt);
     if (guard.length && R * (tp - pxr) > 0) {
-      const g = guard[0]; // newest: the OB of the breaking move
-      out.rev = { d: R, stop: (R > 0 ? bot(g) : top(g)) - R * 0.0005 * pxr, tp, at: x0, fired: x0 === i, ob: g.i };
+      // the OB where the breaking leg started (SAMSUNG 9 Dec: the 15:00 OB at 137.9, not the nearest one at 139.4):
+      // of the new-colour OBs formed after the last trend OB, the one farthest from price
+      const leg = guard.filter((o) => o.i > lastTrend), pool = leg.length ? leg : guard.slice(0, 1);
+      const g = pool.reduce((a, o) => (R > 0 ? (bot(o) < bot(a) ? o : a) : (top(o) > top(a) ? o : a)));
+      const stop = (R > 0 ? bot(g) : top(g)) - R * 0.0005 * pxr, rr = (R * (tp - pxr)) / (R * (pxr - stop));
+      // only near the broken line (≤ 1.5 ATR, entry on the break or a retest) and with reward ≥ 1.5 × risk: after a run-away
+      // impulse the stop sits far behind and the target is close (MU 9 Dec: SL −8.9 %, TP +2.75 %)
+      const near = Math.abs(pxr - longAt(i + (e == null ? 0 : 1))) <= 1.5 * out.atr;
+      const slOk = R * (pxr - stop) <= MAX_SL_ATR * out.atr;
+      out.rev = { d: R, stop, tp, at: x0, fired: x0 === i && near && rr >= MIN_RR && slOk, ob: g.i, rr, near, slOk, ok: near && rr >= MIN_RR && slOk };
     }
   }
   if (!out.pullback) return out;
@@ -162,7 +174,14 @@ function setup(s, e, loose = false) {
     while (grew) { grew = false; for (const o of same) if (bot(o) <= hi && top(o) >= lo && (bot(o) < lo || top(o) > hi)) { lo = Math.min(lo, bot(o)); hi = Math.max(hi, top(o)); grew = true; } }
     out.stop = (T > 0 ? lo : hi) - T * 0.0005 * px;
   } else out.stop = longAt(i + 1) - T * 0.25 * out.atr;
-  out.fired = brk === i && T * (C[i] - longAt(i)) > 0;
+  // sanity (Ali 9 Dec, PORTAL: SL −28 %, TP +0.45 %): the pullback must be real (≥ 2 ATR deep and the short line falls
+  // ≥ 1 ATR over its length), stop ≤ MAX_SL_ATR × ATR from entry, reward ≥ MIN_RR × risk
+  let deep = 0;
+  for (let j = P + 1; j <= i; j++) deep = Math.max(deep, T > 0 ? ext - L[j] : H[j] - ext);
+  const risk = T * (px - out.stop), reward = T * (out.tp - px);
+  out.rr = risk > 0 ? reward / risk : 0;
+  out.sane = deep >= 2 * out.atr && Math.abs(sl) * (i - P) >= out.atr && risk > 0 && risk <= MAX_SL_ATR * out.atr && out.rr >= MIN_RR;
+  out.fired = brk === i && T * (C[i] - longAt(i)) > 0 && out.sane;
   out.dS = (T * (shortAt(i + 1) - px)) / out.atr;
   out.dL = (T * (px - longAt(i + 1))) / out.atr;
   return out;
