@@ -965,7 +965,9 @@ function taChartSvg(c, pk) {
   const W = Math.max(300, box.clientWidth), H = phone ? Math.max(360, Math.round(innerHeight * 0.62)) : 560;
   // the chart is always on white (TradingView light palette), in both page themes: the zone colours read best there
   const AX = phone ? 58 : 70, BT = 22, light = true, tx = '#131722', grid = '#f0f3fa', mut = '#6a6d78';
-  const all = c.bars.length, keep = Math.min(all, phone ? 108 : W < 1100 ? 216 : 300), off = all - keep, fut = Math.round(keep * 0.14);
+  // default zoom (phone 108 / 216 / 300 bars), widened so the start of the long trend line and all 5 OBs stay on screen
+  const first = Math.min(c.start != null ? c.start : Infinity, ...(c.zones || []).map((z) => z.i));
+  const all = c.bars.length, keep = Math.min(all, Math.max(phone ? 108 : W < 1100 ? 216 : 300, isFinite(first) ? all - first + 12 : 0)), off = all - keep, fut = Math.round(Math.min(keep, 300) * 0.14);
   const bars = c.bars.slice(off), n = bars.length, slots = n + 1 + fut, cw = (W - AX) / slots;
   const X = (i) => (i - off + 0.5) * cw; // i = index in the full 300-bar series
   let lo = Math.min(...bars.map((b) => b[2]), c.live[2]), hi = Math.max(...bars.map((b) => b[1]), c.live[1]);
@@ -1014,6 +1016,7 @@ function taChartSvg(c, pk) {
   const tl = (Ln, lab) => { if (!Ln) return; const i0 = Math.max(Ln.i0, off), iE = all + fut, at = (i) => Ln.v0 + Ln.slope * (i - Ln.i0);
     g += `<line x1="${X(i0)}" y1="${Y(at(i0))}" x2="${X(iE)}" y2="${Y(at(iE))}" stroke="${tx}" stroke-width="1.6"/><circle cx="${X(Ln.i0)}" cy="${Y(Ln.v0)}" r="3" fill="${tx}"/>`; };
   tl(c.long); tl(c.short);
+  if (c.long) g += `<text x="${X(c.long.i0) + 6}" y="${Y(c.long.v0) + (c.plan && c.plan.dir < 0 ? -8 : 16)}" fill="${tx}" font-size="10.5" font-family="Inter,sans-serif">uzun trend başlangıcı</text>`;
   g += '</g>';
   // price tags on the axis: last price, TP, entry, stop
   const tag = (v, bg, fg) => v == null ? '' : `<rect x="${W - AX + 1}" y="${Y(v) - 9}" width="${AX - 2}" height="18" rx="2" fill="${bg}"/><text x="${W - AX + 6}" y="${Y(v) + 4}" fill="${fg}" font-size="11" font-family="JetBrains Mono,monospace">${taFmt(v)}</text>`;

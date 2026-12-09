@@ -139,7 +139,11 @@ function setup(s, e, loose = false) {
     const tgt = ob[ob.length - 1], tp = R > 0 ? bot(tgt) : top(tgt);
     if (guard.length && R * (tp - pxr) > 0) {
       const g = guard[0]; // newest: the OB of the breaking move
-      out.rev = { d: R, stop: (R > 0 ? bot(g) : top(g)) - R * 0.0005 * pxr, tp, at: x0, fired: x0 === i, ob: g.i };
+      const stop = (R > 0 ? bot(g) : top(g)) - R * 0.0005 * pxr, rr = (R * (tp - pxr)) / (R * (pxr - stop));
+      // only near the broken line (≤ 1.5 ATR, entry on the break or a retest) and with reward ≥ 1.5 × risk: after a run-away
+      // impulse the stop sits far behind and the target is close (MU 9 Dec: SL −8.9 %, TP +2.75 %)
+      const near = Math.abs(pxr - longAt(i + (e == null ? 0 : 1))) <= 1.5 * out.atr;
+      out.rev = { d: R, stop, tp, at: x0, fired: x0 === i && near && rr >= 1.5, ob: g.i, rr, near, ok: near && rr >= 1.5 };
     }
   }
   if (!out.pullback) return out;
