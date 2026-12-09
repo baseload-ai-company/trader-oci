@@ -32,6 +32,12 @@ function analyse(sym, k5, qv, ch24) {
   const tn = tr > 0 ? 'yükseliş' : 'düşüş', liq = 1 + Math.log10(Math.max(1, qv / MINQV)) * 0.5;
   let retail, whale;
   if (!v.pullback) retail = whale = none('son 5 OB: 2 yeni + 3 eski zıt renk değil, işlem yok');
+  else if (v.rev) {
+    // (b) the long line broke: trade the new direction; stop past the OB of the breaking move, TP at the oldest shown OB
+    const R = v.rev.d, rn = R > 0 ? 'yükseliş' : 'düşüş', age = st.n - 1 - v.rev.at;
+    retail = mk(R, `uzun çizgi kırıldı → ${rn} yönüne; stop kırılımı yapan OB, hedef 5 OB'nin ilki`, v.rev.fired ? 3 : 2 * Math.max(0, 1 - age / 36), v.rev.stop, v.rev.tp);
+    whale = mk(R, `uzun çizgi kırıldı: trendde kalan retail stopları ${rn} yönünü besler`, 1.6 * liq * Math.max(0, 1 - age / 36), v.rev.stop, v.rev.tp);
+  }
   else if (!v.long) retail = whale = none('uzun trend çizgisi için yeterli OB yok');
   else {
     // RETAIL: Ali's chart reading — the pullback ends when the short line breaks, trade the long trend

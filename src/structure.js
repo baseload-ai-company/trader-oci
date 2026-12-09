@@ -127,6 +127,21 @@ function setup(s, e, loose = false) {
   const ls = trendOb.length === 2 && trendOb[1].i > A ? (far(trendOb[1]) - va) / (trendOb[1].i - A) : 0;
   out.long = { i0: A, v0: va, slope: ls };
   const longAt = (x) => va + ls * (x - A);
+  // (b) long line broken (Ali, 9 Dec, BERA type): a close through the long line against the trend → trade the new
+  // direction. Stop = past the newest counter-colour OB on the stop side (the OB of the move that broke the line); TP = the
+  // near edge of the oldest of the 5 shown OBs (where price is expected to come back to first).
+  const lastTrend = trendOb[trendOb.length - 1].i, pxr = e == null ? C[i] : e;
+  out.lbroken = i > lastTrend + 1 && T * (C[i] - longAt(i)) < 0;
+  if (out.lbroken) {
+    let x0 = i;
+    while (x0 - 1 > lastTrend && T * (C[x0 - 1] - longAt(x0 - 1)) < 0) x0--;
+    const R = -T, guard = ob.filter((o) => o.d === R && (R > 0 ? top(o) < pxr : bot(o) > pxr));
+    const tgt = ob[ob.length - 1], tp = R > 0 ? bot(tgt) : top(tgt);
+    if (guard.length && R * (tp - pxr) > 0) {
+      const g = guard[0]; // newest: the OB of the breaking move
+      out.rev = { d: R, stop: (R > 0 ? bot(g) : top(g)) - R * 0.0005 * pxr, tp, at: x0, fired: x0 === i, ob: g.i };
+    }
+  }
   if (!out.pullback) return out;
   const F = ob[k], P = F.i, ext = T > 0 ? top(F) : bot(F);
   out.tp = ext; out.P = P;
@@ -153,13 +168,15 @@ function setup(s, e, loose = false) {
   return out;
 }
 
-// bt signal at the close of the last pushed bar: { d: ±1, sl, tp } in % from that close, or { d: 0 }
-function signal(s, loose = false) {
+// bt signal at the close of the last pushed bar: { d: ±1, sl, tp } in % from that close, or { d: 0 }.
+// rev = case (b): the long line broke, trade the new direction.
+function signal(s, loose = false, rev = false) {
   const o = setup(s, null, loose), e = s.c[s.n - 1];
-  if (!o.fired) return { d: 0 };
-  const T = o.trend, sl = (T * (e - o.stop) / e) * 100, tp = (T * (o.tp - e) / e) * 100;
+  const r = rev ? (o.rev && o.rev.fired ? o.rev : null) : o.fired ? { d: o.trend, stop: o.stop, tp: o.tp } : null;
+  if (!r) return { d: 0 };
+  const T = r.d, sl = (T * (e - r.stop) / e) * 100, tp = (T * (r.tp - e) / e) * 100;
   if (!(sl > 0.15 && tp > 0.15 && sl <= 15)) return { d: 0 };
-  return { d: T, sl: Math.round(sl * 100) / 100, tp: Math.round(tp * 100) / 100, stop: o.stop, tpPx: o.tp };
+  return { d: T, sl: Math.round(sl * 100) / 100, tp: Math.round(tp * 100) / 100, stop: r.stop, tpPx: r.tp };
 }
 
 module.exports = { Structure, setup, signal };

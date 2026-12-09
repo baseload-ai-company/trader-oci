@@ -64,7 +64,9 @@ for (const [f, desc] of Object.entries(OBE)) for (const [x, exit] of Object.entr
 // Order blocks on 5m (own detector, src/structure.js). OX = Ali's rule of 9 Dec: of the 5 newest OBs the 2 newest are one
 // colour (pullback) and the 3 before them the opposite colour (long trend); entry when a close breaks the short line;
 // structural stop/TP. OXL = the earlier rule (oldest vs newest shown colour). M = mirror on its own structure.
-for (const [f, nm, desc] of [['ox', 'OX', '2 yeni + 3 eski zıt renk OB'], ['oxl', 'OXL', 'en eski / en yeni OB rengi']]) {
+// OXB / OXLB = case (b), Ali 9 Dec: the long line broke → the new direction, stop past the OB of the breaking move, TP at the
+// oldest of the 5 shown OBs.
+for (const [f, nm, desc] of [['ox', 'OX', '2 yeni + 3 eski zıt renk OB'], ['oxl', 'OXL', 'en eski / en yeni OB rengi'], ['oxb', 'OXB', '2+3 OB · uzun çizgi kırıldı, ters yön'], ['oxlb', 'OXLB', 'eski/yeni renk · uzun çizgi kırıldı, ters yön']]) {
   for (const [x, exit] of Object.entries({ yapi: { struct: 'n', f, max_hold_h: 12 }, yapi15R: { struct: 'r', f, max_hold_h: 12 }, std: EXITS.std, atr15: EXITS.atr15 }))
     CANDIDATES.push({ id: `${nm}-${x}`, family: f, long: [[f, '==', 1]], short: [[f, '==', -1]], exit, cooldownH: 2, desc: `OB 5dk · ${desc} · kısa çizgi kırıldı; çıkış ${x}` });
   for (const [x, exit] of Object.entries({ yapi: { struct: 'm', f, max_hold_h: 12 }, yapi15R: { struct: 'mr', f, max_hold_h: 12 }, std: EXITS.std, atr15: EXITS.atr15 }))

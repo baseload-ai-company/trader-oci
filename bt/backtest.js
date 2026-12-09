@@ -45,8 +45,8 @@ for (const s of syms) {
   for (let i = 0; i < m5.length; i++) {
     const b = D[s].m5n[i]; st.push(b[0], b[1], b[2], b[3], b[4]);
     if (i < 300) continue;
-    const a = obSignal(st), z = obSignal(st, true);
-    if (a.d || z.d) D[s].ox.set(i, { ox: a.d, oxSl: a.sl, oxTp: a.tp, oxl: z.d, oxlSl: z.sl, oxlTp: z.tp });
+    const g = { ox: obSignal(st), oxl: obSignal(st, true), oxb: obSignal(st, false, true), oxlb: obSignal(st, true, true) };
+    if (Object.values(g).some((x) => x.d)) { const r = {}; for (const [k, x] of Object.entries(g)) Object.assign(r, { [k]: x.d, [k + 'Sl']: x.sl, [k + 'Tp']: x.tp }); D[s].ox.set(i, r); }
   }
 }
 const live = Object.keys(D);
@@ -80,7 +80,7 @@ function snap(s, t, full = true) {
   return {
     s, px: last, mark: last, ch24, ch4h: rd((last / cl[n - 4] - 1) * 100), ch1h: rd((last / cl[n - 1] - 1) * 100),
     atr1h: rd((tr / 14) * 100), vr: rd(qv[n - 1] / avgQv), rng: rd(hi24 > lo24 ? (last - lo24) / (hi24 - lo24) : 0.5), fund: 0, qv24: qvRoll,
-    ..._test.indicators(done, last), mi, ...tl2(d, t, hi, mi), ...(d.ox.get(mi) || { ox: 0, oxl: 0 }),
+    ..._test.indicators(done, last), mi, ...tl2(d, t, hi, mi), ...(d.ox.get(mi) || { ox: 0, oxl: 0, oxb: 0, oxlb: 0 }),
   };
 }
 
