@@ -39,7 +39,7 @@ function analyse(sym, k5, qv, ch24) {
   // one plan per coin (Ali, 9 Dec: no retail / whale split; longs left, shorts right for a natural hedge)
   let plan;
   if (!v.pullback) plan = none('son 5 OB: 2 yeni + 3 eski zıt renk değil');
-  else if (v.rev && !v.rev.ok) plan = none(v.rev.near ? `(b) uzun çizgi kırıldı ama ödül/risk ${v.rev.rr.toFixed(2)} < 1.5` : '(b) uzun çizgi kırıldı ama fiyat çizgiden uzaklaştı: retest beklenir');
+  else if (v.rev && !v.rev.ok) plan = none(!v.rev.near ? '(b) uzun çizgi kırıldı ama fiyat çizgiden uzaklaştı: retest beklenir' : !v.rev.slOk ? '(b) uzun çizgi kırıldı ama stop çok uzak' : `(b) uzun çizgi kırıldı ama ödül/risk ${v.rev.rr.toFixed(2)} < 1.5`);
   else if (v.rev) {
     // (b) the long line broke: trade the new direction; stop past the OB of the breaking move, TP at the oldest shown OB
     const R = v.rev.d, age = st.n - 1 - v.rev.at;
@@ -49,7 +49,7 @@ function analyse(sym, k5, qv, ch24) {
   else if (v.dS != null && v.dS > 0 && v.brk == null) plan = mk(tr, `(a) kısa çizgi kırılımı bekleniyor (${v.dS.toFixed(1)} ATR)`, 2 * prox(v.dS, 6), v.stop, v.tp, { case: 'a', wait: true });
   else if (v.short) plan = mk(tr, `(a) kısa çizgi kırılmış, ${tn} trendi devam`, 1.4 * Math.max(0.2, 1 - (st.n - 1 - v.brk) / 48), v.stop, v.tp, { case: 'a' });
   else plan = none('pullback var ama kısa çizgi çizilemedi');
-  if (plan.dir) { const rr = Math.abs(plan.tp - plan.entry) / Math.abs(plan.entry - plan.stop); if (!(rr >= 1)) plan = none(`ödül/risk ${rr.toFixed(2)} < 1`); }
+  if (plan.dir) { const rr = Math.abs(plan.tp - plan.entry) / Math.abs(plan.entry - plan.stop); if (!(rr >= 1.5)) plan = none(`ödül/risk ${rr.toFixed(2)} < 1.5`); }
   return {
     sym, px: rd(m5[m5.length - 1][4]), ch24: Math.round(ch24 * 100) / 100, qvM: Math.round(qv / 1e6), atr: rd((A / e) * 100, 3),
     trend: tr, pullback: !!v.pullback, fired: !!v.fired,
