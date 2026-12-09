@@ -116,26 +116,29 @@ for (let t = Math.ceil(t0 / M5) * M5; t <= tEnd; t += M5) {
       openUntil[k] = x.t;
       const px = x.px * (1 - side * SLIP), qty = NOTIONAL / entry;
       const net = qty * (px - entry) * side - NOTIONAL * FEE - qty * px * FEE;
-      trades[st.id].push({ s: m.s, side, t, closed: x.t, why: x.why, net, sl: ex.sl_pct });
+      const gross = (NOTIONAL * side * (x.px - m.mark)) / m.mark; // fee- and slippage-free result of the same trade (edge of the signal itself)
+      trades[st.id].push({ s: m.s, side, t, closed: x.t, why: x.why, net, gross, sl: ex.sl_pct });
     }
   }
 }
 console.log(`scans: ${scans}`);
 
-function stats(ts) {
+function stats(ts, k = 'net') {
+  if (k !== 'net') ts = ts.map((x) => ({ ...x, net: x[k] }));
   const w = ts.filter((x) => x.net > 0).reduce((a, x) => a + x.net, 0), l = -ts.filter((x) => x.net <= 0).reduce((a, x) => a + x.net, 0);
   return { n: ts.length, pf: l > 0 ? rd(w / l) : w > 0 ? 99 : 0, net: rd(w - l, 3), wr: ts.length ? rd(ts.filter((x) => x.net > 0).length / ts.length) : 0, ev: ts.length ? rd((w - l) / ts.length, 4) : 0 };
 }
 const rows = strategies.map((st) => {
   const ts = trades[st.id];
-  return { id: st.id, family: st.family || (st.base ? 'lab' : 'sweep'), all: stats(ts), is: stats(ts.filter((x) => x.t < SPLIT)), oos: stats(ts.filter((x) => x.t >= SPLIT)), desc: st.desc };
+  return { id: st.id, family: st.family || (st.base ? 'lab' : 'sweep'), all: stats(ts), is: stats(ts.filter((x) => x.t < SPLIT)), oos: stats(ts.filter((x) => x.t >= SPLIT)),
+    g: { all: stats(ts, 'gross'), is: stats(ts.filter((x) => x.t < SPLIT), 'gross'), oos: stats(ts.filter((x) => x.t >= SPLIT), 'gross') }, desc: st.desc };
 });
 fs.mkdirSync(outDir, { recursive: true });
 const range = `${new Date(t0).toISOString().slice(0, 10)} – ${new Date(tEnd).toISOString().slice(0, 10)}`;
 fs.writeFileSync(path.join(outDir, 'results.json'), JSON.stringify({ range, symbols: live.length, scans, rows }, null, 1));
 const fmt = (x) => `${x.n} | ${x.pf} | ${x.net}`;
-const md = [`# Lab backtest ${range}`, '', `Semboller: ${live.length}, tarama: ${scans} (5 dk). IS < 2026-11-01 ≤ OOS. Net USDT, 6 USDT notional, ücret + kayma dahil.`, '',
-  '| id | aile | tümü n | PF | net | IS n | PF | net | OOS n | PF | net |', '|---|---|---|---|---|---|---|---|---|---|---|',
-  ...rows.sort((a, b) => (a.family > b.family ? -1 : a.family < b.family ? 1 : b.all.pf - a.all.pf)).map((r) => `| ${r.id} | ${r.family} | ${fmt(r.all)} | ${fmt(r.is)} | ${fmt(r.oos)} |`)].join('\n');
+const md = [`# Lab backtest ${range}`, '', `Semboller: ${live.length}, tarama: ${scans} (5 dk). IS < 2026-11-01 ≤ OOS. Net USDT, 6 USDT notional, ücret + kayma dahil. PF0 = aynı işlemler ücretsiz ve kaymasız.`, '',
+  '| id | aile | tümü n | PF | net | IS n | PF | net | OOS n | PF | net | PF0 tümü | PF0 IS | PF0 OOS |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|',
+  ...rows.sort((a, b) => (a.family > b.family ? -1 : a.family < b.family ? 1 : b.all.pf - a.all.pf)).map((r) => `| ${r.id} | ${r.family} | ${fmt(r.all)} | ${fmt(r.is)} | ${fmt(r.oos)} | ${r.g.all.pf} | ${r.g.is.pf} | ${r.g.oos.pf} |`)].join('\n');
 fs.writeFileSync(path.join(outDir, 'results.md'), md + '\n');
 console.log(md);
