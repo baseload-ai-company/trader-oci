@@ -295,8 +295,8 @@ html[data-theme=light] .ta-c svg{background:#fbfcfe;border-radius:8px}
   <section class="card" id="sec-denenen" data-view="strateji"><h2>Denenen stratejiler</h2><div class="sub" style="margin:-4px 0 10px">Laboratuvarda denenen her strateji: gölge işlemlerin PnL (USDT), BSR (kazanan işlem oranı) ve WSR (kazançların toplam mutlak PnL içindeki payı). Ölçüt: WSR &gt; BSR.</div><div class="scroll"><table id="tTried"></table></div></section>
 
   <section class="card" id="sec-arsiv" data-view="arsiv"><h2>Karar arşivi</h2><div class="sub" style="margin:-4px 0 10px">Özet sayfası yalnız son 2 saati gösterir. Buradaki kayıtlar sunucuda her saat güncellenen arşivden gelir (son 3000 karar).</div><div class="fbar" id="arF"><input id="arQ" type="search" placeholder="Ara… (coin, AÇ, KAPAT, TP)"><select id="arV"><option value="">Strateji: tümü</option></select><label class="sub"><input type="checkbox" id="arA"> yalnız işlem olanlar</label><span class="fc" id="arC"></span></div><div id="arL"></div><button class="btn2" id="arM" type="button" hidden>Daha fazla göster</button></section>
-  <section class="card" id="sec-ta" data-view="ta"><div class="ta-head"><h2>Teknik Analiz</h2><span class="sub">Order block · trend + pullback · 5 dk · en hareketli 14 coin + BTC, ETH</span></div>
-    <div class="ta-top"><span class="seg" id="taSeg"><button data-m="0" class="on" type="button">Normal</button><button data-m="1" class="m" type="button">Mirror</button></span><select id="taSel" class="ta-sel" aria-label="Coin"></select><span class="sub" id="taInfo"></span></div>
+  <section class="card" id="sec-ta" data-view="ta"><div class="ta-head"><h2>Teknik Analiz</h2><span class="sub">Order block · trend + pullback · 5 dk · en hareketli 60 coin + BTC, ETH</span></div>
+    <div class="ta-top"><span class="seg" id="taSeg"><button data-m="0" class="on" type="button">Normal</button><button data-m="1" class="m" type="button">Mirror</button></span><select id="taSel" class="ta-sel" aria-label="Coin"></select><label class="sub ta-allob"><input type="checkbox" id="taAll"> Tüm OB'ler</label><span class="sub" id="taInfo"></span></div>
     <div class="ta-plan" id="taPlan"></div>
     <div class="ta-kpi" id="taKpi"></div>
     <div class="ta-chart" id="taChart"></div>
@@ -942,7 +942,7 @@ $('arM').addEventListener('click', () => { archN += 200; drawArchive(); });
 
 
 // ---------- Teknik Analiz: ta.json (sunucu 15 dakikada bir yazar). Tek büyük grafik (TradingView düzeni), coin açılır menüden ----------
-let TA = null, taAt = 0, taMirror = false, taSym = null;
+let TA = null, taAt = 0, taMirror = false, taSym = null, taAllOb = false;
 async function loadTA() {
   if (TA && Date.now() - taAt < 5 * 60000) return drawTA();
   $('taChart').innerHTML = '<div class="sub" style="padding:20px">yükleniyor…</div>';
@@ -984,9 +984,10 @@ function taChartSvg(c, pk) {
   g += `<defs><clipPath id="${cid}"><rect x="0" y="0" width="${W - AX}" height="${H - BT}"/></clipPath></defs><g clip-path="url(#${cid})">`;
   // the 5 newest valid order blocks, from their candle to the right edge
   const xEnd = W - AX;
-  for (const z of c.zones || []) {
+  // default: only the 5 OBs the rule reads; "Tüm OB'ler" adds the older valid ones, fainter
+  for (const z of [...(taAllOb ? (c.allZones || []).map((q) => ({ ...q, old: true })) : []), ...(c.zones || [])]) {
     const x0 = Math.max(0, X(z.i) - cw / 2);
-    g += `<rect x="${x0}" y="${Y(z.top)}" width="${Math.max(1, xEnd - x0)}" height="${Math.max(2, Y(z.bot) - Y(z.top))}" fill="${z.d > 0 ? '#2962ff' : '#f23645'}" opacity="0.18"/>`;
+    g += `<rect x="${x0}" y="${Y(z.top)}" width="${Math.max(1, xEnd - x0)}" height="${Math.max(2, Y(z.bot) - Y(z.top))}" fill="${z.d > 0 ? '#2962ff' : '#f23645'}" opacity="${z.old ? 0.08 : 0.18}"/>`;
   }
   // Strong / Weak High and Low (swing structure)
   if (c.hiLo) for (const [v, i, lab, col] of [[c.hiLo.top, c.hiLo.ti, c.hiLo.topStrong ? 'Strong High' : 'Weak High', '#f23645'], [c.hiLo.bot, c.hiLo.bi, c.hiLo.botStrong ? 'Strong Low' : 'Weak Low', '#089981']]) {
@@ -1026,6 +1027,7 @@ function taChartSvg(c, pk) {
 }
 function drawTA() {
   if (!TA) return;
+  if (TA.coins.length && !('plan' in TA.coins[0])) { $('taChart').innerHTML = '<div class="sub" style="padding:20px">Sunucu yeni sürüme geçiyor; veriler en geç 15 dakika içinde yenilenir.</div>'; return; }
   const bt = TA.bt || {}, m = (taMirror ? bt.mirror : bt) || {};
   const f = (x) => x ? `${x.id}: n ${x.n}, PF ${x.pf} (train ${x.is}, OOS ${x.oos})` : '–';
   $('taWarn').innerHTML = `<b>${taMirror ? 'Mirror' : 'Normal'}:</b> ${esc(bt.note || '')} Backtest (ücret+kayma dahil, 66 coin, Ağu–Kas): ${esc(f(m.a))} · ${esc(f(m.b))}.`;
@@ -1049,6 +1051,7 @@ function drawTA() {
 }
 $('taSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; taMirror = b.dataset.m === '1'; drawTA(); });
 $('taSel').addEventListener('change', (e) => { taSym = e.target.value; drawTA(); });
+$('taAll').addEventListener('change', (e) => { taAllOb = e.target.checked; drawTA(); });
 document.addEventListener('click', (e) => { const r = e.target.closest('.ta-t tr'); if (!r) return; taSym = r.dataset.sym; drawTA(); $('taChart').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 let taRW = innerWidth;
 addEventListener('resize', () => { if (Math.abs(innerWidth - taRW) > 40 && document.body.dataset.view === 'ta') { taRW = innerWidth; drawTA(); } });
