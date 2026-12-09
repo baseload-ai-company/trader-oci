@@ -24,4 +24,21 @@ for (const [e, en] of Object.entries(ENTRIES)) for (const [x, exit] of Object.en
 const ENG = { long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2]] };
 for (const [act, k] of [[0.5, 0.5], [1, 1], [1.5, 0.5], [1, 0.75]])
   CANDIDATES.push({ id: `T-engatr-a${act}-k${k}`, family: 'trail', ...ENG, exit: { ...EXITS.atr15, tp_mult: 4, trail_act: act, trail_k: k }, cooldownH: 12, desc: `L-engatr girişi; +${act}×SL sonrası stop ${k}×SL geriden izler, üst hedef 4×SL, 8 saat` });
-module.exports = { CANDIDATES, EXITS, ENTRIES };
+// Trendline lab (9 Dec, Ali: "aynı resme bakan retail ne yapar, balina ne yapar"). Fields from extra.js trendline().
+// RETAIL = trade the line the textbook way (breakout / bounce); WHALE = trade against retail's obvious stops and breakouts
+// (stop sweep beyond the line, failed breakout). Each entry × every exit profile; pick on IS (< 1 Nov), judge on OOS.
+const TL = {
+  rBrk: ['retail', { long: [['tlBrk', '==', 1]], short: [['tlBrk', '==', -1]] }, 'Retail: 1s kapanış trend çizgisini kırdı, kırılım yönünde gir'],
+  rBrkVr: ['retail', { long: [['tlBrk', '==', 1], ['vr', '>=', 1.3]], short: [['tlBrk', '==', -1], ['vr', '>=', 1.3]] }, 'Retail: hacimli (≥1,3×) çizgi kırılımı'],
+  rBrkTr: ['retail', { long: [['tlBrk', '==', 1], ['ema50', '==', 1]], short: [['tlBrk', '==', -1], ['ema50', '==', -1]] }, 'Retail: EMA50 yönünde çizgi kırılımı'],
+  rBnc: ['retail', { long: [['tlBnc', '==', 1]], short: [['tlBnc', '==', -1]] }, 'Retail: çizgiye değip geri dönen mum (destekten al, dirençten sat)'],
+  rBncTr: ['retail', { long: [['tlBnc', '==', 1], ['ema50', '==', 1]], short: [['tlBnc', '==', -1], ['ema50', '==', -1]] }, 'Retail: EMA50 yönünde çizgiden dönüş'],
+  wSwp: ['whale', { long: [['tlSwp', '==', 1]], short: [['tlSwp', '==', -1]] }, 'Balina: iğne çizginin ötesindeki stopları aldı, kapanış çizginin içinde, ters yöne gir'],
+  wSwpTr: ['whale', { long: [['tlSwp', '==', 1], ['ema50', '==', 1]], short: [['tlSwp', '==', -1], ['ema50', '==', -1]] }, 'Balina: EMA50 yönünde çizgi stop avı'],
+  wSwpVr: ['whale', { long: [['tlSwp', '==', 1], ['vr', '>=', 1.3]], short: [['tlSwp', '==', -1], ['vr', '>=', 1.3]] }, 'Balina: hacimli (≥1,3×) çizgi stop avı'],
+  wFake: ['whale', { long: [['tlFake', '==', 1]], short: [['tlFake', '==', -1]] }, 'Balina: önceki mum çizgiyi kırdı (retail girdi), bu mum geri döndü: sahte kırılımın tersine gir'],
+  wFakeTr: ['whale', { long: [['tlFake', '==', 1], ['ema50', '==', 1]], short: [['tlFake', '==', -1], ['ema50', '==', -1]] }, 'Balina: EMA50 yönünde sahte kırılım tersi'],
+};
+for (const [e, [fam, en, desc]] of Object.entries(TL)) for (const [x, exit] of Object.entries(EXITS))
+  CANDIDATES.push({ id: `TL-${e}-${x}`, family: `tl-${fam}`, long: en.long, short: en.short, exit, cooldownH: 12, desc: `${desc}; çıkış ${x}` });
+module.exports = { CANDIDATES, EXITS, ENTRIES, TL };
