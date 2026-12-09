@@ -1,5 +1,5 @@
 // Extra indicators for the strategy lab (completed 1h bars only): MACD(12,26,9), RSI(14), EMA50 side, Supertrend(10,3),
-// price action (engulfing, pin bar, 24h breakout, inside bar, liquidity sweep) and multi-timeframe 4h trend built from the same 1h bars.
+// price action (engulfing, pin bar, 24h breakout, inside bar, liquidity sweep, trendlines) and multi-timeframe 4h trend built from the same 1h bars.
 const ema = (xs, n) => { const k = 2 / (n + 1); const o = [xs[0]]; for (let i = 1; i < xs.length; i++) o.push(xs[i] * k + o[i - 1] * (1 - k)); return o; };
 const r2 = (x) => Math.round(x * 100) / 100;
 
@@ -66,6 +66,61 @@ function sweep(done) {
   };
 }
 
+// Trendlines as a chart reader draws them (retail vs whale lab, 9 Dec): swing pivots = bar high/low that is the extreme of
+// ±K bars (K = 3, pivots end before the last 2 bars so they are confirmed). Resistance = line through the last two swing
+// highs, support = line through the last two swing lows, projected to the last completed bar. A line counts only while
+// no close crossed it after its second pivot (fresh, untouched line everyone sees). tol = 0.25 × ATR14 (fraction of price).
+//   tlBrk  ±1 retail breakout: last close crossed the line (prev close inside)            → +1 above resistance, -1 below support
+//   tlBnc  ±1 retail bounce: last bar touched the line within tol, closed back on the right side in its own direction
+//   tlSwp  ±1 whale stop sweep: last wick pierced the line (stops just beyond it), close back inside → +1 at support, -1 at resistance
+//   tlFake ±1 whale fade: previous bar closed beyond the line (retail breakout), last bar closed back inside → trade the reversal
+//   tlSl   slope of the line used, % per bar (sign tells rising/falling)
+function trendline(done) {
+  const n = done.length, K = 3;
+  const h = done.map((x) => +x[2]), l = done.map((x) => +x[3]), o = done.map((x) => +x[1]), c = done.map((x) => +x[4]);
+  let tr = 0;
+  for (let i = n - 14; i < n; i++) tr += Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1])) / c[i - 1];
+  const tol = 0.25 * (tr / 14);
+  const piv = (arr, hiSide) => {
+    const out = [];
+    for (let i = K; i <= n - 3 - K; i++) {
+      let ok = true;
+      for (let j = i - K; j <= i + K && ok; j++) if (j !== i && (hiSide ? arr[j] > arr[i] : arr[j] < arr[i])) ok = false;
+      if (ok && (!out.length || i - out[out.length - 1] > K)) out.push(i);
+    }
+    return out;
+  };
+  // line through the last two pivots; valid while no close crossed it from p2+1 up to `upto` (inclusive)
+  const line = (arr, hiSide, upto) => {
+    const p = piv(arr, hiSide);
+    if (p.length < 2) return null;
+    const [a, b] = p.slice(-2), sl = (arr[b] - arr[a]) / (b - a), at = (i) => arr[b] + sl * (i - b);
+    for (let i = b + 1; i <= upto; i++) if (hiSide ? c[i] > at(i) : c[i] < at(i)) return null;
+    return { at, sl: (sl / arr[b]) * 100 };
+  };
+  const x = n - 1, out = { tlBrk: 0, tlBnc: 0, tlSwp: 0, tlFake: 0, tlSl: 0 };
+  const rA = line(h, true, x - 1), sA = line(l, false, x - 1); // untouched through the previous bar
+  const rB = line(h, true, x - 2), sB = line(l, false, x - 2); // untouched through two bars ago (for the fake-out)
+  const up = [], dn = [];
+  if (rA) {
+    const L = rA.at(x);
+    if (c[x] > L) up.push(['tlBrk', rA]);
+    else if (h[x] > L) dn.push(['tlSwp', rA]);
+    else if (h[x] >= L * (1 - tol) && c[x] < o[x]) dn.push(['tlBnc', rA]);
+  }
+  if (sA) {
+    const L = sA.at(x);
+    if (c[x] < L) dn.push(['tlBrk', sA]);
+    else if (l[x] < L) up.push(['tlSwp', sA]);
+    else if (l[x] <= L * (1 + tol) && c[x] > o[x]) up.push(['tlBnc', sA]);
+  }
+  if (rB && c[x - 1] > rB.at(x - 1) && c[x] < rB.at(x)) dn.push(['tlFake', rB]);
+  if (sB && c[x - 1] < sB.at(x - 1) && c[x] > sB.at(x)) up.push(['tlFake', sB]);
+  for (const [k, ln] of up) if (!dn.some((d) => d[0] === k)) { out[k] = 1; out.tlSl = r2(ln.sl); }
+  for (const [k, ln] of dn) if (!up.some((u) => u[0] === k)) { out[k] = -1; out.tlSl = r2(ln.sl); }
+  return out;
+}
+
 // 4h bars aggregated from the 1h bars (aligned to the latest bar); trend = 4h close vs EMA9 of 4h closes, plus 4h change.
 function mtf(done) {
   const n = done.length, k4 = [];
@@ -94,5 +149,6 @@ module.exports = function extra(done, last) {
     ...priceAction(done),
     ...mtf(done),
     ...sweep(done),
+    ...trendline(done),
   };
 };
