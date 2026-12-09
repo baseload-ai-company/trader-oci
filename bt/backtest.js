@@ -12,7 +12,7 @@ const { ALL_STRATEGIES, matches, exitFor, noiseOk } = require('../src/strategies
 const { CANDIDATES } = require('./candidates');
 const { twoLine, agg15 } = require('../src/twoline');
 const { obSig } = require('../src/ob');
-const { ob5 } = require('../src/ob5');
+const { Structure, signal: obSignal } = require('../src/structure');
 
 const [dataDir = 'bt/data', outDir = 'bt/out'] = process.argv.slice(2);
 const FEE = 0.0005, SLIP = 0.0005, NOTIONAL = 6, TOPN = 10, MINQV = 50e6, H = 3.6e6, M5 = 3e5;
@@ -39,6 +39,15 @@ for (const s of syms) {
   D[s] = { h1, m5, hIdx: new Map(h1.map((k, i) => [k[0], i])), mIdx: new Map(m5.map((k, i) => [k[0], i])) };
   const num = (k) => [k[0], +k[1], +k[2], +k[3], +k[4]];
   D[s].h1n = h1.map(num); D[s].m5n = m5.map(num);
+  // own structure / OB detector (src/structure.js) is stateful and causal: one pass over the whole 5m series, signals kept
+  // per bar index. ox = Ali's 2 + 3 OB rule, oxl = the earlier oldest-vs-newest colour rule.
+  const st = new Structure(); D[s].ox = new Map();
+  for (let i = 0; i < m5.length; i++) {
+    const b = D[s].m5n[i]; st.push(b[0], b[1], b[2], b[3], b[4]);
+    if (i < 300) continue;
+    const g = { ox: obSignal(st), oxl: obSignal(st, true), oxb: obSignal(st, false, true), oxlb: obSignal(st, true, true) };
+    if (Object.values(g).some((x) => x.d)) { const r = {}; for (const [k, x] of Object.entries(g)) Object.assign(r, { [k]: x.d, [k + 'Sl']: x.sl, [k + 'Tp']: x.tp }); D[s].ox.set(i, r); }
+  }
 }
 const live = Object.keys(D);
 console.log(`symbols with data: ${live.length}/${syms.length}`);
@@ -71,7 +80,7 @@ function snap(s, t, full = true) {
   return {
     s, px: last, mark: last, ch24, ch4h: rd((last / cl[n - 4] - 1) * 100), ch1h: rd((last / cl[n - 1] - 1) * 100),
     atr1h: rd((tr / 14) * 100), vr: rd(qv[n - 1] / avgQv), rng: rd(hi24 > lo24 ? (last - lo24) / (hi24 - lo24) : 0.5), fund: 0, qv24: qvRoll,
-    ..._test.indicators(done, last), mi, ...tl2(d, t, hi, mi), ...o5f(d, mi),
+    ..._test.indicators(done, last), mi, ...tl2(d, t, hi, mi), ...(d.ox.get(mi) || { ox: 0, oxl: 0, oxb: 0, oxlb: 0 }),
   };
 }
 
@@ -85,12 +94,6 @@ function tl2(d, t, hi, mi) {
   return { ...(r ? { lt: r.lt, opp: r.opp, r2brk: r.r2brk, r2bnc: r.r2bnc, w2swp: r.w2swp, w2fake: r.w2fake } : TL2_ZERO), ob: o.ob, obS: o.obS, obL: o.obL };
 }
 
-// Order-block 5m setup (src/ob5.js, Ali's TRUST/BERA/FIGHT charts) on every 5m scan: last 300 5m bars.
-function o5f(d, mi) {
-  if (mi < 299) return { o5: 0 };
-  const r = ob5(d.m5n.slice(mi - 299, mi + 1));
-  return r.o5 ? { o5: r.o5, o5Sl: r.o5Sl, o5Tp: r.o5Tp } : { o5: 0 };
-}
 
 function exitTrade(s, dir, entry, slPct, tpPct, holdH, mi0, t0, ex = {}) {
   const m = D[s].m5, tp = entry * (1 + (dir * tpPct) / 100);
@@ -131,11 +134,12 @@ for (let t = Math.ceil(t0 / M5) * M5; t <= tEnd; t += M5) {
       if (openUntil[k] && openUntil[k] > t) continue;
       // structural exits (order-block setup): stop/TP from the chart structure, in % from entry; 'm' = mirror (stop at the
       // pullback start, TP at the OB edge); 'r' = structural stop, TP 1.5 × stop
-      const sx = st.exit.struct, ex = !sx ? exitFor(st.exit, m.atr1h)
-        : sx === 'n' ? { sl_pct: m.o5Sl, tp_pct: m.o5Tp, max_hold_h: st.exit.max_hold_h }
-        : sx === 'm' ? { sl_pct: m.o5Tp, tp_pct: m.o5Sl, max_hold_h: st.exit.max_hold_h }
-        : sx === 'r' ? { sl_pct: m.o5Sl, tp_pct: 1.5 * m.o5Sl, max_hold_h: st.exit.max_hold_h }
-        : { sl_pct: m.o5Tp, tp_pct: 1.5 * m.o5Tp, max_hold_h: st.exit.max_hold_h };
+      const sx = st.exit.struct, f = st.exit.f || 'ox', S = m[f + 'Sl'], T = m[f + 'Tp'], mh = st.exit.max_hold_h;
+      const ex = !sx ? exitFor(st.exit, m.atr1h)
+        : sx === 'n' ? { sl_pct: S, tp_pct: T, max_hold_h: mh }
+        : sx === 'm' ? { sl_pct: T, tp_pct: S, max_hold_h: mh }
+        : sx === 'r' ? { sl_pct: S, tp_pct: 1.5 * S, max_hold_h: mh }
+        : { sl_pct: T, tp_pct: 1.5 * T, max_hold_h: mh };
       if (!noiseOk(ex, m.atr1h)) continue;
       const entry = m.mark * (1 + side * SLIP);
       const x = exitTrade(m.s, side, entry, ex.sl_pct, ex.tp_pct, ex.max_hold_h, m.mi, t, ex);

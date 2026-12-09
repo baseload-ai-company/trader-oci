@@ -61,10 +61,15 @@ for (const [f, desc] of Object.entries(OBE)) for (const [x, exit] of Object.entr
   CANDIDATES.push({ id: `OB-${f}-${x}`, family: 'ob', long: [[f, '==', 1]], short: [[f, '==', -1]], exit, cooldownH: 4, desc: `Order block · ${desc}; çıkış ${x}` },
     { id: `OBM-${f}-${x}`, family: 'obm', long: [[f, '==', -1]], short: [[f, '==', 1]], exit, cooldownH: 4, desc: `AYNA · order block · ${desc} → ters yön; çıkış ${x}` });
 }
-// Order-block 5m setup from Ali's charts (TRUST, BERA, FIGHT; src/ob5.js): structural stop/TP; mirror trades the other side
-// with its own structure (stop at the pullback start, TP at the OB edge). Also the same entry with ATR exits for comparison.
-for (const [x, exit] of Object.entries({ yapi: { struct: 'n', max_hold_h: 12 }, yapi15R: { struct: 'r', max_hold_h: 12 }, std: EXITS.std, atr15: EXITS.atr15 }))
-  CANDIDATES.push({ id: `O5-${x}`, family: 'o5', long: [['o5', '==', 1]], short: [['o5', '==', -1]], exit, cooldownH: 2, desc: `OB 5dk · kısa çizgi kırıldı, uzun trend yönüne; çıkış ${x}` });
-for (const [x, exit] of Object.entries({ yapi: { struct: 'm', max_hold_h: 12 }, yapi15R: { struct: 'mr', max_hold_h: 12 }, std: EXITS.std, atr15: EXITS.atr15 }))
-  CANDIDATES.push({ id: `O5M-${x}`, family: 'o5m', long: [['o5', '==', -1]], short: [['o5', '==', 1]], exit, cooldownH: 2, desc: `AYNA · OB 5dk · ters yön, kendi yapısı; çıkış ${x}` });
+// Order blocks on 5m (own detector, src/structure.js). OX = Ali's rule of 9 Dec: of the 5 newest OBs the 2 newest are one
+// colour (pullback) and the 3 before them the opposite colour (long trend); entry when a close breaks the short line;
+// structural stop/TP. OXL = the earlier rule (oldest vs newest shown colour). M = mirror on its own structure.
+// OXB / OXLB = case (b), Ali 9 Dec: the long line broke → the new direction, stop past the OB of the breaking move, TP at the
+// oldest of the 5 shown OBs.
+for (const [f, nm, desc] of [['ox', 'OX', '2 yeni + 3 eski zıt renk OB'], ['oxl', 'OXL', 'en eski / en yeni OB rengi'], ['oxb', 'OXB', '2+3 OB · uzun çizgi kırıldı, ters yön'], ['oxlb', 'OXLB', 'eski/yeni renk · uzun çizgi kırıldı, ters yön']]) {
+  for (const [x, exit] of Object.entries({ yapi: { struct: 'n', f, max_hold_h: 12 }, yapi15R: { struct: 'r', f, max_hold_h: 12 }, std: EXITS.std, atr15: EXITS.atr15 }))
+    CANDIDATES.push({ id: `${nm}-${x}`, family: f, long: [[f, '==', 1]], short: [[f, '==', -1]], exit, cooldownH: 2, desc: `OB 5dk · ${desc} · kısa çizgi kırıldı; çıkış ${x}` });
+  for (const [x, exit] of Object.entries({ yapi: { struct: 'm', f, max_hold_h: 12 }, yapi15R: { struct: 'mr', f, max_hold_h: 12 }, std: EXITS.std, atr15: EXITS.atr15 }))
+    CANDIDATES.push({ id: `${nm}M-${x}`, family: `${f}m`, long: [[f, '==', -1]], short: [[f, '==', 1]], exit, cooldownH: 2, desc: `AYNA · OB 5dk · ${desc} · ters yön, kendi yapısı; çıkış ${x}` });
+}
 module.exports = { CANDIDATES, EXITS, ENTRIES, TL };
