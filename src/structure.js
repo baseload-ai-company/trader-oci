@@ -1,0 +1,165 @@
+// Market structure + order blocks on 5m bars — our own detector, written from the general Smart Money Concepts ideas
+// (fractal swing points, break of structure, last opposite candle before the break). No third-party indicator code.
+//
+// Structure
+//   swing high / low = fractal: the bar's high (low) is the strict extreme of the K bars on each side (K = 5); it is known
+//   K bars later. Major swings use K = 20 (for the "Strong / Weak High / Low" lines).
+//   A close above the latest unbroken swing high = bullish break (BOS when the structure was already bullish, CHoCH when it
+//   flips); a close below the latest unbroken swing low = bearish break. Each swing can be broken once.
+// Order blocks
+//   bullish break → the last down-close candle between the swing low that started the move and the break (fallback: the
+//   lowest-low candle there); zone = that candle's low … high. Bearish break → the last up-close candle, mirrored.
+//   An OB is invalid once a close goes through its far side (bull: close < low, bear: close > high).
+//   The chart shows the 5 newest valid OBs.
+const K = 5, KM = 20, SHOW = 5;
+
+class Structure {
+  constructor() {
+    this.o = []; this.h = []; this.l = []; this.c = []; this.t = []; this.n = 0;
+    this.piv = []; // confirmed swings { i, v, d: 1 high / -1 low, k: bar where confirmed }
+    this.hiS = null; this.loS = null; // latest unbroken swing high / low
+    this.lastLo = null; this.lastHi = null; // latest swing low / high (broken or not): start of the move
+    this.bias = 0;
+    this.blocks = []; // valid OBs, newest first { d, top, bot, i, at }
+    this.breaks = []; // { k: 'BOS'|'CHoCH', d, lvl, i0, i1 }
+    this.major = { hi: null, lo: null }; // K = 20 swings
+  }
+
+  push(t, o, h, l, c) {
+    const i = this.n++;
+    this.t.push(t); this.o.push(o); this.h.push(h); this.l.push(l); this.c.push(c);
+    this._swings(i);
+    this._breaks(i);
+    this._invalidate(i);
+  }
+
+  _isPivot(j, k, hi) {
+    if (j - k < 0 || j + k >= this.n) return false;
+    const a = hi ? this.h : this.l, v = a[j];
+    for (let q = j - k; q <= j + k; q++) if (q !== j && (hi ? a[q] >= v : a[q] <= v)) return false;
+    return true;
+  }
+
+  _swings(i) {
+    const j = i - K;
+    if (this._isPivot(j, K, true)) { const p = { i: j, v: this.h[j], d: 1, k: i }; this.piv.push(p); this.hiS = p; this.lastHi = p; }
+    if (this._isPivot(j, K, false)) { const p = { i: j, v: this.l[j], d: -1, k: i }; this.piv.push(p); this.loS = p; this.lastLo = p; }
+    if (this.piv.length > 800) this.piv.splice(0, 400);
+    const m = i - KM;
+    if (this._isPivot(m, KM, true)) this.major.hi = { i: m, v: this.h[m] };
+    if (this._isPivot(m, KM, false)) this.major.lo = { i: m, v: this.l[m] };
+  }
+
+  _breaks(i) {
+    const c = this.c[i];
+    if (this.hiS && c > this.hiS.v) {
+      this._record(1, this.hiS, i);
+      this._block(1, this.lastLo ? this.lastLo.i : this.hiS.i, i);
+      this.hiS = null;
+    }
+    if (this.loS && c < this.loS.v) {
+      this._record(-1, this.loS, i);
+      this._block(-1, this.lastHi ? this.lastHi.i : this.loS.i, i);
+      this.loS = null;
+    }
+  }
+
+  _record(d, p, i) {
+    this.breaks.push({ k: this.bias === d ? 'BOS' : 'CHoCH', d, lvl: p.v, i0: p.i, i1: i });
+    if (this.breaks.length > 400) this.breaks.splice(0, 200);
+    this.bias = d;
+  }
+
+  _block(d, from, i) {
+    let pick = -1, ext = -1;
+    for (let j = i - 1; j >= Math.max(0, from); j--) {
+      if (pick < 0 && (d > 0 ? this.c[j] < this.o[j] : this.c[j] > this.o[j])) pick = j;
+      if (ext < 0 || (d > 0 ? this.l[j] < this.l[ext] : this.h[j] > this.h[ext])) ext = j;
+    }
+    const j = pick >= 0 ? pick : ext;
+    if (j < 0) return;
+    this.blocks.unshift({ d, top: this.h[j], bot: this.l[j], i: j, at: i });
+    if (this.blocks.length > 60) this.blocks.pop();
+  }
+
+  _invalidate(i) {
+    const c = this.c[i];
+    this.blocks = this.blocks.filter((b) => b.at === i || (b.d > 0 ? c >= b.bot : c <= b.top));
+  }
+
+  shown() { return this.blocks.slice(0, SHOW); }
+}
+
+// Ali's reading (9 Dec 2026): look at the 5 newest OBs. The 2 newest share one colour (the pullback), the 3 before them
+// share the opposite colour (the long trend). Anything else = no setup.
+//   Long line = through the far edges of the two newest trend-colour OBs, extended.
+//   Short line = from the extreme of the older pullback OB, the steepest line over the confirmed swing highs (bull) / lows
+//   (bear) after it that none of them crosses; frozen at the break. A break = a close through it once it has ≥ 2 swings.
+//   Signal = that break, with the close still on the trend side of the long line.
+//   Stop = past the nearest trend-colour OB on the losing side, merged with any trend OB overlapping it (fallback: long
+//   line ∓ 0.25 ATR(14)). TP = the pullback's starting extreme.
+// loose = the earlier reading (oldest shown colour vs newest colour), kept for comparison in the backtest.
+function setup(s, e, loose = false) {
+  const i = s.n - 1, ob = s.shown(), H = s.h, L = s.l, C = s.c;
+  const out = { trend: 0, pullback: false, fired: false };
+  if (i < 30) return out;
+  let T, k;
+  if (!loose) {
+    if (ob.length < 5) return out;
+    const c = ob[0].d;
+    out.pullback = ob[1].d === c && ob[2].d === -c && ob[3].d === -c && ob[4].d === -c;
+    if (!out.pullback) return out;
+    T = -c; k = 1;
+  } else {
+    if (ob.length < 2) return out;
+    T = ob[ob.length - 1].d; k = 0;
+    while (k + 1 < ob.length && ob[k + 1].d === -T) k++;
+    out.pullback = ob[0].d === -T;
+  }
+  out.trend = T;
+  const top = (o) => Math.max(o.top, o.bot), bot = (o) => Math.min(o.top, o.bot), far = (o) => (T > 0 ? bot(o) : top(o));
+  let tr = 0;
+  for (let j = i - 13; j <= i; j++) tr += Math.max(H[j] - L[j], Math.abs(H[j] - C[j - 1]), Math.abs(L[j] - C[j - 1]));
+  out.atr = tr / 14;
+  const trendOb = ob.slice(out.pullback ? k + 1 : 0).filter((o) => o.d === T).slice(0, 2).sort((a, b) => a.i - b.i);
+  if (!trendOb.length) return out;
+  const A = trendOb[0].i, va = far(trendOb[0]);
+  const ls = trendOb.length === 2 && trendOb[1].i > A ? (far(trendOb[1]) - va) / (trendOb[1].i - A) : 0;
+  out.long = { i0: A, v0: va, slope: ls };
+  const longAt = (x) => va + ls * (x - A);
+  if (!out.pullback) return out;
+  const F = ob[k], P = F.i, ext = T > 0 ? top(F) : bot(F);
+  out.tp = ext; out.P = P;
+  const sw = s.piv.filter((q) => q.d === T && q.i > P + 2 && q.i <= i);
+  let sl = null, brk = null, q = 0;
+  for (let x = P + 4; x <= i; x++) {
+    while (q < sw.length && sw[q].k <= x - 1) { const v = (sw[q].v - ext) / (sw[q].i - P); if (sl == null || (T > 0 ? v > sl : v < sl)) sl = v; q++; }
+    if (sl != null && q >= 2 && Math.sign(sl) === -T && T * (C[x] - (ext + sl * (x - P))) > 0) { brk = x; break; }
+  }
+  if (sl == null || Math.sign(sl) !== -T) return out;
+  out.brk = brk;
+  out.short = { i0: P, v0: ext, slope: sl };
+  const shortAt = (x) => ext + sl * (x - P), px = e == null ? C[i] : e;
+  const same = ob.filter((o) => o.d === T), side = same.filter((o) => (T > 0 ? top(o) < px : bot(o) > px));
+  if (side.length) {
+    const z = side.reduce((a, o) => (T > 0 ? (top(o) > top(a) ? o : a) : (bot(o) < bot(a) ? o : a)));
+    let lo = bot(z), hi = top(z), grew = true;
+    while (grew) { grew = false; for (const o of same) if (bot(o) <= hi && top(o) >= lo && (bot(o) < lo || top(o) > hi)) { lo = Math.min(lo, bot(o)); hi = Math.max(hi, top(o)); grew = true; } }
+    out.stop = (T > 0 ? lo : hi) - T * 0.0005 * px;
+  } else out.stop = longAt(i + 1) - T * 0.25 * out.atr;
+  out.fired = brk === i && T * (C[i] - longAt(i)) > 0;
+  out.dS = (T * (shortAt(i + 1) - px)) / out.atr;
+  out.dL = (T * (px - longAt(i + 1))) / out.atr;
+  return out;
+}
+
+// bt signal at the close of the last pushed bar: { d: ±1, sl, tp } in % from that close, or { d: 0 }
+function signal(s, loose = false) {
+  const o = setup(s, null, loose), e = s.c[s.n - 1];
+  if (!o.fired) return { d: 0 };
+  const T = o.trend, sl = (T * (e - o.stop) / e) * 100, tp = (T * (o.tp - e) / e) * 100;
+  if (!(sl > 0.15 && tp > 0.15 && sl <= 15)) return { d: 0 };
+  return { d: T, sl: Math.round(sl * 100) / 100, tp: Math.round(tp * 100) / 100, stop: o.stop, tpPx: o.tp };
+}
+
+module.exports = { Structure, setup, signal };

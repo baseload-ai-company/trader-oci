@@ -12,7 +12,7 @@ const { ALL_STRATEGIES, matches, exitFor, noiseOk } = require('../src/strategies
 const { CANDIDATES } = require('./candidates');
 const { twoLine, agg15 } = require('../src/twoline');
 const { obSig } = require('../src/ob');
-const { SMC, signal: lxSignal } = require('../src/smc');
+const { Structure, signal: obSignal } = require('../src/structure');
 
 const [dataDir = 'bt/data', outDir = 'bt/out'] = process.argv.slice(2);
 const FEE = 0.0005, SLIP = 0.0005, NOTIONAL = 6, TOPN = 10, MINQV = 50e6, H = 3.6e6, M5 = 3e5;
@@ -39,9 +39,15 @@ for (const s of syms) {
   D[s] = { h1, m5, hIdx: new Map(h1.map((k, i) => [k[0], i])), mIdx: new Map(m5.map((k, i) => [k[0], i])) };
   const num = (k) => [k[0], +k[1], +k[2], +k[3], +k[4]];
   D[s].h1n = h1.map(num); D[s].m5n = m5.map(num);
-  // LuxAlgo SMC port (src/smc.js) is stateful and causal: one pass over the whole 5m series, signal kept per bar index
-  const smc = new SMC(); D[s].lx = new Map();
-  for (let i = 0; i < m5.length; i++) { const b = D[s].m5n[i]; smc.step(b[0], b[1], b[2], b[3], b[4]); if (i >= 600) { const g = lxSignal(smc); if (g.lx) D[s].lx.set(i, g); } }
+  // own structure / OB detector (src/structure.js) is stateful and causal: one pass over the whole 5m series, signals kept
+  // per bar index. ox = Ali's 2 + 3 OB rule, oxl = the earlier oldest-vs-newest colour rule.
+  const st = new Structure(); D[s].ox = new Map();
+  for (let i = 0; i < m5.length; i++) {
+    const b = D[s].m5n[i]; st.push(b[0], b[1], b[2], b[3], b[4]);
+    if (i < 300) continue;
+    const a = obSignal(st), z = obSignal(st, true);
+    if (a.d || z.d) D[s].ox.set(i, { ox: a.d, oxSl: a.sl, oxTp: a.tp, oxl: z.d, oxlSl: z.sl, oxlTp: z.tp });
+  }
 }
 const live = Object.keys(D);
 console.log(`symbols with data: ${live.length}/${syms.length}`);
@@ -74,7 +80,7 @@ function snap(s, t, full = true) {
   return {
     s, px: last, mark: last, ch24, ch4h: rd((last / cl[n - 4] - 1) * 100), ch1h: rd((last / cl[n - 1] - 1) * 100),
     atr1h: rd((tr / 14) * 100), vr: rd(qv[n - 1] / avgQv), rng: rd(hi24 > lo24 ? (last - lo24) / (hi24 - lo24) : 0.5), fund: 0, qv24: qvRoll,
-    ..._test.indicators(done, last), mi, ...tl2(d, t, hi, mi), ...(d.lx.get(mi) || { lx: 0 }),
+    ..._test.indicators(done, last), mi, ...tl2(d, t, hi, mi), ...(d.ox.get(mi) || { ox: 0, oxl: 0 }),
   };
 }
 
@@ -128,11 +134,12 @@ for (let t = Math.ceil(t0 / M5) * M5; t <= tEnd; t += M5) {
       if (openUntil[k] && openUntil[k] > t) continue;
       // structural exits (order-block setup): stop/TP from the chart structure, in % from entry; 'm' = mirror (stop at the
       // pullback start, TP at the OB edge); 'r' = structural stop, TP 1.5 × stop
-      const sx = st.exit.struct, ex = !sx ? exitFor(st.exit, m.atr1h)
-        : sx === 'n' ? { sl_pct: m.lxSl, tp_pct: m.lxTp, max_hold_h: st.exit.max_hold_h }
-        : sx === 'm' ? { sl_pct: m.lxTp, tp_pct: m.lxSl, max_hold_h: st.exit.max_hold_h }
-        : sx === 'r' ? { sl_pct: m.lxSl, tp_pct: 1.5 * m.lxSl, max_hold_h: st.exit.max_hold_h }
-        : { sl_pct: m.lxTp, tp_pct: 1.5 * m.lxTp, max_hold_h: st.exit.max_hold_h };
+      const sx = st.exit.struct, f = st.exit.f || 'ox', S = m[f + 'Sl'], T = m[f + 'Tp'], mh = st.exit.max_hold_h;
+      const ex = !sx ? exitFor(st.exit, m.atr1h)
+        : sx === 'n' ? { sl_pct: S, tp_pct: T, max_hold_h: mh }
+        : sx === 'm' ? { sl_pct: T, tp_pct: S, max_hold_h: mh }
+        : sx === 'r' ? { sl_pct: S, tp_pct: 1.5 * S, max_hold_h: mh }
+        : { sl_pct: T, tp_pct: 1.5 * T, max_hold_h: mh };
       if (!noiseOk(ex, m.atr1h)) continue;
       const entry = m.mark * (1 + side * SLIP);
       const x = exitTrade(m.s, side, entry, ex.sl_pct, ex.tp_pct, ex.max_hold_h, m.mi, t, ex);

@@ -1,12 +1,13 @@
 // Teknik Analiz page (Ali, 9 Dec): order-block reading on 5m bars as in his TRUST / BERA / FIGHT TradingView charts, with
-// the LuxAlgo SMC internal order blocks ported in src/smc.js (5 shown OBs, BOS/CHoCH, Strong/Weak High/Low): the LONG line
-// through the two newest trend-colour OBs, the SHORT line from the OB that started the pullback, and a trade plan (entry = open of the 5m bar forming now, stop past the nearest trend-colour OB, TP at the
+// our own structure / order-block detector (src/structure.js: 5 newest OBs, BOS/CHoCH, major swing high/low). Setup (Ali,
+// 9 Dec): the 2 newest OBs one colour, the 3 before them the opposite colour; the LONG line through the two newest
+// trend-colour OBs, the SHORT line from the OB that started the pullback, and a trade plan (entry = open of the 5m bar forming now, stop past the nearest trend-colour OB, TP at the
 // pullback start). No pullback (latest OB same colour as the oldest) = no trade. Ranked twice: RETAIL (break of the short
 // line, trend resumes) and WHALE (retail's stops past the OB are the liquidity: sweep them / fade the fresh break).
 // Mirror = the opposite trade on its own structure (stop and TP swap places). Analysis view only: never touches the wallet
 // or the lab. Output: ta.json on gh-pages, rebuilt every 15 minutes by publish().
 const bn = require('./binance');
-const { SMC, setup } = require('./smc');
+const { Structure, setup } = require('./structure');
 
 const BARS = 300, HIST = 1000, TOPN = 14, MINQV = 50e6, KEEP = ['BTCUSDT', 'ETHUSDT'];
 const rd = (x, d = 6) => (x == null || !isFinite(x) ? null : +x.toPrecision(d));
@@ -15,11 +16,11 @@ const num = (k) => [+k[0], +k[1], +k[2], +k[3], +k[4]];
 function analyse(sym, k5, qv, ch24) {
   const all = k5.slice(0, -1).map(num), live = num(k5[k5.length - 1]);
   if (all.length < 250) return null;
-  // the SMC state runs over the whole history (1000 bars ≈ 3.5 days, ATR(200) and the 200-bar swing need it); the chart
-  // shows the last 300 bars, so every bar index below is shifted by `off`
-  const smc = new SMC();
-  for (const b of all) smc.step(b[0], b[1], b[2], b[3], b[4]);
-  const off = all.length - BARS, m5 = all.slice(off), e = live[1], v = setup(smc, e), A = v.atr, tr = v.trend;
+  // the structure runs over the whole history (1000 bars ≈ 3.5 days, so older OBs that are still valid are known); the
+  // chart shows the last 300 bars, so every bar index below is shifted by `off`
+  const st = new Structure();
+  for (const b of all) st.push(b[0], b[1], b[2], b[3], b[4]);
+  const off = all.length - BARS, m5 = all.slice(off), e = live[1], v = setup(st, e), A = v.atr, tr = v.trend;
   const prox = (dd, k) => (dd == null || dd < 0 ? 0 : Math.max(0, 1 - dd / k));
   const fix = (d, stop, tp) => (d * (e - stop) > 0.2 * A && d * (tp - e) > 0.2 * A ? [stop, tp] : [e - d * A * 1.5, e + d * A * 2.25]);
   const mk = (d, setup, score, stop, tp, extra = {}) => {
@@ -30,8 +31,8 @@ function analyse(sym, k5, qv, ch24) {
   const none = (why) => ({ dir: 0, setup: why, score: 0, m: { dir: 0, setup: why, score: 0 } });
   const tn = tr > 0 ? 'yükseliş' : 'düşüş', liq = 1 + Math.log10(Math.max(1, qv / MINQV)) * 0.5;
   let retail, whale;
-  if (!tr || !v.long) retail = whale = none('uzun trend çizgisi için yeterli OB yok');
-  else if (!v.pullback) retail = whale = none(`en eski ve en yeni OB aynı renk (${tn}): pullback yok, işlem yok`);
+  if (!v.pullback) retail = whale = none('son 5 OB: 2 yeni + 3 eski zıt renk değil, işlem yok');
+  else if (!v.long) retail = whale = none('uzun trend çizgisi için yeterli OB yok');
   else {
     // RETAIL: Ali's chart reading — the pullback ends when the short line breaks, trade the long trend
     if (v.fired) retail = mk(tr, `kısa çizgi kırıldı, ${tn} trendi devam`, 3, v.stop, v.tp);
@@ -49,10 +50,10 @@ function analyse(sym, k5, qv, ch24) {
   return {
     sym, px: rd(m5[m5.length - 1][4]), ch24: Math.round(ch24 * 100) / 100, qvM: Math.round(qv / 1e6), atr: rd((A / e) * 100, 3),
     trend: tr, pullback: !!v.pullback, fired: !!v.fired,
-    // LuxAlgo view: the 5 shown internal OBs (extended right), internal BOS/CHoCH, Strong/Weak High/Low
-    zones: smc.shown().map((z) => ({ d: z.d, i: z.i - off, top: rd(Math.max(z.top, z.bot)), bot: rd(Math.min(z.top, z.bot)) })),
-    events: smc.events.filter((x) => x.internal && x.i1 >= off).map((x) => ({ k: x.k, d: x.d, lvl: rd(x.lvl), i0: x.i0 - off, i1: x.i1 - off })),
-    hiLo: smc.trail.top == null ? null : { top: rd(smc.trail.top), ti: smc.trail.topI - off, topStrong: smc.sTrend < 0, bot: rd(smc.trail.bot), bi: smc.trail.botI - off, botStrong: smc.sTrend > 0 },
+    // the 5 newest valid OBs (extended right), BOS / CHoCH, major swing high / low
+    zones: st.shown().map((z) => ({ d: z.d, i: z.i - off, top: rd(z.top), bot: rd(z.bot) })),
+    events: st.breaks.filter((x) => x.i1 >= off).map((x) => ({ k: x.k, d: x.d, lvl: rd(x.lvl), i0: x.i0 - off, i1: x.i1 - off })),
+    hiLo: st.major.hi && st.major.lo ? { top: rd(st.major.hi.v), ti: st.major.hi.i - off, topStrong: st.bias < 0, bot: rd(st.major.lo.v), bi: st.major.lo.i - off, botStrong: st.bias > 0 } : null,
     long: v.long && { i0: v.long.i0 - off, v0: rd(v.long.v0), slope: rd(v.long.slope) },
     short: v.short && { i0: v.short.i0 - off, v0: rd(v.short.v0), slope: rd(v.short.slope) },
     retail, whale, t0: m5[0][0], tf: 3e5,
@@ -63,9 +64,9 @@ function analyse(sym, k5, qv, ch24) {
 // Backtests (66 coins, 4 Aug–30 Nov 2026, fees + slippage; pf0 = same trades without fees/slippage).
 const BT = {
   note: 'Analiz görünümü, işlem sinyali değil. Kasa ve gölge işlemleri bu sayfadan etkilenmez.',
-  retail: { id: 'LX-yapi (LuxAlgo OB 5dk, grafikteki stop/TP)', n: null, pf: null, is: null, oos: null, pf0: null },
+  retail: { id: 'OX-yapi (OB 5dk, 2+3 kuralı, grafikteki stop/TP)', n: null, pf: null, is: null, oos: null, pf0: null },
   whale: null,
-  mirror: { retail: { id: 'LXM-yapi (ayna, kendi yapısı)', n: null, pf: null, is: null, oos: null, pf0: null }, whale: null },
+  mirror: { retail: { id: 'OXM-yapi (ayna, kendi yapısı)', n: null, pf: null, is: null, oos: null, pf0: null }, whale: null },
 };
 
 async function build() {
