@@ -1,0 +1,16 @@
+name: ob5-check
+# Replays src/ob5.js on Ali's reference charts (TRUST, BERA, FIGHT, 9 Dec 2026). Run by hand once the daily archive exists.
+on: { workflow_dispatch: {} }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: |
+          mkdir -p bt/check
+          for s in TRUSTUSDT BERAUSDT FIGHTUSDT; do for d in 2026-12-08 2026-12-09; do
+            curl -sfL -o z.zip "https://data.binance.vision/data/futures/um/daily/klines/$s/5m/$s-5m-$d.zip" && unzip -p z.zip > bt/check/$s-5m-$d.csv || echo "missing $s $d"; rm -f z.zip
+          done; done
+          node bt/ob5-check.js bt/check | tee ob5-check.txt
