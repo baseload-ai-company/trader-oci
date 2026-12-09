@@ -43,4 +43,16 @@ for (const [e, [fam, en, desc]] of Object.entries(TL)) for (const [x, exit] of O
   CANDIDATES.push({ id: `TL-${e}-${x}`, family: `tl-${fam}`, long: en.long, short: en.short, exit, cooldownH: 12, desc: `${desc}; çıkış ${x}` },
     // Mirror (Ali, 9 Dec: "normali öldüyse mirror etkisini de koy"): same signal, opposite side, same exit profile.
     { id: `TLM-${e}-${x}`, family: `tlm-${fam}`, long: en.short, short: en.long, exit, cooldownH: 12, desc: `AYNA · ${desc} → ters yönde; çıkış ${x}` });
+// Two-line setups (9 Dec, Ali: long trend line on 1h + current counter line on 15m, position only when they are opposite).
+// Fields from src/twoline.js via bt/backtest.js tl2(); checked only right after a 15m close.
+const TL2 = {
+  r2brk: ['retail', 'kısa karşı çizgi uzun trend yönünde kırıldı (geri çekilme bitti)'],
+  r2bnc: ['retail', 'uzun trend çizgisine değip trend yönünde kapandı'],
+  w2swp: ['whale', 'iğne uzun trend çizgisinin ötesindeki stopları aldı, kapanış trend tarafında'],
+  w2fake: ['whale', 'kısa çizgi kırılımı geri döndü (retail tuzakta), uzun trendin tersine'],
+};
+for (const [f, [fam, desc]] of Object.entries(TL2)) for (const [x, exit] of Object.entries(EXITS)) {
+  CANDIDATES.push({ id: `T2-${f}-${x}`, family: `t2-${fam}`, long: [[f, '==', 1]], short: [[f, '==', -1]], exit, cooldownH: 4, desc: `İki çizgi · ${desc}; çıkış ${x}` },
+    { id: `T2M-${f}-${x}`, family: `t2m-${fam}`, long: [[f, '==', -1]], short: [[f, '==', 1]], exit, cooldownH: 4, desc: `AYNA · iki çizgi · ${desc} → ters yön; çıkış ${x}` });
+}
 module.exports = { CANDIDATES, EXITS, ENTRIES, TL };
