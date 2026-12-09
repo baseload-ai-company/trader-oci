@@ -2578,6 +2578,32 @@
    "desc": "Retail: 1s kapanış trend çizgisini kırdı, kırılım yönünde gir; çıkış std"
   },
   {
+   "id": "TLM-rBrk-std",
+   "family": "tlm-retail",
+   "all": {
+    "n": 1219,
+    "pf": 0.8,
+    "net": -18.843,
+    "wr": 0.3,
+    "ev": -0.0155
+   },
+   "is": {
+    "n": 986,
+    "pf": 0.83,
+    "net": -12.673,
+    "wr": 0.31,
+    "ev": -0.0129
+   },
+   "oos": {
+    "n": 233,
+    "pf": 0.72,
+    "net": -6.17,
+    "wr": 0.25,
+    "ev": -0.0265
+   },
+   "desc": "AYNA · Retail: 1s kapanış trend çizgisini kırdı, kırılım yönünde gir → ters yönde; çıkış std"
+  },
+  {
    "id": "TL-rBrk-near",
    "family": "tl-retail",
    "all": {
@@ -2602,6 +2628,32 @@
     "ev": 0.0064
    },
    "desc": "Retail: 1s kapanış trend çizgisini kırdı, kırılım yönünde gir; çıkış near"
+  },
+  {
+   "id": "TLM-rBrk-near",
+   "family": "tlm-retail",
+   "all": {
+    "n": 1219,
+    "pf": 0.79,
+    "net": -16.451,
+    "wr": 0.4,
+    "ev": -0.0135
+   },
+   "is": {
+    "n": 986,
+    "pf": 0.81,
+    "net": -11.597,
+    "wr": 0.4,
+    "ev": -0.0118
+   },
+   "oos": {
+    "n": 233,
+    "pf": 0.74,
+    "net": -4.854,
+    "wr": 0.36,
+    "ev": -0.0208
+   },
+   "desc": "AYNA · Retail: 1s kapanış trend çizgisini kırdı, kırılım yönünde gir → ters yönde; çıkış near"
   },
   {
    "id": "TL-rBrk-wide",
@@ -2630,6 +2682,32 @@
    "desc": "Retail: 1s kapanış trend çizgisini kırdı, kırılım yönünde gir; çıkış wide"
   },
   {
+   "id": "TLM-rBrk-wide",
+   "family": "tlm-retail",
+   "all": {
+    "n": 1392,
+    "pf": 0.89,
+    "net": -15.421,
+    "wr": 0.39,
+    "ev": -0.0111
+   },
+   "is": {
+    "n": 1080,
+    "pf": 0.91,
+    "net": -9.381,
+    "wr": 0.4,
+    "ev": -0.0087
+   },
+   "oos": {
+    "n": 312,
+    "pf": 0.85,
+    "net": -6.04,
+    "wr": 0.34,
+    "ev": -0.0194
+   },
+   "desc": "AYNA · Retail: 1s kapanış trend çizgisini kırdı, kırılım yönünde gir → ters yönde; çıkış wide"
+  },
+  {
    "id": "TL-rBrk-atr15",
    "family": "tl-retail",
    "all": {
@@ -2654,6 +2732,32 @@
     "ev": -0.0039
    },
    "desc": "Retail: 1s kapanış trend çizgisini kırdı, kırılım yönünde gir; çıkış atr15"
+  },
+  {
+   "id": "TLM-rBrk-atr15",
+   "family": "tlm-retail",
+   "all": {
+    "n": 1504,
+    "pf": 0.91,
+    "net": -17.126,
+    "wr": 0.44,
+    "ev": -0.0114
+   },
+   "is": {
+    "n": 1146,
+    "pf": 0.95,
+    "net": -5.823,
+    "wr": 0.45,
+    "ev": -0.0051
+   },
+   "oos": {
+    "n": 358,
+    "pf": 0.84,
+    "net": -11.303,
+    "wr": 0.42,
+    "ev": -0.0316
+   },
+   "desc": "AYNA · Retail: 1s kapanış trend çizgisini kırdı, kırılım yönünde gir → ters yönde; çıkış atr15"
   },
   {
    "id": "TL-rBrk-cap6",
@@ -2682,6 +2786,32 @@
    "desc": "Retail: 1s kapanış trend çizgisini kırdı, kırılım yönünde gir; çıkış cap6"
   },
   {
+   "id": "TLM-rBrk-cap6",
+   "family": "tlm-retail",
+   "all": {
+    "n": 1470,
+    "pf": 0.94,
+    "net": -9.324,
+    "wr": 0.45,
+    "ev": -0.0063
+   },
+   "is": {
+    "n": 1127,
+    "pf": 0.95,
+    "net": -4.6,
+    "wr": 0.46,
+    "ev": -0.0041
+   },
+   "oos": {
+    "n": 343,
+    "pf": 0.9,
+    "net": -4.725,
+    "wr": 0.41,
+    "ev": -0.0138
+   },
+   "desc": "AYNA · Retail: 1s kapanış trend çizgisini kırdı, kırılım yönünde gir → ters yönde; çıkış cap6"
+  },
+  {
    "id": "TL-rBrkVr-std",
    "family": "tl-retail",
    "all": {
@@ -2706,6 +2836,32 @@
     "ev": 0.0336
    },
    "desc": "Retail: hacimli (≥1,3×) çizgi kırılımı; çıkış std"
+  },
+  {
+   "id": "TLM-rBrkVr-std",
+   "family": "tlm-retail",
+   "all": {
+    "n": 622,
+    "pf": 0.84,
+    "net": -7.429,
+    "wr": 0.3,
+    "ev": -0.0119
+   },
+   "is": {
+    "n": 515,
+    "pf": 0.81,
+    "net": -7.354,
+    "wr": 0.29,
+    "ev": -0.0143
+   },
+   "oos": {
+    "n": 107,
+    "pf": 0.99,
+    "net": -0.075,
+    "wr": 0.33,
+    "ev": -0.0007
+   },
+   "desc": "AYNA · Retail: hacimli (≥1,3×) çizgi kırılımı → ters yönde; çıkış std"
   },
   {
    "id": "TL-rBrkVr-near",
@@ -2734,6 +2890,32 @@
    "desc": "Retail: hacimli (≥1,3×) çizgi kırılımı; çıkış near"
   },
   {
+   "id": "TLM-rBrkVr-near",
+   "family": "tlm-retail",
+   "all": {
+    "n": 622,
+    "pf": 0.81,
+    "net": -7.592,
+    "wr": 0.39,
+    "ev": -0.0122
+   },
+   "is": {
+    "n": 515,
+    "pf": 0.81,
+    "net": -6.239,
+    "wr": 0.39,
+    "ev": -0.0121
+   },
+   "oos": {
+    "n": 107,
+    "pf": 0.83,
+    "net": -1.353,
+    "wr": 0.38,
+    "ev": -0.0126
+   },
+   "desc": "AYNA · Retail: hacimli (≥1,3×) çizgi kırılımı → ters yönde; çıkış near"
+  },
+  {
    "id": "TL-rBrkVr-wide",
    "family": "tl-retail",
    "all": {
@@ -2758,6 +2940,32 @@
     "ev": -0.001
    },
    "desc": "Retail: hacimli (≥1,3×) çizgi kırılımı; çıkış wide"
+  },
+  {
+   "id": "TLM-rBrkVr-wide",
+   "family": "tlm-retail",
+   "all": {
+    "n": 703,
+    "pf": 0.89,
+    "net": -7.851,
+    "wr": 0.39,
+    "ev": -0.0112
+   },
+   "is": {
+    "n": 559,
+    "pf": 0.84,
+    "net": -8.559,
+    "wr": 0.38,
+    "ev": -0.0153
+   },
+   "oos": {
+    "n": 144,
+    "pf": 1.04,
+    "net": 0.708,
+    "wr": 0.4,
+    "ev": 0.0049
+   },
+   "desc": "AYNA · Retail: hacimli (≥1,3×) çizgi kırılımı → ters yönde; çıkış wide"
   },
   {
    "id": "TL-rBrkVr-atr15",
@@ -2786,6 +2994,32 @@
    "desc": "Retail: hacimli (≥1,3×) çizgi kırılımı; çıkış atr15"
   },
   {
+   "id": "TLM-rBrkVr-atr15",
+   "family": "tlm-retail",
+   "all": {
+    "n": 762,
+    "pf": 0.86,
+    "net": -14.917,
+    "wr": 0.43,
+    "ev": -0.0196
+   },
+   "is": {
+    "n": 592,
+    "pf": 0.85,
+    "net": -10.058,
+    "wr": 0.43,
+    "ev": -0.017
+   },
+   "oos": {
+    "n": 170,
+    "pf": 0.86,
+    "net": -4.858,
+    "wr": 0.43,
+    "ev": -0.0286
+   },
+   "desc": "AYNA · Retail: hacimli (≥1,3×) çizgi kırılımı → ters yönde; çıkış atr15"
+  },
+  {
    "id": "TL-rBrkVr-cap6",
    "family": "tl-retail",
    "all": {
@@ -2810,6 +3044,32 @@
     "ev": -0.0067
    },
    "desc": "Retail: hacimli (≥1,3×) çizgi kırılımı; çıkış cap6"
+  },
+  {
+   "id": "TLM-rBrkVr-cap6",
+   "family": "tlm-retail",
+   "all": {
+    "n": 742,
+    "pf": 0.83,
+    "net": -13.784,
+    "wr": 0.42,
+    "ev": -0.0186
+   },
+   "is": {
+    "n": 582,
+    "pf": 0.79,
+    "net": -12.121,
+    "wr": 0.42,
+    "ev": -0.0208
+   },
+   "oos": {
+    "n": 160,
+    "pf": 0.93,
+    "net": -1.664,
+    "wr": 0.43,
+    "ev": -0.0104
+   },
+   "desc": "AYNA · Retail: hacimli (≥1,3×) çizgi kırılımı → ters yönde; çıkış cap6"
   },
   {
    "id": "TL-rBrkTr-std",
@@ -2838,6 +3098,32 @@
    "desc": "Retail: EMA50 yönünde çizgi kırılımı; çıkış std"
   },
   {
+   "id": "TLM-rBrkTr-std",
+   "family": "tlm-retail",
+   "all": {
+    "n": 961,
+    "pf": 0.79,
+    "net": -15.805,
+    "wr": 0.29,
+    "ev": -0.0164
+   },
+   "is": {
+    "n": 777,
+    "pf": 0.85,
+    "net": -8.522,
+    "wr": 0.31,
+    "ev": -0.011
+   },
+   "oos": {
+    "n": 184,
+    "pf": 0.6,
+    "net": -7.282,
+    "wr": 0.21,
+    "ev": -0.0396
+   },
+   "desc": "AYNA · Retail: EMA50 yönünde çizgi kırılımı → ters yönde; çıkış std"
+  },
+  {
    "id": "TL-rBrkTr-near",
    "family": "tl-retail",
    "all": {
@@ -2862,6 +3148,32 @@
     "ev": 0.0127
    },
    "desc": "Retail: EMA50 yönünde çizgi kırılımı; çıkış near"
+  },
+  {
+   "id": "TLM-rBrkTr-near",
+   "family": "tlm-retail",
+   "all": {
+    "n": 961,
+    "pf": 0.82,
+    "net": -11.274,
+    "wr": 0.39,
+    "ev": -0.0117
+   },
+   "is": {
+    "n": 777,
+    "pf": 0.87,
+    "net": -6.27,
+    "wr": 0.41,
+    "ev": -0.0081
+   },
+   "oos": {
+    "n": 184,
+    "pf": 0.67,
+    "net": -5.004,
+    "wr": 0.34,
+    "ev": -0.0272
+   },
+   "desc": "AYNA · Retail: EMA50 yönünde çizgi kırılımı → ters yönde; çıkış near"
   },
   {
    "id": "TL-rBrkTr-wide",
@@ -2890,6 +3202,32 @@
    "desc": "Retail: EMA50 yönünde çizgi kırılımı; çıkış wide"
   },
   {
+   "id": "TLM-rBrkTr-wide",
+   "family": "tlm-retail",
+   "all": {
+    "n": 1089,
+    "pf": 0.89,
+    "net": -12.696,
+    "wr": 0.39,
+    "ev": -0.0117
+   },
+   "is": {
+    "n": 849,
+    "pf": 0.92,
+    "net": -6.71,
+    "wr": 0.4,
+    "ev": -0.0079
+   },
+   "oos": {
+    "n": 240,
+    "pf": 0.81,
+    "net": -5.986,
+    "wr": 0.32,
+    "ev": -0.0249
+   },
+   "desc": "AYNA · Retail: EMA50 yönünde çizgi kırılımı → ters yönde; çıkış wide"
+  },
+  {
    "id": "TL-rBrkTr-atr15",
    "family": "tl-retail",
    "all": {
@@ -2914,6 +3252,32 @@
     "ev": -0.013
    },
    "desc": "Retail: EMA50 yönünde çizgi kırılımı; çıkış atr15"
+  },
+  {
+   "id": "TLM-rBrkTr-atr15",
+   "family": "tlm-retail",
+   "all": {
+    "n": 1173,
+    "pf": 0.93,
+    "net": -10.423,
+    "wr": 0.44,
+    "ev": -0.0089
+   },
+   "is": {
+    "n": 897,
+    "pf": 0.98,
+    "net": -2.344,
+    "wr": 0.45,
+    "ev": -0.0026
+   },
+   "oos": {
+    "n": 276,
+    "pf": 0.84,
+    "net": -8.079,
+    "wr": 0.4,
+    "ev": -0.0293
+   },
+   "desc": "AYNA · Retail: EMA50 yönünde çizgi kırılımı → ters yönde; çıkış atr15"
   },
   {
    "id": "TL-rBrkTr-cap6",
@@ -2942,6 +3306,32 @@
    "desc": "Retail: EMA50 yönünde çizgi kırılımı; çıkış cap6"
   },
   {
+   "id": "TLM-rBrkTr-cap6",
+   "family": "tlm-retail",
+   "all": {
+    "n": 1149,
+    "pf": 0.92,
+    "net": -10.083,
+    "wr": 0.44,
+    "ev": -0.0088
+   },
+   "is": {
+    "n": 884,
+    "pf": 0.93,
+    "net": -5.858,
+    "wr": 0.45,
+    "ev": -0.0066
+   },
+   "oos": {
+    "n": 265,
+    "pf": 0.89,
+    "net": -4.225,
+    "wr": 0.4,
+    "ev": -0.0159
+   },
+   "desc": "AYNA · Retail: EMA50 yönünde çizgi kırılımı → ters yönde; çıkış cap6"
+  },
+  {
    "id": "TL-rBnc-std",
    "family": "tl-retail",
    "all": {
@@ -2966,6 +3356,32 @@
     "ev": 0.0255
    },
    "desc": "Retail: çizgiye değip geri dönen mum (destekten al, dirençten sat); çıkış std"
+  },
+  {
+   "id": "TLM-rBnc-std",
+   "family": "tlm-retail",
+   "all": {
+    "n": 513,
+    "pf": 0.71,
+    "net": -11.69,
+    "wr": 0.29,
+    "ev": -0.0228
+   },
+   "is": {
+    "n": 411,
+    "pf": 0.72,
+    "net": -8.637,
+    "wr": 0.29,
+    "ev": -0.021
+   },
+   "oos": {
+    "n": 102,
+    "pf": 0.66,
+    "net": -3.053,
+    "wr": 0.29,
+    "ev": -0.0299
+   },
+   "desc": "AYNA · Retail: çizgiye değip geri dönen mum (destekten al, dirençten sat) → ters yönde; çıkış std"
   },
   {
    "id": "TL-rBnc-near",
@@ -2994,6 +3410,32 @@
    "desc": "Retail: çizgiye değip geri dönen mum (destekten al, dirençten sat); çıkış near"
   },
   {
+   "id": "TLM-rBnc-near",
+   "family": "tlm-retail",
+   "all": {
+    "n": 513,
+    "pf": 0.7,
+    "net": -10.631,
+    "wr": 0.37,
+    "ev": -0.0207
+   },
+   "is": {
+    "n": 411,
+    "pf": 0.7,
+    "net": -8.153,
+    "wr": 0.38,
+    "ev": -0.0198
+   },
+   "oos": {
+    "n": 102,
+    "pf": 0.68,
+    "net": -2.478,
+    "wr": 0.36,
+    "ev": -0.0243
+   },
+   "desc": "AYNA · Retail: çizgiye değip geri dönen mum (destekten al, dirençten sat) → ters yönde; çıkış near"
+  },
+  {
    "id": "TL-rBnc-wide",
    "family": "tl-retail",
    "all": {
@@ -3018,6 +3460,32 @@
     "ev": -0.0013
    },
    "desc": "Retail: çizgiye değip geri dönen mum (destekten al, dirençten sat); çıkış wide"
+  },
+  {
+   "id": "TLM-rBnc-wide",
+   "family": "tlm-retail",
+   "all": {
+    "n": 595,
+    "pf": 0.92,
+    "net": -4.81,
+    "wr": 0.39,
+    "ev": -0.0081
+   },
+   "is": {
+    "n": 462,
+    "pf": 0.95,
+    "net": -2.188,
+    "wr": 0.39,
+    "ev": -0.0047
+   },
+   "oos": {
+    "n": 133,
+    "pf": 0.84,
+    "net": -2.622,
+    "wr": 0.39,
+    "ev": -0.0197
+   },
+   "desc": "AYNA · Retail: çizgiye değip geri dönen mum (destekten al, dirençten sat) → ters yönde; çıkış wide"
   },
   {
    "id": "TL-rBnc-atr15",
@@ -3046,6 +3514,32 @@
    "desc": "Retail: çizgiye değip geri dönen mum (destekten al, dirençten sat); çıkış atr15"
   },
   {
+   "id": "TLM-rBnc-atr15",
+   "family": "tlm-retail",
+   "all": {
+    "n": 649,
+    "pf": 0.88,
+    "net": -9.211,
+    "wr": 0.44,
+    "ev": -0.0142
+   },
+   "is": {
+    "n": 497,
+    "pf": 0.95,
+    "net": -2.868,
+    "wr": 0.45,
+    "ev": -0.0058
+   },
+   "oos": {
+    "n": 152,
+    "pf": 0.77,
+    "net": -6.343,
+    "wr": 0.42,
+    "ev": -0.0417
+   },
+   "desc": "AYNA · Retail: çizgiye değip geri dönen mum (destekten al, dirençten sat) → ters yönde; çıkış atr15"
+  },
+  {
    "id": "TL-rBnc-cap6",
    "family": "tl-retail",
    "all": {
@@ -3070,6 +3564,32 @@
     "ev": 0.0031
    },
    "desc": "Retail: çizgiye değip geri dönen mum (destekten al, dirençten sat); çıkış cap6"
+  },
+  {
+   "id": "TLM-rBnc-cap6",
+   "family": "tlm-retail",
+   "all": {
+    "n": 634,
+    "pf": 0.91,
+    "net": -5.632,
+    "wr": 0.44,
+    "ev": -0.0089
+   },
+   "is": {
+    "n": 489,
+    "pf": 0.93,
+    "net": -3.204,
+    "wr": 0.44,
+    "ev": -0.0066
+   },
+   "oos": {
+    "n": 145,
+    "pf": 0.87,
+    "net": -2.428,
+    "wr": 0.43,
+    "ev": -0.0167
+   },
+   "desc": "AYNA · Retail: çizgiye değip geri dönen mum (destekten al, dirençten sat) → ters yönde; çıkış cap6"
   },
   {
    "id": "TL-rBncTr-std",
@@ -3098,6 +3618,32 @@
    "desc": "Retail: EMA50 yönünde çizgiden dönüş; çıkış std"
   },
   {
+   "id": "TLM-rBncTr-std",
+   "family": "tlm-retail",
+   "all": {
+    "n": 328,
+    "pf": 0.7,
+    "net": -7.834,
+    "wr": 0.28,
+    "ev": -0.0239
+   },
+   "is": {
+    "n": 269,
+    "pf": 0.74,
+    "net": -5.331,
+    "wr": 0.29,
+    "ev": -0.0198
+   },
+   "oos": {
+    "n": 59,
+    "pf": 0.55,
+    "net": -2.503,
+    "wr": 0.22,
+    "ev": -0.0424
+   },
+   "desc": "AYNA · Retail: EMA50 yönünde çizgiden dönüş → ters yönde; çıkış std"
+  },
+  {
    "id": "TL-rBncTr-near",
    "family": "tl-retail",
    "all": {
@@ -3122,6 +3668,32 @@
     "ev": 0.0231
    },
    "desc": "Retail: EMA50 yönünde çizgiden dönüş; çıkış near"
+  },
+  {
+   "id": "TLM-rBncTr-near",
+   "family": "tlm-retail",
+   "all": {
+    "n": 328,
+    "pf": 0.77,
+    "net": -5.053,
+    "wr": 0.38,
+    "ev": -0.0154
+   },
+   "is": {
+    "n": 269,
+    "pf": 0.8,
+    "net": -3.451,
+    "wr": 0.39,
+    "ev": -0.0128
+   },
+   "oos": {
+    "n": 59,
+    "pf": 0.66,
+    "net": -1.602,
+    "wr": 0.32,
+    "ev": -0.0271
+   },
+   "desc": "AYNA · Retail: EMA50 yönünde çizgiden dönüş → ters yönde; çıkış near"
   },
   {
    "id": "TL-rBncTr-wide",
@@ -3150,6 +3722,32 @@
    "desc": "Retail: EMA50 yönünde çizgiden dönüş; çıkış wide"
   },
   {
+   "id": "TLM-rBncTr-wide",
+   "family": "tlm-retail",
+   "all": {
+    "n": 382,
+    "pf": 0.9,
+    "net": -3.878,
+    "wr": 0.38,
+    "ev": -0.0102
+   },
+   "is": {
+    "n": 297,
+    "pf": 0.98,
+    "net": -0.615,
+    "wr": 0.4,
+    "ev": -0.0021
+   },
+   "oos": {
+    "n": 85,
+    "pf": 0.7,
+    "net": -3.263,
+    "wr": 0.32,
+    "ev": -0.0384
+   },
+   "desc": "AYNA · Retail: EMA50 yönünde çizgiden dönüş → ters yönde; çıkış wide"
+  },
+  {
    "id": "TL-rBncTr-atr15",
    "family": "tl-retail",
    "all": {
@@ -3174,6 +3772,32 @@
     "ev": 0.055
    },
    "desc": "Retail: EMA50 yönünde çizgiden dönüş; çıkış atr15"
+  },
+  {
+   "id": "TLM-rBncTr-atr15",
+   "family": "tlm-retail",
+   "all": {
+    "n": 423,
+    "pf": 0.87,
+    "net": -7.43,
+    "wr": 0.43,
+    "ev": -0.0176
+   },
+   "is": {
+    "n": 325,
+    "pf": 0.99,
+    "net": -0.482,
+    "wr": 0.45,
+    "ev": -0.0015
+   },
+   "oos": {
+    "n": 98,
+    "pf": 0.66,
+    "net": -6.948,
+    "wr": 0.35,
+    "ev": -0.0709
+   },
+   "desc": "AYNA · Retail: EMA50 yönünde çizgiden dönüş → ters yönde; çıkış atr15"
   },
   {
    "id": "TL-rBncTr-cap6",
@@ -3202,6 +3826,32 @@
    "desc": "Retail: EMA50 yönünde çizgiden dönüş; çıkış cap6"
   },
   {
+   "id": "TLM-rBncTr-cap6",
+   "family": "tlm-retail",
+   "all": {
+    "n": 412,
+    "pf": 0.9,
+    "net": -4.133,
+    "wr": 0.42,
+    "ev": -0.01
+   },
+   "is": {
+    "n": 317,
+    "pf": 1.04,
+    "net": 1.106,
+    "wr": 0.45,
+    "ev": 0.0035
+   },
+   "oos": {
+    "n": 95,
+    "pf": 0.65,
+    "net": -5.239,
+    "wr": 0.35,
+    "ev": -0.0552
+   },
+   "desc": "AYNA · Retail: EMA50 yönünde çizgiden dönüş → ters yönde; çıkış cap6"
+  },
+  {
    "id": "TL-wSwp-std",
    "family": "tl-whale",
    "all": {
@@ -3226,6 +3876,32 @@
     "ev": -0.0429
    },
    "desc": "Balina: iğne çizginin ötesindeki stopları aldı, kapanış çizginin içinde, ters yöne gir; çıkış std"
+  },
+  {
+   "id": "TLM-wSwp-std",
+   "family": "tlm-whale",
+   "all": {
+    "n": 906,
+    "pf": 0.83,
+    "net": -11.878,
+    "wr": 0.31,
+    "ev": -0.0131
+   },
+   "is": {
+    "n": 742,
+    "pf": 0.79,
+    "net": -11.384,
+    "wr": 0.31,
+    "ev": -0.0153
+   },
+   "oos": {
+    "n": 164,
+    "pf": 0.96,
+    "net": -0.494,
+    "wr": 0.31,
+    "ev": -0.003
+   },
+   "desc": "AYNA · Balina: iğne çizginin ötesindeki stopları aldı, kapanış çizginin içinde, ters yöne gir → ters yönde; çıkış std"
   },
   {
    "id": "TL-wSwp-near",
@@ -3254,6 +3930,32 @@
    "desc": "Balina: iğne çizginin ötesindeki stopları aldı, kapanış çizginin içinde, ters yöne gir; çıkış near"
   },
   {
+   "id": "TLM-wSwp-near",
+   "family": "tlm-whale",
+   "all": {
+    "n": 906,
+    "pf": 0.84,
+    "net": -9.539,
+    "wr": 0.4,
+    "ev": -0.0105
+   },
+   "is": {
+    "n": 742,
+    "pf": 0.79,
+    "net": -10.103,
+    "wr": 0.4,
+    "ev": -0.0136
+   },
+   "oos": {
+    "n": 164,
+    "pf": 1.05,
+    "net": 0.564,
+    "wr": 0.43,
+    "ev": 0.0034
+   },
+   "desc": "AYNA · Balina: iğne çizginin ötesindeki stopları aldı, kapanış çizginin içinde, ters yöne gir → ters yönde; çıkış near"
+  },
+  {
    "id": "TL-wSwp-wide",
    "family": "tl-whale",
    "all": {
@@ -3278,6 +3980,32 @@
     "ev": -0.0338
    },
    "desc": "Balina: iğne çizginin ötesindeki stopları aldı, kapanış çizginin içinde, ters yöne gir; çıkış wide"
+  },
+  {
+   "id": "TLM-wSwp-wide",
+   "family": "tlm-whale",
+   "all": {
+    "n": 1039,
+    "pf": 0.93,
+    "net": -6.841,
+    "wr": 0.4,
+    "ev": -0.0066
+   },
+   "is": {
+    "n": 818,
+    "pf": 0.94,
+    "net": -4.461,
+    "wr": 0.41,
+    "ev": -0.0055
+   },
+   "oos": {
+    "n": 221,
+    "pf": 0.91,
+    "net": -2.379,
+    "wr": 0.36,
+    "ev": -0.0108
+   },
+   "desc": "AYNA · Balina: iğne çizginin ötesindeki stopları aldı, kapanış çizginin içinde, ters yöne gir → ters yönde; çıkış wide"
   },
   {
    "id": "TL-wSwp-atr15",
@@ -3306,6 +4034,32 @@
    "desc": "Balina: iğne çizginin ötesindeki stopları aldı, kapanış çizginin içinde, ters yöne gir; çıkış atr15"
   },
   {
+   "id": "TLM-wSwp-atr15",
+   "family": "tlm-whale",
+   "all": {
+    "n": 1130,
+    "pf": 0.95,
+    "net": -7.289,
+    "wr": 0.44,
+    "ev": -0.0065
+   },
+   "is": {
+    "n": 872,
+    "pf": 0.92,
+    "net": -7.213,
+    "wr": 0.45,
+    "ev": -0.0083
+   },
+   "oos": {
+    "n": 258,
+    "pf": 1,
+    "net": -0.077,
+    "wr": 0.42,
+    "ev": -0.0003
+   },
+   "desc": "AYNA · Balina: iğne çizginin ötesindeki stopları aldı, kapanış çizginin içinde, ters yöne gir → ters yönde; çıkış atr15"
+  },
+  {
    "id": "TL-wSwp-cap6",
    "family": "tl-whale",
    "all": {
@@ -3330,6 +4084,32 @@
     "ev": -0.0051
    },
    "desc": "Balina: iğne çizginin ötesindeki stopları aldı, kapanış çizginin içinde, ters yöne gir; çıkış cap6"
+  },
+  {
+   "id": "TLM-wSwp-cap6",
+   "family": "tlm-whale",
+   "all": {
+    "n": 1105,
+    "pf": 0.89,
+    "net": -12.783,
+    "wr": 0.43,
+    "ev": -0.0116
+   },
+   "is": {
+    "n": 856,
+    "pf": 0.88,
+    "net": -9.672,
+    "wr": 0.44,
+    "ev": -0.0113
+   },
+   "oos": {
+    "n": 249,
+    "pf": 0.91,
+    "net": -3.111,
+    "wr": 0.41,
+    "ev": -0.0125
+   },
+   "desc": "AYNA · Balina: iğne çizginin ötesindeki stopları aldı, kapanış çizginin içinde, ters yöne gir → ters yönde; çıkış cap6"
   },
   {
    "id": "TL-wSwpTr-std",
@@ -3358,6 +4138,32 @@
    "desc": "Balina: EMA50 yönünde çizgi stop avı; çıkış std"
   },
   {
+   "id": "TLM-wSwpTr-std",
+   "family": "tlm-whale",
+   "all": {
+    "n": 494,
+    "pf": 0.8,
+    "net": -7.645,
+    "wr": 0.31,
+    "ev": -0.0155
+   },
+   "is": {
+    "n": 411,
+    "pf": 0.85,
+    "net": -4.535,
+    "wr": 0.33,
+    "ev": -0.011
+   },
+   "oos": {
+    "n": 83,
+    "pf": 0.61,
+    "net": -3.11,
+    "wr": 0.23,
+    "ev": -0.0375
+   },
+   "desc": "AYNA · Balina: EMA50 yönünde çizgi stop avı → ters yönde; çıkış std"
+  },
+  {
    "id": "TL-wSwpTr-near",
    "family": "tl-whale",
    "all": {
@@ -3382,6 +4188,32 @@
     "ev": -0.0277
    },
    "desc": "Balina: EMA50 yönünde çizgi stop avı; çıkış near"
+  },
+  {
+   "id": "TLM-wSwpTr-near",
+   "family": "tlm-whale",
+   "all": {
+    "n": 494,
+    "pf": 0.8,
+    "net": -6.348,
+    "wr": 0.39,
+    "ev": -0.0129
+   },
+   "is": {
+    "n": 411,
+    "pf": 0.81,
+    "net": -4.932,
+    "wr": 0.4,
+    "ev": -0.012
+   },
+   "oos": {
+    "n": 83,
+    "pf": 0.79,
+    "net": -1.416,
+    "wr": 0.34,
+    "ev": -0.0171
+   },
+   "desc": "AYNA · Balina: EMA50 yönünde çizgi stop avı → ters yönde; çıkış near"
   },
   {
    "id": "TL-wSwpTr-wide",
@@ -3410,6 +4242,32 @@
    "desc": "Balina: EMA50 yönünde çizgi stop avı; çıkış wide"
   },
   {
+   "id": "TLM-wSwpTr-wide",
+   "family": "tlm-whale",
+   "all": {
+    "n": 579,
+    "pf": 0.9,
+    "net": -5.997,
+    "wr": 0.4,
+    "ev": -0.0104
+   },
+   "is": {
+    "n": 458,
+    "pf": 1.05,
+    "net": 1.953,
+    "wr": 0.44,
+    "ev": 0.0043
+   },
+   "oos": {
+    "n": 121,
+    "pf": 0.56,
+    "net": -7.949,
+    "wr": 0.26,
+    "ev": -0.0657
+   },
+   "desc": "AYNA · Balina: EMA50 yönünde çizgi stop avı → ters yönde; çıkış wide"
+  },
+  {
    "id": "TL-wSwpTr-atr15",
    "family": "tl-whale",
    "all": {
@@ -3434,6 +4292,32 @@
     "ev": -0.0097
    },
    "desc": "Balina: EMA50 yönünde çizgi stop avı; çıkış atr15"
+  },
+  {
+   "id": "TLM-wSwpTr-atr15",
+   "family": "tlm-whale",
+   "all": {
+    "n": 647,
+    "pf": 0.93,
+    "net": -5.677,
+    "wr": 0.44,
+    "ev": -0.0088
+   },
+   "is": {
+    "n": 497,
+    "pf": 1.07,
+    "net": 3.433,
+    "wr": 0.47,
+    "ev": 0.0069
+   },
+   "oos": {
+    "n": 150,
+    "pf": 0.73,
+    "net": -9.109,
+    "wr": 0.34,
+    "ev": -0.0607
+   },
+   "desc": "AYNA · Balina: EMA50 yönünde çizgi stop avı → ters yönde; çıkış atr15"
   },
   {
    "id": "TL-wSwpTr-cap6",
@@ -3462,6 +4346,32 @@
    "desc": "Balina: EMA50 yönünde çizgi stop avı; çıkış cap6"
   },
   {
+   "id": "TLM-wSwpTr-cap6",
+   "family": "tlm-whale",
+   "all": {
+    "n": 629,
+    "pf": 0.84,
+    "net": -11.588,
+    "wr": 0.43,
+    "ev": -0.0184
+   },
+   "is": {
+    "n": 485,
+    "pf": 0.95,
+    "net": -2.196,
+    "wr": 0.46,
+    "ev": -0.0045
+   },
+   "oos": {
+    "n": 144,
+    "pf": 0.64,
+    "net": -9.392,
+    "wr": 0.33,
+    "ev": -0.0652
+   },
+   "desc": "AYNA · Balina: EMA50 yönünde çizgi stop avı → ters yönde; çıkış cap6"
+  },
+  {
    "id": "TL-wSwpVr-std",
    "family": "tl-whale",
    "all": {
@@ -3486,6 +4396,32 @@
     "ev": -0.0542
    },
    "desc": "Balina: hacimli (≥1,3×) çizgi stop avı; çıkış std"
+  },
+  {
+   "id": "TLM-wSwpVr-std",
+   "family": "tlm-whale",
+   "all": {
+    "n": 405,
+    "pf": 1.11,
+    "net": 3.175,
+    "wr": 0.36,
+    "ev": 0.0078
+   },
+   "is": {
+    "n": 343,
+    "pf": 1.07,
+    "net": 1.507,
+    "wr": 0.36,
+    "ev": 0.0044
+   },
+   "oos": {
+    "n": 62,
+    "pf": 1.37,
+    "net": 1.668,
+    "wr": 0.35,
+    "ev": 0.0269
+   },
+   "desc": "AYNA · Balina: hacimli (≥1,3×) çizgi stop avı → ters yönde; çıkış std"
   },
   {
    "id": "TL-wSwpVr-near",
@@ -3514,6 +4450,32 @@
    "desc": "Balina: hacimli (≥1,3×) çizgi stop avı; çıkış near"
   },
   {
+   "id": "TLM-wSwpVr-near",
+   "family": "tlm-whale",
+   "all": {
+    "n": 405,
+    "pf": 1,
+    "net": -0.041,
+    "wr": 0.43,
+    "ev": -0.0001
+   },
+   "is": {
+    "n": 343,
+    "pf": 0.95,
+    "net": -1.106,
+    "wr": 0.43,
+    "ev": -0.0032
+   },
+   "oos": {
+    "n": 62,
+    "pf": 1.3,
+    "net": 1.065,
+    "wr": 0.45,
+    "ev": 0.0172
+   },
+   "desc": "AYNA · Balina: hacimli (≥1,3×) çizgi stop avı → ters yönde; çıkış near"
+  },
+  {
    "id": "TL-wSwpVr-wide",
    "family": "tl-whale",
    "all": {
@@ -3538,6 +4500,32 @@
     "ev": -0.0563
    },
    "desc": "Balina: hacimli (≥1,3×) çizgi stop avı; çıkış wide"
+  },
+  {
+   "id": "TLM-wSwpVr-wide",
+   "family": "tlm-whale",
+   "all": {
+    "n": 473,
+    "pf": 1.02,
+    "net": 0.995,
+    "wr": 0.43,
+    "ev": 0.0021
+   },
+   "is": {
+    "n": 381,
+    "pf": 1.06,
+    "net": 2.097,
+    "wr": 0.44,
+    "ev": 0.0055
+   },
+   "oos": {
+    "n": 92,
+    "pf": 0.91,
+    "net": -1.102,
+    "wr": 0.36,
+    "ev": -0.012
+   },
+   "desc": "AYNA · Balina: hacimli (≥1,3×) çizgi stop avı → ters yönde; çıkış wide"
   },
   {
    "id": "TL-wSwpVr-atr15",
@@ -3566,6 +4554,32 @@
    "desc": "Balina: hacimli (≥1,3×) çizgi stop avı; çıkış atr15"
   },
   {
+   "id": "TLM-wSwpVr-atr15",
+   "family": "tlm-whale",
+   "all": {
+    "n": 522,
+    "pf": 1.05,
+    "net": 2.977,
+    "wr": 0.46,
+    "ev": 0.0057
+   },
+   "is": {
+    "n": 413,
+    "pf": 1.03,
+    "net": 1.113,
+    "wr": 0.47,
+    "ev": 0.0027
+   },
+   "oos": {
+    "n": 109,
+    "pf": 1.09,
+    "net": 1.865,
+    "wr": 0.4,
+    "ev": 0.0171
+   },
+   "desc": "AYNA · Balina: hacimli (≥1,3×) çizgi stop avı → ters yönde; çıkış atr15"
+  },
+  {
    "id": "TL-wSwpVr-cap6",
    "family": "tl-whale",
    "all": {
@@ -3590,6 +4604,32 @@
     "ev": -0.0126
    },
    "desc": "Balina: hacimli (≥1,3×) çizgi stop avı; çıkış cap6"
+  },
+  {
+   "id": "TLM-wSwpVr-cap6",
+   "family": "tlm-whale",
+   "all": {
+    "n": 505,
+    "pf": 0.96,
+    "net": -1.842,
+    "wr": 0.45,
+    "ev": -0.0036
+   },
+   "is": {
+    "n": 402,
+    "pf": 0.96,
+    "net": -1.506,
+    "wr": 0.47,
+    "ev": -0.0037
+   },
+   "oos": {
+    "n": 103,
+    "pf": 0.98,
+    "net": -0.336,
+    "wr": 0.4,
+    "ev": -0.0033
+   },
+   "desc": "AYNA · Balina: hacimli (≥1,3×) çizgi stop avı → ters yönde; çıkış cap6"
   },
   {
    "id": "TL-wFake-std",
@@ -3618,6 +4658,32 @@
    "desc": "Balina: önceki mum çizgiyi kırdı (retail girdi), bu mum geri döndü: sahte kırılımın tersine gir; çıkış std"
   },
   {
+   "id": "TLM-wFake-std",
+   "family": "tlm-whale",
+   "all": {
+    "n": 382,
+    "pf": 0.82,
+    "net": -5.487,
+    "wr": 0.3,
+    "ev": -0.0144
+   },
+   "is": {
+    "n": 330,
+    "pf": 0.76,
+    "net": -6.212,
+    "wr": 0.29,
+    "ev": -0.0188
+   },
+   "oos": {
+    "n": 52,
+    "pf": 1.17,
+    "net": 0.725,
+    "wr": 0.35,
+    "ev": 0.0139
+   },
+   "desc": "AYNA · Balina: önceki mum çizgiyi kırdı (retail girdi), bu mum geri döndü: sahte kırılımın tersine gir → ters yönde; çıkış std"
+  },
+  {
    "id": "TL-wFake-near",
    "family": "tl-whale",
    "all": {
@@ -3642,6 +4708,32 @@
     "ev": -0.0246
    },
    "desc": "Balina: önceki mum çizgiyi kırdı (retail girdi), bu mum geri döndü: sahte kırılımın tersine gir; çıkış near"
+  },
+  {
+   "id": "TLM-wFake-near",
+   "family": "tlm-whale",
+   "all": {
+    "n": 382,
+    "pf": 0.76,
+    "net": -5.996,
+    "wr": 0.37,
+    "ev": -0.0157
+   },
+   "is": {
+    "n": 330,
+    "pf": 0.76,
+    "net": -5.277,
+    "wr": 0.37,
+    "ev": -0.016
+   },
+   "oos": {
+    "n": 52,
+    "pf": 0.81,
+    "net": -0.719,
+    "wr": 0.38,
+    "ev": -0.0138
+   },
+   "desc": "AYNA · Balina: önceki mum çizgiyi kırdı (retail girdi), bu mum geri döndü: sahte kırılımın tersine gir → ters yönde; çıkış near"
   },
   {
    "id": "TL-wFake-wide",
@@ -3670,6 +4762,32 @@
    "desc": "Balina: önceki mum çizgiyi kırdı (retail girdi), bu mum geri döndü: sahte kırılımın tersine gir; çıkış wide"
   },
   {
+   "id": "TLM-wFake-wide",
+   "family": "tlm-whale",
+   "all": {
+    "n": 434,
+    "pf": 0.94,
+    "net": -2.52,
+    "wr": 0.38,
+    "ev": -0.0058
+   },
+   "is": {
+    "n": 357,
+    "pf": 0.84,
+    "net": -5.651,
+    "wr": 0.38,
+    "ev": -0.0158
+   },
+   "oos": {
+    "n": 77,
+    "pf": 1.37,
+    "net": 3.131,
+    "wr": 0.43,
+    "ev": 0.0407
+   },
+   "desc": "AYNA · Balina: önceki mum çizgiyi kırdı (retail girdi), bu mum geri döndü: sahte kırılımın tersine gir → ters yönde; çıkış wide"
+  },
+  {
    "id": "TL-wFake-atr15",
    "family": "tl-whale",
    "all": {
@@ -3694,6 +4812,32 @@
     "ev": -0.1045
    },
    "desc": "Balina: önceki mum çizgiyi kırdı (retail girdi), bu mum geri döndü: sahte kırılımın tersine gir; çıkış atr15"
+  },
+  {
+   "id": "TLM-wFake-atr15",
+   "family": "tlm-whale",
+   "all": {
+    "n": 471,
+    "pf": 1.07,
+    "net": 4.014,
+    "wr": 0.44,
+    "ev": 0.0085
+   },
+   "is": {
+    "n": 378,
+    "pf": 0.94,
+    "net": -2.278,
+    "wr": 0.43,
+    "ev": -0.006
+   },
+   "oos": {
+    "n": 93,
+    "pf": 1.39,
+    "net": 6.292,
+    "wr": 0.49,
+    "ev": 0.0677
+   },
+   "desc": "AYNA · Balina: önceki mum çizgiyi kırdı (retail girdi), bu mum geri döndü: sahte kırılımın tersine gir → ters yönde; çıkış atr15"
   },
   {
    "id": "TL-wFake-cap6",
@@ -3722,6 +4866,32 @@
    "desc": "Balina: önceki mum çizgiyi kırdı (retail girdi), bu mum geri döndü: sahte kırılımın tersine gir; çıkış cap6"
   },
   {
+   "id": "TLM-wFake-cap6",
+   "family": "tlm-whale",
+   "all": {
+    "n": 464,
+    "pf": 1.07,
+    "net": 3.05,
+    "wr": 0.45,
+    "ev": 0.0066
+   },
+   "is": {
+    "n": 374,
+    "pf": 0.89,
+    "net": -3.732,
+    "wr": 0.43,
+    "ev": -0.01
+   },
+   "oos": {
+    "n": 90,
+    "pf": 1.69,
+    "net": 6.782,
+    "wr": 0.53,
+    "ev": 0.0754
+   },
+   "desc": "AYNA · Balina: önceki mum çizgiyi kırdı (retail girdi), bu mum geri döndü: sahte kırılımın tersine gir → ters yönde; çıkış cap6"
+  },
+  {
    "id": "TL-wFakeTr-std",
    "family": "tl-whale",
    "all": {
@@ -3746,6 +4916,32 @@
     "ev": 0.0043
    },
    "desc": "Balina: EMA50 yönünde sahte kırılım tersi; çıkış std"
+  },
+  {
+   "id": "TLM-wFakeTr-std",
+   "family": "tlm-whale",
+   "all": {
+    "n": 205,
+    "pf": 0.66,
+    "net": -5.438,
+    "wr": 0.28,
+    "ev": -0.0265
+   },
+   "is": {
+    "n": 181,
+    "pf": 0.63,
+    "net": -5.215,
+    "wr": 0.28,
+    "ev": -0.0288
+   },
+   "oos": {
+    "n": 24,
+    "pf": 0.89,
+    "net": -0.223,
+    "wr": 0.29,
+    "ev": -0.0093
+   },
+   "desc": "AYNA · Balina: EMA50 yönünde sahte kırılım tersi → ters yönde; çıkış std"
   },
   {
    "id": "TL-wFakeTr-near",
@@ -3774,6 +4970,32 @@
    "desc": "Balina: EMA50 yönünde sahte kırılım tersi; çıkış near"
   },
   {
+   "id": "TLM-wFakeTr-near",
+   "family": "tlm-whale",
+   "all": {
+    "n": 205,
+    "pf": 0.62,
+    "net": -5.321,
+    "wr": 0.34,
+    "ev": -0.026
+   },
+   "is": {
+    "n": 181,
+    "pf": 0.63,
+    "net": -4.568,
+    "wr": 0.34,
+    "ev": -0.0252
+   },
+   "oos": {
+    "n": 24,
+    "pf": 0.59,
+    "net": -0.752,
+    "wr": 0.33,
+    "ev": -0.0313
+   },
+   "desc": "AYNA · Balina: EMA50 yönünde sahte kırılım tersi → ters yönde; çıkış near"
+  },
+  {
    "id": "TL-wFakeTr-wide",
    "family": "tl-whale",
    "all": {
@@ -3798,6 +5020,32 @@
     "ev": 0.0102
    },
    "desc": "Balina: EMA50 yönünde sahte kırılım tersi; çıkış wide"
+  },
+  {
+   "id": "TLM-wFakeTr-wide",
+   "family": "tlm-whale",
+   "all": {
+    "n": 234,
+    "pf": 0.88,
+    "net": -2.856,
+    "wr": 0.38,
+    "ev": -0.0122
+   },
+   "is": {
+    "n": 197,
+    "pf": 0.85,
+    "net": -2.804,
+    "wr": 0.38,
+    "ev": -0.0142
+   },
+   "oos": {
+    "n": 37,
+    "pf": 0.99,
+    "net": -0.052,
+    "wr": 0.35,
+    "ev": -0.0014
+   },
+   "desc": "AYNA · Balina: EMA50 yönünde sahte kırılım tersi → ters yönde; çıkış wide"
   },
   {
    "id": "TL-wFakeTr-atr15",
@@ -3826,6 +5074,32 @@
    "desc": "Balina: EMA50 yönünde sahte kırılım tersi; çıkış atr15"
   },
   {
+   "id": "TLM-wFakeTr-atr15",
+   "family": "tlm-whale",
+   "all": {
+    "n": 255,
+    "pf": 0.94,
+    "net": -1.722,
+    "wr": 0.44,
+    "ev": -0.0068
+   },
+   "is": {
+    "n": 210,
+    "pf": 0.76,
+    "net": -5.492,
+    "wr": 0.42,
+    "ev": -0.0262
+   },
+   "oos": {
+    "n": 45,
+    "pf": 1.53,
+    "net": 3.77,
+    "wr": 0.51,
+    "ev": 0.0838
+   },
+   "desc": "AYNA · Balina: EMA50 yönünde sahte kırılım tersi → ters yönde; çıkış atr15"
+  },
+  {
    "id": "TL-wFakeTr-cap6",
    "family": "tl-whale",
    "all": {
@@ -3850,6 +5124,32 @@
     "ev": -0.046
    },
    "desc": "Balina: EMA50 yönünde sahte kırılım tersi; çıkış cap6"
+  },
+  {
+   "id": "TLM-wFakeTr-cap6",
+   "family": "tlm-whale",
+   "all": {
+    "n": 249,
+    "pf": 0.92,
+    "net": -2.058,
+    "wr": 0.42,
+    "ev": -0.0083
+   },
+   "is": {
+    "n": 206,
+    "pf": 0.8,
+    "net": -3.83,
+    "wr": 0.41,
+    "ev": -0.0186
+   },
+   "oos": {
+    "n": 43,
+    "pf": 1.35,
+    "net": 1.771,
+    "wr": 0.49,
+    "ev": 0.0412
+   },
+   "desc": "AYNA · Balina: EMA50 yönünde sahte kırılım tersi → ters yönde; çıkış cap6"
   }
  ]
 }
