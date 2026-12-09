@@ -147,7 +147,7 @@ main [data-view]:not([hidden]){animation:rise .55s cubic-bezier(.2,.8,.2,1) both
 @media(max-width:1100px){.grid2e{grid-template-columns:1fr}.tm{height:300px}}
 @media(prefers-reduced-motion:reduce){main [data-view]:not([hidden]),.hero>.card,.kpis>.card,.grid2>.card,.grid3>.card,.tm .tile,.hero .card::before,.live,#opn li{animation:none!important}}
 
-/* ---- Teknik Analiz (9 Ara): retail vs balina trend çizgileri, Normal / Mirror ---- */
+/* ---- Teknik Analiz (9 Ara): order block kurulumları, long / short listeleri, Normal / Mirror ---- */
 .ta-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:-4px 0 12px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{background:transparent;color:var(--mut);border:0;padding:7px 18px;font:600 13px Inter,sans-serif;cursor:pointer}.seg button.on{background:var(--b);color:#0b0e13}.seg button.on.m{background:var(--a)}
 .ta-warn{padding:10px 14px;border:1px solid #f5b54455;background:#f5b5440f;border-radius:10px;font-size:12.5px;line-height:1.55}
@@ -296,13 +296,13 @@ html[data-theme=light] .ta-c svg{background:#fbfcfe;border-radius:8px}
 
   <section class="card" id="sec-arsiv" data-view="arsiv"><h2>Karar arşivi</h2><div class="sub" style="margin:-4px 0 10px">Özet sayfası yalnız son 2 saati gösterir. Buradaki kayıtlar sunucuda her saat güncellenen arşivden gelir (son 3000 karar).</div><div class="fbar" id="arF"><input id="arQ" type="search" placeholder="Ara… (coin, AÇ, KAPAT, TP)"><select id="arV"><option value="">Strateji: tümü</option></select><label class="sub"><input type="checkbox" id="arA"> yalnız işlem olanlar</label><span class="fc" id="arC"></span></div><div id="arL"></div><button class="btn2" id="arM" type="button" hidden>Daha fazla göster</button></section>
   <section class="card" id="sec-ta" data-view="ta"><div class="ta-head"><h2>Teknik Analiz</h2><span class="sub">Order block · trend + pullback · 5 dk · en hareketli 14 coin + BTC, ETH</span></div>
-    <div class="ta-top"><span class="seg" id="taWhoSeg"><button data-w="retail" class="on" type="button">Retail</button><button data-w="whale" type="button">Balina</button></span><span class="seg" id="taSeg"><button data-m="0" class="on" type="button">Normal</button><button data-m="1" class="m" type="button">Mirror</button></span><select id="taSel" class="ta-sel" aria-label="Coin"></select><span class="sub" id="taInfo"></span></div>
+    <div class="ta-top"><span class="seg" id="taSeg"><button data-m="0" class="on" type="button">Normal</button><button data-m="1" class="m" type="button">Mirror</button></span><select id="taSel" class="ta-sel" aria-label="Coin"></select><span class="sub" id="taInfo"></span></div>
     <div class="ta-plan" id="taPlan"></div>
     <div class="ta-kpi" id="taKpi"></div>
     <div class="ta-chart" id="taChart"></div>
     <div class="ta-leg sub"><span><i style="background:#2962ff40"></i>yükseliş OB</span><span><i style="background:#f2364540"></i>düşüş OB</span><span><i style="background:var(--tx);height:2px"></i>uzun çizgi: trend rengindeki son iki OB · kısa çizgi: pullback'i başlatan OB'den</span><span><i style="border-top:1px dashed #089981;height:0"></i>BOS / CHoCH</span><span><i style="background:#08998166"></i>TP</span><span><i style="background:#f2364566"></i>stop</span></div>
     <div class="ta-warn raw" id="taWarn" style="margin-top:12px"></div>
-    <div class="ta-cols" style="margin-top:14px"><div class="ta-col"><h3 id="taLh">Retail sırası</h3><div class="sub">(a) Kısa çizgi kırılınca uzun trend yönüne; stop en yakın trend renkli OB'nin ötesinde, TP pullback'in başladığı OB'de. (b) Uzun çizgi kırıldıysa ters yöne.</div><div class="scroll" id="taL"></div></div><div class="ta-col"><h3 id="taRh">Balina sırası</h3><div class="sub">Retail stopları OB'nin hemen ötesinde birikir: balina önce onları süpürür ya da taze kırılımı satar. Hacmi büyük coin öne çıkar.</div><div class="scroll" id="taR"></div></div></div>
+    <div class="ta-cols" style="margin-top:14px"><div class="ta-col"><h3><span class="ta-d L">LONG</span> kurulumlar</h3><div class="sub">En güçlü üstte. Sağdaki short'larla birlikte doğal hedge kurulabilir.</div><div class="scroll" id="taL"></div></div><div class="ta-col"><h3><span class="ta-d S">SHORT</span> kurulumlar</h3><div class="sub">En güçlü üstte. Puan: kırılım şimdi = 3, yaklaşan kırılım 0–2, eski kırılım zamanla düşer.</div><div class="scroll" id="taR"></div></div></div>
     <div class="ta-disc">Kural: son 5 order block'tan en yeni 2'si bir renk (pullback), önceki 3'ü zıt renk (uzun trend) olmalı. (a) Uzun çizgi sağlamsa kısa çizgi kırılınca uzun trend yönüne işlem. (b) Uzun çizgi kırıldıysa ters yöne işlem: stop kırılımı yapan OB'nin ötesinde, hedef 5 OB'nin ilki. Bu sayfa bir analiz görünümüdür, yatırım tavsiyesi değildir. Veriler Binance USDT-M vadeli 5 dakikalık mumlardan 15 dakikada bir yenilenir.</div>
   </section>
 </main>
@@ -942,7 +942,7 @@ $('arM').addEventListener('click', () => { archN += 200; drawArchive(); });
 
 
 // ---------- Teknik Analiz: ta.json (sunucu 15 dakikada bir yazar). Tek büyük grafik (TradingView düzeni), coin açılır menüden ----------
-let TA = null, taAt = 0, taMirror = false, taWho = 'retail', taSym = null;
+let TA = null, taAt = 0, taMirror = false, taSym = null;
 async function loadTA() {
   if (TA && Date.now() - taAt < 5 * 60000) return drawTA();
   $('taChart').innerHTML = '<div class="sub" style="padding:20px">yükleniyor…</div>';
@@ -954,9 +954,10 @@ async function loadTA() {
   drawTA();
 }
 const taFmt = (x) => x == null ? '–' : x >= 100 ? x.toFixed(2) : x >= 1 ? x.toFixed(4) : x >= 0.01 ? x.toFixed(5) : x.toPrecision(4);
-const taPick = (c, who) => { const p = c[who]; return taMirror && p.m ? p.m : p; };
-const taRank = (who) => TA.coins.map((c) => ({ c, p: taPick(c, who) })).sort((a, b) => b.p.score - a.p.score);
-function taChartSvg(c, pk, who) {
+// one plan per coin; longs (left) and shorts (right) ranked by score — Mirror flips each plan, so the sides swap
+const taPick = (c) => { const p = c.plan || { dir: 0, setup: '', score: 0 }; return taMirror && p.m ? p.m : p; };
+const taRank = (dir) => TA.coins.map((c) => ({ c, p: taPick(c) })).filter((x) => (dir ? x.p.dir === dir : x.p.dir)).sort((a, b) => b.p.score - a.p.score);
+function taChartSvg(c, pk) {
   // TradingView-like: 5m candles, OB zones (blue = bullish, red = bearish) until mitigated, long line through the oldest
   // trend-colour OBs, short line from the OB that started the pullback, position box (green = TP, red = stop) from the bar
   // forming now, price axis on the right, Istanbul time below.
@@ -1025,31 +1026,30 @@ function taChartSvg(c, pk, who) {
 }
 function drawTA() {
   if (!TA) return;
-  const bt = TA.bt || {}, m = bt.mirror || {};
-  const f = (x) => x && x.n == null ? `${x.id}: test sürüyor` : x ? `${x.id}: n ${x.n}, PF ${x.pf} (train ${x.is}, OOS ${x.oos})${x.pf0 != null ? `, ücretsiz PF ${x.pf0}` : ''}` : '–';
-  $('taWarn').innerHTML = `<b>${taMirror ? 'Mirror' : 'Normal'}:</b> ${esc(bt.note || '')} Backtest (ücret+kayma dahil, 66 coin, Ağu–Kas): ${esc(f(taMirror ? m.retail : bt.retail))}.`;
-  const rows = taRank(taWho);
-  if (!taSym || !TA.coins.some((c) => c.sym === taSym)) taSym = rows[0] && rows[0].c.sym;
-  $('taSel').innerHTML = rows.map(({ c, p }, i) => `<option value="${esc(c.sym)}"${c.sym === taSym ? ' selected' : ''}>${i + 1}. ${esc(c.sym.replace('USDT', ''))} · ${p.dir > 0 ? 'LONG' : p.dir < 0 ? 'SHORT' : '—'} · ${p.score.toFixed(2)}</option>`).join('');
-  const c = TA.coins.find((x) => x.sym === taSym), p = taPick(c, taWho);
+  const bt = TA.bt || {}, m = (taMirror ? bt.mirror : bt) || {};
+  const f = (x) => x ? `${x.id}: n ${x.n}, PF ${x.pf} (train ${x.is}, OOS ${x.oos})` : '–';
+  $('taWarn').innerHTML = `<b>${taMirror ? 'Mirror' : 'Normal'}:</b> ${esc(bt.note || '')} Backtest (ücret+kayma dahil, 66 coin, Ağu–Kas): ${esc(f(m.a))} · ${esc(f(m.b))}.`;
+  const rows = [...taRank(1), ...taRank(-1)];
+  if (!taSym || !rows.some((r) => r.c.sym === taSym)) taSym = rows.length ? rows[0].c.sym : TA.coins[0] && TA.coins[0].sym;
+  const opt = (arr, lab) => arr.length ? `<optgroup label="${lab}">${arr.map(({ c, p }, i) => `<option value="${esc(c.sym)}"${c.sym === taSym ? ' selected' : ''}>${i + 1}. ${esc(c.sym.replace('USDT', ''))} · ${p.score.toFixed(2)}</option>`).join('')}</optgroup>` : '';
+  $('taSel').innerHTML = opt(taRank(1), 'LONG') + opt(taRank(-1), 'SHORT') + (rows.length ? '' : TA.coins.map((c) => `<option value="${esc(c.sym)}">${esc(c.sym.replace('USDT', ''))} · kurulum yok</option>`).join(''));
+  const c = TA.coins.find((x) => x.sym === taSym); if (!c) return;
+  const p = taPick(c);
   const d = p.dir > 0 ? ['L', 'LONG'] : p.dir < 0 ? ['S', 'SHORT'] : ['N', 'İŞLEM YOK'];
   const rr = p.dir && p.stop != null ? Math.abs(p.tp - p.entry) / Math.abs(p.entry - p.stop) : null;
   $('taPlan').innerHTML = `<span class="ta-sym">${esc(c.sym.replace('USDT', ''))}</span><span class="ta-d ${d[0]}">${d[1]}</span><span class="raw">${esc(p.setup)}</span><span class="ta-sc">tercih <b>${p.score.toFixed(2)}</b> · 24s ${c.ch24 > 0 ? '+' : ''}${c.ch24}%</span>`;
   const pct = (v) => { const x = ((v - p.entry) / p.entry) * 100; return `${x > 0 ? '+' : ''}${x.toFixed(2)}%`; };
   const hhmm = new Date(c.liveT).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
   $('taKpi').innerHTML = p.dir ? `<div><small>Giriş · ${hhmm} açılışı</small><b>${taFmt(p.entry)}</b></div><div><small>Stop</small><b class="r">${taFmt(p.stop)}</b> <span class="sub">${pct(p.stop)}</span></div><div><small>Hedef (TP)</small><b class="g">${taFmt(p.tp)}</b> <span class="sub">${pct(p.tp)}</span></div><div><small>Risk / ödül</small><b>${rr.toFixed(2)}</b></div>${p.hunt != null ? `<div><small>Stop avı seviyesi</small><b>${taFmt(p.hunt)}</b></div>` : ''}` : '';
-  $('taChart').innerHTML = taChartSvg(c, p, taWho);
-  $('taInfo').textContent = `${TA.coins.length} coin · 5 dk mum · güncellendi ${tsi(Date.parse(TA.generated_utc))} TSİ`;
-  const list = (who) => taRank(who).map(({ c: x, p: q }, i) => `<tr data-sym="${esc(x.sym)}" data-who="${who}" class="${x.sym === taSym && who === taWho ? 'on' : ''}"><td class="mono">${i + 1}</td><td><b>${esc(x.sym.replace('USDT', ''))}</b></td><td><span class="ta-d ${q.dir > 0 ? 'L' : q.dir < 0 ? 'S' : 'N'}">${q.dir > 0 ? 'LONG' : q.dir < 0 ? 'SHORT' : '—'}</span></td><td class="raw">${esc(q.setup)}</td><td class="mono">${q.score.toFixed(2)}</td></tr>`).join('');
-  $('taL').innerHTML = `<table class="ta-t">${list('retail')}</table>`; $('taR').innerHTML = `<table class="ta-t">${list('whale')}</table>`;
-  $('taLh').textContent = taMirror ? 'Retail · ayna' : 'Retail sırası'; $('taRh').textContent = taMirror ? 'Balina · ayna' : 'Balina sırası';
+  $('taChart').innerHTML = taChartSvg(c, p);
+  $('taInfo').textContent = `${TA.scanned || TA.coins.length} coin tarandı · ${rows.length} kurulum · 5 dk mum · güncellendi ${tsi(Date.parse(TA.generated_utc))} TSİ`;
+  const list = (dir) => { const r = taRank(dir); return r.length ? `<table class="ta-t">${r.map(({ c: x, p: q }, i) => `<tr data-sym="${esc(x.sym)}" class="${x.sym === taSym ? 'on' : ''}"><td class="mono">${i + 1}</td><td><b>${esc(x.sym.replace('USDT', ''))}</b></td><td class="raw">${esc(q.setup)}</td><td class="mono">${q.score.toFixed(2)}</td></tr>`).join('')}</table>` : '<div class="sub" style="padding:8px 0">Şu an bu yönde kuruluma uyan coin yok.</div>'; };
+  $('taL').innerHTML = list(1); $('taR').innerHTML = list(-1);
   $('taSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.m === '1') === taMirror));
-  $('taWhoSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.w === taWho));
 }
 $('taSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; taMirror = b.dataset.m === '1'; drawTA(); });
-$('taWhoSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; taWho = b.dataset.w; taSym = null; drawTA(); });
 $('taSel').addEventListener('change', (e) => { taSym = e.target.value; drawTA(); });
-document.addEventListener('click', (e) => { const r = e.target.closest('.ta-t tr'); if (!r) return; taWho = r.dataset.who; taSym = r.dataset.sym; drawTA(); $('taChart').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+document.addEventListener('click', (e) => { const r = e.target.closest('.ta-t tr'); if (!r) return; taSym = r.dataset.sym; drawTA(); $('taChart').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 let taRW = innerWidth;
 addEventListener('resize', () => { if (Math.abs(innerWidth - taRW) > 40 && document.body.dataset.view === 'ta') { taRW = innerWidth; drawTA(); } });
 // dark / light theme (saved in the browser)
