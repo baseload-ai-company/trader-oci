@@ -264,6 +264,14 @@ async function publish() {
       msg += ` · arşiv (${Math.round(buf.length / 1024)} KB)`;
     } catch (e) { msg += ` · arşiv hatası: ${e.message}`; }
   }
+  if (new Date().getUTCMinutes() % 15 < 5 || !db.read('ta-ok.json', null)) { // every 15 min (new 15m bar): Teknik Analiz page
+    try {
+      const buf = Buffer.from(JSON.stringify(await require('./ta').build()));
+      await putFile(token, 'ta.json', buf, `ta ${data.generated_utc}`);
+      db.write('ta-ok.json', data.generated_utc);
+      msg += ` · ta (${Math.round(buf.length / 1024)} KB)`;
+    } catch (e) { msg += ` · ta hatası: ${e.message}`; }
+  }
   msg += assets;
   if ((new Date().getUTCHours() === 0 && new Date().getUTCMinutes() < 5) || process.argv.includes('--squash')) msg += ' · ' + (await squash(token));
   return msg;

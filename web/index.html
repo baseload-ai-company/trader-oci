@@ -145,6 +145,19 @@ main [data-view]:not([hidden]){animation:rise .55s cubic-bezier(.2,.8,.2,1) both
 #opn{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:13px;line-height:1.6}#opn ul{margin:6px 0 0;padding-left:18px}#opn li{margin:3px 0;animation:rise .45s both}#opn .op-h{font-weight:600}
 @media(max-width:1100px){.grid2e{grid-template-columns:1fr}.tm{height:300px}}
 @media(prefers-reduced-motion:reduce){main [data-view]:not([hidden]),.hero>.card,.kpis>.card,.grid2>.card,.grid3>.card,.tm .tile,.hero .card::before,.live,#opn li{animation:none!important}}
+
+/* ---- Teknik Analiz (9 Ara): retail vs balina trend çizgileri, Normal / Mirror ---- */
+.ta-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:-4px 0 12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{background:transparent;color:var(--mut);border:0;padding:7px 18px;font:600 13px Inter,sans-serif;cursor:pointer}.seg button.on{background:var(--b);color:#0b0e13}.seg button.on.m{background:var(--a)}
+.ta-warn{padding:10px 14px;border:1px solid #f5b54455;background:#f5b5440f;border-radius:10px;font-size:12.5px;line-height:1.55}
+.ta-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:1100px){.ta-cols{grid-template-columns:1fr}}
+.ta-col h3{margin:0 0 4px;font-size:15px}.ta-col .sub{margin-bottom:10px}
+.ta-c{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:10px 12px;margin-bottom:10px;animation:rise .5s both}
+.ta-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.ta-rk{font:600 18px 'JetBrains Mono',monospace;color:var(--mut);min-width:28px}.ta-sym{font-weight:600;font-size:15px}
+.ta-d{font:600 11px Inter,sans-serif;padding:2px 9px;border-radius:99px}.ta-d.L{background:#2fd18b22;color:var(--g)}.ta-d.S{background:#ff5d6c22;color:var(--r)}.ta-d.N{background:#8b93a722;color:var(--mut)}
+.ta-sc{margin-left:auto;font:500 12px 'JetBrains Mono',monospace;color:var(--mut)}.ta-sc b{color:var(--tx)}
+.ta-s{font-size:12.5px;margin:3px 0 4px}.ta-lv{font:12px 'JetBrains Mono',monospace;color:var(--mut)}
+.ta-c svg{display:block;width:100%;height:170px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -163,7 +176,7 @@ main [data-view]:not([hidden]){animation:rise .55s cubic-bezier(.2,.8,.2,1) both
 </div>
 <nav class="rail" id="rail" aria-label="Bölümler">
   <div class="brand"><div class="name"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#171d2a"/><line x1="8" x2="8" y1="6" y2="19" stroke="#ff5d6c" stroke-width="1.6"/><rect x="5.5" y="9" width="5" height="7" rx="1" fill="#ff5d6c"/><line x1="18" x2="18" y1="4" y2="20" stroke="#2fd18b" stroke-width="1.6"/><rect x="15.5" y="7" width="5" height="10" rx="1" fill="#2fd18b"/></svg>Claude Trader</div><div class="role">Binance USDT-M · intraday forward test</div></div>
-  <div class="nav"><a href="#ozet" data-go="ozet"><span class="bar"></span>Özet</a><a href="#grafik" data-go="grafik"><span class="bar"></span>Grafikler</a><a href="#acik" data-go="acik"><span class="bar"></span>Açık pozisyonlar</a><a href="#yon" data-go="yon"><span class="bar"></span>Yön bazında performans</a><a href="#coin" data-go="coin"><span class="bar"></span>Coin performansı</a><a href="#gecmis" data-go="gecmis"><span class="bar"></span>İşlem geçmişi</a><a href="#pas" data-go="pas"><span class="bar"></span>Pas geçilenler</a><a href="#strateji" data-go="strateji"><span class="bar"></span>Strateji sürümleri</a><a href="#arsiv" data-go="arsiv"><span class="bar"></span>Arşiv</a></div>
+  <div class="nav"><a href="#ozet" data-go="ozet"><span class="bar"></span>Özet</a><a href="#grafik" data-go="grafik"><span class="bar"></span>Grafikler</a><a href="#acik" data-go="acik"><span class="bar"></span>Açık pozisyonlar</a><a href="#yon" data-go="yon"><span class="bar"></span>Yön bazında performans</a><a href="#coin" data-go="coin"><span class="bar"></span>Coin performansı</a><a href="#gecmis" data-go="gecmis"><span class="bar"></span>İşlem geçmişi</a><a href="#pas" data-go="pas"><span class="bar"></span>Pas geçilenler</a><a href="#strateji" data-go="strateji"><span class="bar"></span>Strateji sürümleri</a><a href="#arsiv" data-go="arsiv"><span class="bar"></span>Arşiv</a><a href="#ta" data-go="ta"><span class="bar"></span>Teknik Analiz</a></div>
   <div class="rail-foot">
     <div class="author raw"><div class="nm">Ali Bingül</div><div class="row"><a class="ab" href="https://alibingul-dev.github.io" target="_blank" rel="noopener">About the author</a><a class="ic" href="https://www.linkedin.com/in/ali-bing%C3%BCl-b0666a30" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a><a class="ic" href="https://github.com/alibingul-dev" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3"/></svg></a></div></div>
     <span class="lang"><button data-l="tr">TR</button><button data-l="en">EN</button></span>
@@ -255,6 +268,11 @@ main [data-view]:not([hidden]){animation:rise .55s cubic-bezier(.2,.8,.2,1) both
   <section class="card" id="sec-denenen" data-view="strateji"><h2>Denenen stratejiler</h2><div class="sub" style="margin:-4px 0 10px">Laboratuvarda denenen her strateji: gölge işlemlerin PnL (USDT), BSR (kazanan işlem oranı) ve WSR (kazançların toplam mutlak PnL içindeki payı). Ölçüt: WSR &gt; BSR.</div><div class="scroll"><table id="tTried"></table></div></section>
 
   <section class="card" id="sec-arsiv" data-view="arsiv"><h2>Karar arşivi</h2><div class="sub" style="margin:-4px 0 10px">Özet sayfası yalnız son 2 saati gösterir. Buradaki kayıtlar sunucuda her saat güncellenen arşivden gelir (son 3000 karar).</div><div class="fbar" id="arF"><input id="arQ" type="search" placeholder="Ara… (coin, AÇ, KAPAT, TP)"><select id="arV"><option value="">Strateji: tümü</option></select><label class="sub"><input type="checkbox" id="arA"> yalnız işlem olanlar</label><span class="fc" id="arC"></span></div><div id="arL"></div><button class="btn2" id="arM" type="button" hidden>Daha fazla göster</button></section>
+  <section class="card" id="sec-ta" data-view="ta"><h2>Teknik Analiz · trend çizgileri · 15 dk</h2>
+    <div class="ta-top"><span class="seg" id="taSeg"><button data-m="0" class="on" type="button">Normal</button><button data-m="1" class="m" type="button">Mirror</button></span><span class="sub" id="taInfo"></span></div>
+    <div class="ta-warn raw" id="taWarn"></div>
+    <div class="ta-cols" style="margin-top:14px"><div class="ta-col"><h3 id="taLh">Retail trader</h3><div class="sub" id="taLs"></div><div id="taL"></div></div><div class="ta-col"><h3 id="taRh">Balina</h3><div class="sub" id="taRs"></div><div id="taR"></div></div></div>
+  </section>
 </main>
 </div>
 </div>
@@ -890,6 +908,72 @@ function drawArchive() {
 ['input', 'change'].forEach((ev) => { $('arQ').addEventListener(ev, () => { archN = 100; drawArchive(); }); $('arV').addEventListener(ev, () => { archN = 100; drawArchive(); }); $('arA').addEventListener(ev, () => { archN = 100; drawArchive(); }); });
 $('arM').addEventListener('click', () => { archN += 200; drawArchive(); });
 
+
+// ---------- Teknik Analiz: ta.json (sunucu 15 dakikada bir yazar). Solda retail, sağda balina; her biri kendi tercih sırasıyla ----------
+let TA = null, taAt = 0, taMirror = false;
+async function loadTA() {
+  if (TA && Date.now() - taAt < 5 * 60000) return drawTA();
+  $('taL').innerHTML = $('taR').innerHTML = '<div class="sub">yükleniyor…</div>';
+  try {
+    const r = await fetch(window.DATA_URL.replace(/data\.json(\?.*)?$/, 'ta.json'), { cache: 'no-store' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    TA = await r.json(); taAt = Date.now();
+  } catch (e) { $('taL').innerHTML = $('taR').innerHTML = `<div class="sub">ta.json alınamadı (${esc(e.message)}); sunucu ilk 15 dakikalık turda yazar.</div>`; return; }
+  drawTA();
+}
+const taFmt = (x) => x == null ? '–' : x >= 100 ? x.toFixed(2) : x >= 1 ? x.toFixed(4) : x.toPrecision(4);
+function taSvg(c, pk, who) {
+  const W = 600, Hh = 170, P = 4, n = c.bars.length, ext = 6, cw = (W - 2 * P) / (n + ext);
+  const L = c.lines, at = (z, i) => z.va + (z.vb - z.va) * (i - z.a) / (z.b - z.a);
+  let lo = Math.min(...c.bars.map((b) => b[2])), hi = Math.max(...c.bars.map((b) => b[1]));
+  const extra = [pk.entry, pk.stop, pk.hunt].filter((x) => x != null);
+  for (const z of [L.res, L.sup]) if (z) extra.push(at(z, n - 1 + ext));
+  const span0 = hi - lo; for (const x of extra) if (x > lo - span0 * 0.5 && x < hi + span0 * 0.5) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+  const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+  const y = (v) => (Hh - P) - ((v - lo) / (hi - lo)) * (Hh - 2 * P), X = (i) => P + (i + 0.5) * cw;
+  let g = '';
+  c.bars.forEach((b, i) => { const up = b[3] >= b[0], col = up ? '#2fd18b' : '#ff5d6c'; g += `<line x1="${X(i)}" x2="${X(i)}" y1="${y(b[1])}" y2="${y(b[2])}" stroke="${col}" stroke-width="1"/><rect x="${X(i) - cw * 0.35}" y="${Math.min(y(b[0]), y(b[3]))}" width="${cw * 0.7}" height="${Math.max(1, Math.abs(y(b[0]) - y(b[3])))}" fill="${col}"/>`; });
+  for (const [z, col, nm] of [[L.res, '#ff8a5c', 'res'], [L.sup, '#5aa9ff', 'sup']]) if (z) {
+    const w = pk.line === nm ? 2.2 : 1.2, op = pk.line === nm ? 1 : 0.55;
+    g += `<line x1="${X(z.a)}" x2="${X(n - 1 + ext)}" y1="${y(z.va)}" y2="${y(at(z, n - 1 + ext))}" stroke="${col}" stroke-width="${w}" opacity="${op}"/><circle cx="${X(z.a)}" cy="${y(z.va)}" r="3" fill="${col}" opacity="${op}"/><circle cx="${X(z.b)}" cy="${y(z.vb)}" r="3" fill="${col}" opacity="${op}"/>`;
+  }
+  if (pk.hunt != null && who === 'whale') g += `<rect x="${X(n - 12)}" width="${X(n - 1 + ext) - X(n - 12)}" y="${Math.min(y(pk.hunt), y(pk.stop ?? pk.hunt)) - 2}" height="${Math.abs(y(pk.hunt) - y(pk.stop ?? pk.hunt)) + 4}" fill="#f5b544" opacity=".13"/>`;
+  const hl = (v, col, t) => v == null ? '' : `<line x1="${X(n - 12)}" x2="${X(n - 1 + ext)}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-dasharray="4 3" stroke-width="1.3"/><text x="${X(n - 1 + ext) - 2}" y="${y(v) - 3}" fill="${col}" font-size="10" text-anchor="end" font-family="JetBrains Mono,monospace">${t}</text>`;
+  g += hl(pk.entry, '#e6e9ef', 'giriş') + hl(pk.stop, '#f5b544', 'stop');
+  return `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="${esc(c.sym)} 15 dk grafik">${g}</svg>`;
+}
+function taPick(c, who) {
+  const p = c[who];
+  if (!taMirror || !p.dir) return p;
+  // Mirror: same setup and ranking, opposite side; stop the same distance on the other side of the entry.
+  return { ...p, dir: -p.dir, setup: `AYNA · ${p.setup}`, stop: p.entry != null && p.stop != null ? p.entry - (p.stop - p.entry) : p.stop, hunt: null };
+}
+function taCol(who) {
+  const rows = TA.coins.map((c) => ({ c, p: taPick(c, who) })).sort((a, b) => b.p.score - a.p.score);
+  return rows.map(({ c, p }, i) => {
+    const d = p.dir > 0 ? ['L', 'LONG'] : p.dir < 0 ? ['S', 'SHORT'] : ['N', 'İLGİLENMİYOR'];
+    return `<div class="ta-c" style="animation-delay:${Math.min(i, 12) * 0.04}s"><div class="ta-h"><span class="ta-rk">${i + 1}</span><span class="ta-sym">${esc(c.sym.replace('USDT', ''))}</span><span class="ta-d ${d[0]}">${d[1]}</span><span class="sub mono">${taFmt(c.px)} · 24s ${c.ch24 > 0 ? '+' : ''}${c.ch24}%</span><span class="ta-sc">tercih <b>${p.score.toFixed(2)}</b></span></div>`
+      + `<div class="ta-s raw">${esc(p.setup)}</div>`
+      + (p.dir ? `<div class="ta-lv raw">giriş ${taFmt(p.entry)} · stop ${taFmt(p.stop)}${p.hunt != null ? ` · stop avı bölgesi ${taFmt(p.hunt)}` : ''} · ATR15dk %${c.atr} · dokunuş ${p.line && c.lines[p.line] ? c.lines[p.line].touches : '–'}</div>` : '')
+      + taSvg(c, p, who) + '</div>';
+  }).join('');
+}
+function drawTA() {
+  if (!TA) return;
+  const bt = TA.bt || {}, m = bt.mirror;
+  const f = (x) => x ? `${x.id}: n ${x.n}, PF ${x.pf} (train ${x.is}, OOS ${x.oos})` : 'hesaplanıyor';
+  $('taInfo').textContent = `${TA.coins.length} coin · 15 dk mum · son ${TA.bars} mum (24 saat) · güncellendi ${tsi(Date.parse(TA.generated_utc))} TSİ`;
+  $('taWarn').innerHTML = taMirror
+    ? `<b>Mirror:</b> aynı sıralama, ters yön, stop girişin öbür tarafında aynı uzaklıkta. Backtest (ücret+kayma dahil, 1s çizgiler, 66 coin, Ağu–Kas): retail ayna ${esc(f(m && m.retail))} · balina ayna ${esc(f(m && m.whale))}. ${esc(bt.note || '')}`
+    : `<b>Normal:</b> ${esc(bt.note || '')} Backtest (ücret+kayma dahil, 1s çizgiler, 66 coin, Ağu–Kas): en iyi retail ${esc(f(bt.retail))} · en iyi balina ${esc(f(bt.whale))}. İkisi de PF &lt; 1.`;
+  $('taLh').textContent = taMirror ? 'Retail · ayna' : 'Retail trader';
+  $('taRh').textContent = taMirror ? 'Balina · ayna' : 'Balina';
+  $('taLs').textContent = 'Ders kitabı okuması: çizgi kırılırsa kırılım yönüne, çizgiye değerse dönüşe girer; stop çizginin hemen ötesinde.';
+  $('taRs').textContent = 'Likidite okuması: retail stoplarının ve kırılım emirlerinin biriktiği yeri (çizginin hemen ötesi) süpürür, sonra ters yöne girer. Hacmi büyük coin öne çıkar.';
+  $('taL').innerHTML = taCol('retail'); $('taR').innerHTML = taCol('whale');
+  $('taSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.m === '1') === taMirror));
+}
+$('taSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; taMirror = b.dataset.m === '1'; drawTA(); });
 (function () {
   const rail = $('rail'), scrim = $('scrim'), burger = $('burger');
   const setOpen = (o) => { rail.classList.toggle('open', o); scrim.hidden = !o; burger.setAttribute('aria-expanded', o); };
@@ -905,6 +989,7 @@ $('arM').addEventListener('click', () => { archN += 200; drawArchive(); });
     links.forEach((a) => a.classList.toggle('on', a.dataset.go === v));
     if (lastData) render(lastData), applyLang();
     if (v === 'arsiv') loadArchive();
+    if (v === 'ta') loadTA();
     scrollTo(0, 0);
   };
   addEventListener('hashchange', go); go();
