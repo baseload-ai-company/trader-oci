@@ -68,10 +68,10 @@ function analyse(sym, k5, qv, ch24) {
 
 // Backtests (66 coins, 4 Aug–30 Nov 2026, fees + slippage; pf0 = same trades without fees/slippage).
 const BT = {
-  note: 'Analiz görünümü, işlem sinyali değil. Kasa ve gölge işlemleri bu sayfadan etkilenmez.',
-  a: { id: '(a) 2+3 OB, kısa çizgi kırılımı, grafikteki stop/TP', n: 51, pf: 1.14, is: 1.02, oos: 1.4, pf0: 1.26 },
-  b: { id: '(b) uzun çizgi kırıldı, ters yön', n: 200, pf: 0.99, is: 0.82, oos: 1.47, pf0: 1.1 },
-  mirror: { a: { id: '(a) ayna', n: 49, pf: 0.75, is: 0.75, oos: 0.76, pf0: 0.83 }, b: { id: '(b) ayna', n: 222, pf: 0.9, is: 1.03, oos: 0.68, pf0: 1.01 } },
+  note: 'Analiz görünümü, işlem sinyali değil. Filtreli kural 4 ayda 66 coinde yalnız birkaç kez tetiklendi: istatistiksel kenar kanıtlanmadı. Kasa ve gölge işlemleri bu sayfadan etkilenmez.',
+  a: { id: '(a) 2+3 OB, filtreli (R:R ≥ 1.5, stop ≤ 5 ATR)', n: 2, pf: 0.69, is: 0, oos: 99, pf0: 0.74 },
+  b: { id: '(b) uzun çizgi kırıldı, filtreli', n: 4, pf: 0, is: 0, oos: 0, pf0: 0 },
+  mirror: { a: { id: '(a) ayna', n: 4, pf: 0.14, is: 0.26, oos: 0, pf0: 0.14 }, b: { id: '(b) ayna', n: 5, pf: 99, is: 99, oos: 99, pf0: 99 } },
 };
 
 async function build() {

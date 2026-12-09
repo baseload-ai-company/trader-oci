@@ -7,9 +7,11 @@
 //   A close above the latest unbroken swing high = bullish break (BOS when the structure was already bullish, CHoCH when it
 //   flips); a close below the latest unbroken swing low = bearish break. Each swing can be broken once.
 // Order blocks
-//   bullish break → the last down-close candle between the swing low that started the move and the break (fallback: the
-//   lowest-low candle there); zone = that candle's low … high. Bearish break → the last up-close candle, mirrored.
-//   An OB is invalid once a close goes through its far side (bull: close < low, bear: close > high).
+//   bullish break → the candle with the lowest low between the broken swing high and the break (the demand candle the
+//   move came from); zone = that candle's low … high. Bearish break → the highest-high candle, mirrored. A candle whose
+//   range is ≥ 2 × ATR(50) is a spike, not a zone: the next candle is used instead. (Calibrated on Ali's INTC / TRUST
+//   TradingView screenshots, 9 Dec.)
+//   An OB is invalid once price trades through its far side (bull: low < bottom, bear: high > top).
 //   The chart shows the 5 newest valid OBs.
 const K = 5, KM = 20, SHOW = 5, MIN_RR = 1.5, MAX_SL_ATR = 5;
 
@@ -54,12 +56,12 @@ class Structure {
     const c = this.c[i];
     if (this.hiS && c > this.hiS.v) {
       this._record(1, this.hiS, i);
-      this._block(1, this.lastLo ? this.lastLo.i : this.hiS.i, i);
+      this._block(1, this.hiS.i, i);
       this.hiS = null;
     }
     if (this.loS && c < this.loS.v) {
       this._record(-1, this.loS, i);
-      this._block(-1, this.lastHi ? this.lastHi.i : this.loS.i, i);
+      this._block(-1, this.loS.i, i);
       this.loS = null;
     }
   }
@@ -71,12 +73,14 @@ class Structure {
   }
 
   _block(d, from, i) {
-    let pick = -1, ext = -1;
-    for (let j = i - 1; j >= Math.max(0, from); j--) {
-      if (pick < 0 && (d > 0 ? this.c[j] < this.o[j] : this.c[j] > this.o[j])) pick = j;
-      if (ext < 0 || (d > 0 ? this.l[j] < this.l[ext] : this.h[j] > this.h[ext])) ext = j;
+    let tr = 0, m = 0;
+    for (let q = Math.max(1, i - 50); q <= i; q++, m++) tr += Math.max(this.h[q] - this.l[q], Math.abs(this.h[q] - this.c[q - 1]), Math.abs(this.l[q] - this.c[q - 1]));
+    const atr = m ? tr / m : Infinity, spike = (q) => this.h[q] - this.l[q] >= 2 * atr;
+    let j = -1;
+    for (let q = Math.max(0, from); q < i; q++) {
+      if (spike(q)) continue;
+      if (j < 0 || (d > 0 ? this.l[q] < this.l[j] : this.h[q] > this.h[j])) j = q;
     }
-    const j = pick >= 0 ? pick : ext;
     if (j < 0) return;
     const nb = { d, top: this.h[j], bot: this.l[j], i: j, at: i };
     // a new OB that overlaps a valid same-colour OB by more than half of the smaller one is the same zone: keep one
@@ -87,8 +91,8 @@ class Structure {
   }
 
   _invalidate(i) {
-    const c = this.c[i];
-    this.blocks = this.blocks.filter((b) => b.at === i || (b.d > 0 ? c >= b.bot : c <= b.top));
+    const h = this.h[i], l = this.l[i];
+    this.blocks = this.blocks.filter((b) => b.at === i || (b.d > 0 ? l >= b.bot : h <= b.top));
   }
 
   shown() { return this.blocks.slice(0, SHOW); }
@@ -140,7 +144,9 @@ function setup(s, e, loose = false) {
     let x0 = i;
     while (x0 - 1 > lastTrend && T * (C[x0 - 1] - longAt(x0 - 1)) < 0) x0--;
     const R = -T, guard = ob.filter((o) => o.d === R && (R > 0 ? top(o) < pxr : bot(o) > pxr));
-    const tgt = ob[ob.length - 1], tp = R > 0 ? bot(tgt) : top(tgt);
+    const tgt = ob[ob.length - 1];
+    let tp = R > 0 ? bot(tgt) : top(tgt);
+    for (const o of ob) { const v = R > 0 ? bot(o) : top(o); if (o.d === -R && R * (v - pxr) > 0 && R * (v - tp) < 0) tp = v; }
     if (guard.length && R * (tp - pxr) > 0) {
       // the OB where the breaking leg started (SAMSUNG 9 Dec: the 15:00 OB at 137.9, not the nearest one at 139.4):
       // of the new-colour OBs formed after the last trend OB, the one farthest from price
@@ -178,6 +184,8 @@ function setup(s, e, loose = false) {
   // ≥ 1 ATR over its length), stop ≤ MAX_SL_ATR × ATR from entry, reward ≥ MIN_RR × risk
   let deep = 0;
   for (let j = P + 1; j <= i; j++) deep = Math.max(deep, T > 0 ? ext - L[j] : H[j] - ext);
+  // the target stops at the first opposite-colour OB in the way (INTC 9 Dec: the red OB at 56.8–57.1 above entry)
+  for (const o of ob) if (o.d === -T && T * ((T > 0 ? bot(o) : top(o)) - px) > 0 && T * ((T > 0 ? bot(o) : top(o)) - out.tp) < 0) out.tp = T > 0 ? bot(o) : top(o);
   const risk = T * (px - out.stop), reward = T * (out.tp - px);
   out.rr = risk > 0 ? reward / risk : 0;
   out.sane = deep >= 2 * out.atr && Math.abs(sl) * (i - P) >= out.atr && risk > 0 && risk <= MAX_SL_ATR * out.atr && out.rr >= MIN_RR;
