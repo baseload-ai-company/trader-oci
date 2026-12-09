@@ -55,4 +55,10 @@ for (const [f, [fam, desc]] of Object.entries(TL2)) for (const [x, exit] of Obje
   CANDIDATES.push({ id: `T2-${f}-${x}`, family: `t2-${fam}`, long: [[f, '==', 1]], short: [[f, '==', -1]], exit, cooldownH: 4, desc: `İki çizgi · ${desc}; çıkış ${x}` },
     { id: `T2M-${f}-${x}`, family: `t2m-${fam}`, long: [[f, '==', -1]], short: [[f, '==', 1]], exit, cooldownH: 4, desc: `AYNA · iki çizgi · ${desc} → ters yön; çıkış ${x}` });
 }
+// Order-block trend + pullback (9 Dec, Ali's SMC claim): src/ob.js on 1h OBs, entry on the 15m close that ends the pullback.
+const OBE = { ob: 'son zıt renk OB (pullback) uzun trend yönünde aşıldı', obS: 'ob + en eski OB çizgisinin eğimi trend yönünde', obL: 'ob + fiyat en eski OB çizgisinin trend tarafında' };
+for (const [f, desc] of Object.entries(OBE)) for (const [x, exit] of Object.entries(EXITS)) {
+  CANDIDATES.push({ id: `OB-${f}-${x}`, family: 'ob', long: [[f, '==', 1]], short: [[f, '==', -1]], exit, cooldownH: 4, desc: `Order block · ${desc}; çıkış ${x}` },
+    { id: `OBM-${f}-${x}`, family: 'obm', long: [[f, '==', -1]], short: [[f, '==', 1]], exit, cooldownH: 4, desc: `AYNA · order block · ${desc} → ters yön; çıkış ${x}` });
+}
 module.exports = { CANDIDATES, EXITS, ENTRIES, TL };

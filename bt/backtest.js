@@ -11,6 +11,7 @@ const { _test } = require('../src/engine');
 const { ALL_STRATEGIES, matches, exitFor, noiseOk } = require('../src/strategies');
 const { CANDIDATES } = require('./candidates');
 const { twoLine, agg15 } = require('../src/twoline');
+const { obSig } = require('../src/ob');
 
 const [dataDir = 'bt/data', outDir = 'bt/out'] = process.argv.slice(2);
 const FEE = 0.0005, SLIP = 0.0005, NOTIONAL = 6, TOPN = 10, MINQV = 50e6, H = 3.6e6, M5 = 3e5;
@@ -75,11 +76,12 @@ function snap(s, t, full = true) {
 
 
 // Two-line fields (src/twoline.js), only on scans that fall right after a 15m close (entry = open of the new 15m bar).
-const TL2_ZERO = { lt: 0, opp: 0, r2brk: 0, r2bnc: 0, w2swp: 0, w2fake: 0 };
+const TL2_ZERO = { lt: 0, opp: 0, r2brk: 0, r2bnc: 0, w2swp: 0, w2fake: 0, ob: 0, obS: 0, obL: 0 };
 function tl2(d, t, hi, mi) {
   if (t % (3 * M5) !== 0 || hi < 119 || mi < 287) return TL2_ZERO;
-  const r = twoLine(d.h1n.slice(hi - 119, hi + 1), agg15(d.m5n.slice(mi - 287, mi + 1)));
-  return r ? { lt: r.lt, opp: r.opp, r2brk: r.r2brk, r2bnc: r.r2bnc, w2swp: r.w2swp, w2fake: r.w2fake } : TL2_ZERO;
+  const h1 = d.h1n.slice(hi - 119, hi + 1), m15 = agg15(d.m5n.slice(mi - 287, mi + 1));
+  const r = twoLine(h1, m15), o = obSig(h1, m15);
+  return { ...(r ? { lt: r.lt, opp: r.opp, r2brk: r.r2brk, r2bnc: r.r2bnc, w2swp: r.w2swp, w2fake: r.w2fake } : TL2_ZERO), ob: o.ob, obS: o.obS, obL: o.obL };
 }
 
 function exitTrade(s, dir, entry, slPct, tpPct, holdH, mi0, t0, ex = {}) {
