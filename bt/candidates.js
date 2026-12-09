@@ -61,4 +61,10 @@ for (const [f, desc] of Object.entries(OBE)) for (const [x, exit] of Object.entr
   CANDIDATES.push({ id: `OB-${f}-${x}`, family: 'ob', long: [[f, '==', 1]], short: [[f, '==', -1]], exit, cooldownH: 4, desc: `Order block · ${desc}; çıkış ${x}` },
     { id: `OBM-${f}-${x}`, family: 'obm', long: [[f, '==', -1]], short: [[f, '==', 1]], exit, cooldownH: 4, desc: `AYNA · order block · ${desc} → ters yön; çıkış ${x}` });
 }
+// Order-block 5m setup from Ali's charts (TRUST, BERA, FIGHT; src/ob5.js): structural stop/TP; mirror trades the other side
+// with its own structure (stop at the pullback start, TP at the OB edge). Also the same entry with ATR exits for comparison.
+for (const [x, exit] of Object.entries({ yapi: { struct: 'n', max_hold_h: 12 }, yapi15R: { struct: 'r', max_hold_h: 12 }, std: EXITS.std, atr15: EXITS.atr15 }))
+  CANDIDATES.push({ id: `O5-${x}`, family: 'o5', long: [['o5', '==', 1]], short: [['o5', '==', -1]], exit, cooldownH: 2, desc: `OB 5dk · kısa çizgi kırıldı, uzun trend yönüne; çıkış ${x}` });
+for (const [x, exit] of Object.entries({ yapi: { struct: 'm', max_hold_h: 12 }, yapi15R: { struct: 'mr', max_hold_h: 12 }, std: EXITS.std, atr15: EXITS.atr15 }))
+  CANDIDATES.push({ id: `O5M-${x}`, family: 'o5m', long: [['o5', '==', -1]], short: [['o5', '==', 1]], exit, cooldownH: 2, desc: `AYNA · OB 5dk · ters yön, kendi yapısı; çıkış ${x}` });
 module.exports = { CANDIDATES, EXITS, ENTRIES, TL };

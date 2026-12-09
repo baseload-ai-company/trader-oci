@@ -9,9 +9,8 @@
 //   ob    ±1 pullback over: this 15m close went past the latest opposite OB in the trend direction (prev close not)
 //   obS   ±1 ob + trend line slope agrees with the colour (rising for bullish)
 //   obL   ±1 ob + price still on the trend side of the trend line
-const K = 3;
 
-function orderBlocks(h1) {
+function orderBlocks(h1, K = 3) {
   const n = h1.length, hi = h1.map((b) => b[2]), lo = h1.map((b) => b[3]), op = h1.map((b) => b[1]), cl = h1.map((b) => b[4]);
   const isPiv = (i, up) => { for (let j = i - K; j <= i + K; j++) if (j !== i && (up ? hi[j] > hi[i] : lo[j] < lo[i])) return false; return true; };
   const obs = [];

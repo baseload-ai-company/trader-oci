@@ -12,6 +12,7 @@ const { ALL_STRATEGIES, matches, exitFor, noiseOk } = require('../src/strategies
 const { CANDIDATES } = require('./candidates');
 const { twoLine, agg15 } = require('../src/twoline');
 const { obSig } = require('../src/ob');
+const { ob5 } = require('../src/ob5');
 
 const [dataDir = 'bt/data', outDir = 'bt/out'] = process.argv.slice(2);
 const FEE = 0.0005, SLIP = 0.0005, NOTIONAL = 6, TOPN = 10, MINQV = 50e6, H = 3.6e6, M5 = 3e5;
@@ -70,7 +71,7 @@ function snap(s, t, full = true) {
   return {
     s, px: last, mark: last, ch24, ch4h: rd((last / cl[n - 4] - 1) * 100), ch1h: rd((last / cl[n - 1] - 1) * 100),
     atr1h: rd((tr / 14) * 100), vr: rd(qv[n - 1] / avgQv), rng: rd(hi24 > lo24 ? (last - lo24) / (hi24 - lo24) : 0.5), fund: 0, qv24: qvRoll,
-    ..._test.indicators(done, last), mi, ...tl2(d, t, hi, mi),
+    ..._test.indicators(done, last), mi, ...tl2(d, t, hi, mi), ...o5f(d, mi),
   };
 }
 
@@ -82,6 +83,13 @@ function tl2(d, t, hi, mi) {
   const h1 = d.h1n.slice(hi - 119, hi + 1), m15 = agg15(d.m5n.slice(mi - 287, mi + 1));
   const r = twoLine(h1, m15), o = obSig(h1, m15);
   return { ...(r ? { lt: r.lt, opp: r.opp, r2brk: r.r2brk, r2bnc: r.r2bnc, w2swp: r.w2swp, w2fake: r.w2fake } : TL2_ZERO), ob: o.ob, obS: o.obS, obL: o.obL };
+}
+
+// Order-block 5m setup (src/ob5.js, Ali's TRUST/BERA/FIGHT charts) on every 5m scan: last 300 5m bars.
+function o5f(d, mi) {
+  if (mi < 299) return { o5: 0 };
+  const r = ob5(d.m5n.slice(mi - 299, mi + 1));
+  return r.o5 ? { o5: r.o5, o5Sl: r.o5Sl, o5Tp: r.o5Tp } : { o5: 0 };
 }
 
 function exitTrade(s, dir, entry, slPct, tpPct, holdH, mi0, t0, ex = {}) {
@@ -121,7 +129,13 @@ for (let t = Math.ceil(t0 / M5) * M5; t <= tEnd; t += M5) {
       const k = `${st.id}|${m.s}`;
       if (lastEntry[k] && t - lastEntry[k] < Math.max(st.cooldownH || 0, 1) * H) continue;
       if (openUntil[k] && openUntil[k] > t) continue;
-      const ex = exitFor(st.exit, m.atr1h);
+      // structural exits (order-block setup): stop/TP from the chart structure, in % from entry; 'm' = mirror (stop at the
+      // pullback start, TP at the OB edge); 'r' = structural stop, TP 1.5 × stop
+      const sx = st.exit.struct, ex = !sx ? exitFor(st.exit, m.atr1h)
+        : sx === 'n' ? { sl_pct: m.o5Sl, tp_pct: m.o5Tp, max_hold_h: st.exit.max_hold_h }
+        : sx === 'm' ? { sl_pct: m.o5Tp, tp_pct: m.o5Sl, max_hold_h: st.exit.max_hold_h }
+        : sx === 'r' ? { sl_pct: m.o5Sl, tp_pct: 1.5 * m.o5Sl, max_hold_h: st.exit.max_hold_h }
+        : { sl_pct: m.o5Tp, tp_pct: 1.5 * m.o5Tp, max_hold_h: st.exit.max_hold_h };
       if (!noiseOk(ex, m.atr1h)) continue;
       const entry = m.mark * (1 + side * SLIP);
       const x = exitTrade(m.s, side, entry, ex.sl_pct, ex.tp_pct, ex.max_hold_h, m.mi, t, ex);
