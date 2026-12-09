@@ -51,4 +51,48 @@ function ob5(bars, K = 5) {
   return { o5: trend, o5Sl: r2(slPct), o5Tp: r2(tpPct), P, ext, stop, line: { long: [a.i, va, b.i, vb], short: [P, ext, sl] } };
 }
 
-module.exports = { ob5 };
+// Page view of the same structure (Teknik Analiz): everything ob5 draws, also before the break. bars = completed 5m bars,
+// e = entry price (open of the 5m bar forming now). Returns the OB zones, both lines, the pullback state and the trade plan.
+function obView(bars, e, K = 5) {
+  const n = bars.length, x = n - 1;
+  const h = bars.map((b) => b[2]), l = bars.map((b) => b[3]), c = bars.map((b) => b[4]);
+  const obs = orderBlocks(bars, K);
+  let tr = 0;
+  for (let i = n - 14; i < n; i++) tr += Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1]));
+  const atr = tr / 14;
+  // a zone stays on the chart until a close goes through its far side (mitigated), like the SMC indicator's active OBs
+  const zones = obs.map((o) => {
+    let end = n;
+    for (let i = o.at + 1; i < n; i++) if (o.d > 0 ? c[i] < o.bot : c[i] > o.top) { end = i; break; }
+    return { d: o.d, i: o.i, end, top: o.top, bot: o.bot };
+  });
+  const out = { zones, trend: 0, atr };
+  if (obs.length < 2) return out;
+  const trend = obs[0].d, same = obs.filter((o) => o.d === trend), last = obs[obs.length - 1];
+  out.trend = trend;
+  if (same.length < 2) return out;
+  const [a, b] = same.slice(0, 2), va = trend > 0 ? a.bot : a.top, vb = trend > 0 ? b.bot : b.top;
+  out.long = { i0: a.i, v0: va, i1: b.i, v1: vb };
+  const longAt = (i) => vb + ((vb - va) / (b.i - a.i || 1)) * (i - b.i);
+  out.pullback = last.d === -trend;
+  if (!out.pullback) return out;
+  let k = obs.length - 1;
+  while (k > 0 && obs[k - 1].d === -trend) k--;
+  const first = obs[k], P = first.i, ext = trend > 0 ? first.top : first.bot;
+  let sl = null;
+  for (let j = P + 3; j <= x; j++) {
+    const s = trend > 0 ? (h[j] - ext) / (j - P) : (l[j] - ext) / (j - P);
+    if (sl == null || (trend > 0 ? s > sl : s < sl)) sl = s;
+  }
+  if (sl != null && Math.sign(sl) === -trend) out.short = { i0: P, v0: ext, slope: sl };
+  const shortAt = (i) => ext + (sl || 0) * (i - P);
+  const cands = same.filter((o) => (trend > 0 ? o.top < e : o.bot > e)).map((o) => (trend > 0 ? o.bot : o.top));
+  out.stop = cands.length ? (trend > 0 ? Math.max(...cands) : Math.min(...cands)) - trend * 0.0005 * e : longAt(x + 1) - trend * 0.25 * atr * e / c[x];
+  out.tp = ext;
+  out.fired = ob5(bars, K).o5 === trend; // the last completed bar broke the short line (the bt signal)
+  out.dS = out.short ? (trend * (shortAt(x + 1) - e)) / atr : null; // price distance to the short line, in ATR (≤ 0 = broken)
+  out.dL = (trend * (e - longAt(x + 1))) / atr; // distance above (bull) / below (bear) the long line, in ATR
+  return out;
+}
+
+module.exports = { ob5, obView };
