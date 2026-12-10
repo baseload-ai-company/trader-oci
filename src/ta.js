@@ -79,7 +79,8 @@ const BT = {
   note: 'Analiz görünümü, işlem sinyali değil. Filtreli kural 4 ayda 66 coinde yalnız birkaç kez tetiklendi: istatistiksel kenar kanıtlanmadı. Kasa ve gölge işlemleri bu sayfadan etkilenmez.',
   a: { id: '(a) 2+3 OB, filtreli (R:R ≥ 1.5, stop ≤ 5 ATR)', n: 2, pf: 0.69, is: 0, oos: 99, pf0: 0.74 },
   b: { id: '(b) uzun çizgi kırıldı, filtreli', n: 4, pf: 0, is: 0, oos: 0, pf0: 0 },
-  mirror: { a: { id: '(a) ayna', n: 4, pf: 0.14, is: 0.26, oos: 0, pf0: 0.14 }, b: { id: '(b) ayna', n: 5, pf: 99, is: 99, oos: 99, pf0: 99 } },
+  c: { id: '(c) CHoCH, SL en uç fitil, TP 2R', n: 3706, pf: 0.85, is: 0.81, oos: 0.93, pf0: 0.93 },
+  mirror: { a: { id: '(a) ayna', n: 4, pf: 0.14, is: 0.26, oos: 0, pf0: 0.14 }, b: { id: '(b) ayna', n: 5, pf: 99, is: 99, oos: 99, pf0: 99 }, c: { id: '(c) ayna', n: 4115, pf: 0.97, is: 0.97, oos: 0.97, pf0: 1.07 } },
 };
 
 async function build() {

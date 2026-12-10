@@ -1034,7 +1034,7 @@ function drawTA() {
   if (TA.coins.length && !('plan' in TA.coins[0])) { $('taChart').innerHTML = '<div class="sub" style="padding:20px">Sunucu yeni sürüme geçiyor; veriler en geç 15 dakika içinde yenilenir.</div>'; return; }
   const bt = TA.bt || {}, m = (taMirror ? bt.mirror : bt) || {};
   const f = (x) => x ? `${x.id}: n ${x.n}, PF ${x.pf} (train ${x.is}, OOS ${x.oos})` : '–';
-  $('taWarn').innerHTML = `<b>${taMirror ? 'Mirror' : 'Normal'}:</b> ${esc(bt.note || '')} Backtest (ücret+kayma dahil, 66 coin, Ağu–Kas): ${esc(f(m.a))} · ${esc(f(m.b))}.`;
+  $('taWarn').innerHTML = `<b>${taMirror ? 'Mirror' : 'Normal'}:</b> ${esc(bt.note || '')} Backtest (ücret+kayma dahil, 66 coin, Ağu–Kas): ${esc(f(m.a))} · ${esc(f(m.b))} · ${esc(f(m.c))}.`;
   const rows = [...taRank(1), ...taRank(-1)];
   if (!taSym || !TA.coins.some((c) => c.sym === taSym)) taSym = rows.length ? rows[0].c.sym : TA.coins[0] && TA.coins[0].sym;
   const opt = (arr, lab) => arr.length ? `<optgroup label="${lab}">${arr.map(({ c, p }, i) => `<option value="${esc(c.sym)}"${c.sym === taSym ? ' selected' : ''}>${i + 1}. ${esc(c.sym.replace('USDT', ''))} · ${p.score.toFixed(2)}</option>`).join('')}</optgroup>` : '';
