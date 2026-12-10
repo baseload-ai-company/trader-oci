@@ -206,4 +206,22 @@ function signal(s, loose = false, rev = false) {
   return { d: T, sl: Math.round(sl * 100) / 100, tp: Math.round(tp * 100) / 100, stop: r.stop, tpPx: r.tp };
 }
 
-module.exports = { Structure, setup, signal };
+// (c) CHoCH entry (Ali, 10 Dec, ALLO 5m): when a close breaks structure against the current bias (CHoCH), enter in the
+// new direction at that close. SL = the farthest wick between the swing the CHoCH line starts from and the break (long:
+// lowest low, short: highest high); TP = 2R. ALLO example: CHoCH ~0.1311, SL 0.1292, TP 0.1347.
+// Returns the CHoCH of the last pushed bar, or null. maxAtr: optional cap on the stop distance in ATR(14).
+function choch(s, maxAtr = Infinity) {
+  const i = s.n - 1, b = s.breaks[s.breaks.length - 1];
+  if (!b || b.i1 !== i || b.k !== 'CHoCH' || i < 20) return null;
+  const d = b.d, e = s.c[i];
+  let sl = d > 0 ? Infinity : -Infinity;
+  for (let j = b.i0; j <= i; j++) sl = d > 0 ? Math.min(sl, s.l[j]) : Math.max(sl, s.h[j]);
+  const risk = d * (e - sl);
+  let tr = 0;
+  for (let j = i - 13; j <= i; j++) tr += Math.max(s.h[j] - s.l[j], Math.abs(s.h[j] - s.c[j - 1]), Math.abs(s.l[j] - s.c[j - 1]));
+  const atr = tr / 14;
+  if (!(risk > 0.0015 * e) || risk > maxAtr * atr) return null;
+  return { d, entry: e, stop: sl, tp: e + d * 2 * risk, lvl: b.lvl, i0: b.i0, i1: i, slPct: Math.round((risk / e) * 1e4) / 100 };
+}
+
+module.exports = { Structure, setup, signal, choch };

@@ -303,7 +303,7 @@ html[data-theme=light] .ta-c svg{background:#fbfcfe;border-radius:8px}
     <div class="ta-leg sub"><span><i style="background:#2962ff40"></i>yükseliş OB</span><span><i style="background:#f2364540"></i>düşüş OB</span><span><i style="background:var(--tx);height:2px"></i>uzun çizgi: trend rengindeki son iki OB · kısa çizgi: pullback'i başlatan OB'den</span><span><i style="border-top:1px dashed #089981;height:0"></i>BOS / CHoCH</span><span><i style="background:#08998166"></i>TP</span><span><i style="background:#f2364566"></i>stop</span></div>
     <div class="ta-warn raw" id="taWarn" style="margin-top:12px"></div>
     <div class="ta-cols" style="margin-top:14px"><div class="ta-col"><h3><span class="ta-d L">LONG</span> kurulumlar</h3><div class="sub">En güçlü üstte. Sağdaki short'larla birlikte doğal hedge kurulabilir.</div><div class="scroll" id="taL"></div></div><div class="ta-col"><h3><span class="ta-d S">SHORT</span> kurulumlar</h3><div class="sub">En güçlü üstte. Puan: kırılım şimdi = 3, yaklaşan kırılım 0–2, eski kırılım zamanla düşer.</div><div class="scroll" id="taR"></div></div></div>
-    <div class="ta-disc">Kural: son 5 order block'tan en yeni 2'si bir renk (pullback), önceki 3'ü zıt renk (uzun trend) olmalı. (a) Uzun çizgi sağlamsa kısa çizgi kırılınca uzun trend yönüne işlem. (b) Uzun çizgi kırıldıysa ters yöne işlem: stop kırılımı yapan OB'nin ötesinde, hedef 5 OB'nin ilki. Bu sayfa bir analiz görünümüdür, yatırım tavsiyesi değildir. Veriler Binance USDT-M vadeli 5 dakikalık mumlardan 15 dakikada bir yenilenir.</div>
+    <div class="ta-disc">Kural: son 5 order block'tan en yeni 2'si bir renk (pullback), önceki 3'ü zıt renk (uzun trend) olmalı. (a) Uzun çizgi sağlamsa kısa çizgi kırılınca uzun trend yönüne işlem. (b) Uzun çizgi kırıldıysa ters yöne işlem: stop kırılımı yapan OB'nin ötesinde, hedef 5 OB'nin ilki. (c) CHoCH: kırılım kapanışında yeni yöne giriş, SL CHoCH bacağının en uç fitili, TP 2R. Bu sayfa bir analiz görünümüdür, yatırım tavsiyesi değildir. Veriler Binance USDT-M vadeli 5 dakikalık mumlardan 15 dakikada bir yenilenir.</div>
   </section>
 </main>
 </div>
@@ -1005,7 +1005,8 @@ function taChartSvg(c, pk) {
   }
   // position box (from the bar forming now)
   if (pk.dir && pk.entry != null) {
-    const x0 = X(all) - cw / 2, x1 = xEnd - 4, ye = Y(pk.entry);
+    const p0 = (c.plan && c.plan.from != null) ? c.plan.from : all; // (c) CHoCH: the box starts at the CHoCH candle
+    const x0 = X(p0) - cw / 2, x1 = xEnd - 4, ye = Y(pk.entry);
     g += `<rect x="${x0}" y="${Math.min(ye, Y(pk.tp))}" width="${x1 - x0}" height="${Math.abs(Y(pk.tp) - ye)}" fill="#089981" opacity=".28"/><rect x="${x0}" y="${Math.min(ye, Y(pk.stop))}" width="${x1 - x0}" height="${Math.abs(Y(pk.stop) - ye)}" fill="#f23645" opacity=".28"/><line x1="${x0}" x2="${x1}" y1="${ye}" y2="${ye}" stroke="${tx}" stroke-width="1"/>`;
   }
   // candles (TradingView colours) + the bar forming now
@@ -1047,7 +1048,7 @@ function drawTA() {
   $('taPlan').innerHTML = `<span class="ta-sym">${esc(c.sym.replace('USDT', ''))}</span><span class="ta-d ${d[0]}">${d[1]}</span><span class="raw">${esc(p.setup)}</span><span class="ta-sc">tercih <b>${p.score.toFixed(2)}</b> · 24s ${c.ch24 > 0 ? '+' : ''}${c.ch24}%</span>`;
   const pct = (v) => { const x = ((v - p.entry) / p.entry) * 100; return `${x > 0 ? '+' : ''}${x.toFixed(2)}%`; };
   const hhmm = new Date(c.liveT).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
-  $('taKpi').innerHTML = p.dir ? `<div><small>Giriş · ${hhmm} açılışı</small><b>${taFmt(p.entry)}</b></div><div><small>Stop</small><b class="r">${taFmt(p.stop)}</b> <span class="sub">${pct(p.stop)}</span></div><div><small>Hedef (TP)</small><b class="g">${taFmt(p.tp)}</b> <span class="sub">${pct(p.tp)}</span></div><div><small>Risk / ödül</small><b>${rr.toFixed(2)}</b></div>${p.hunt != null ? `<div><small>Stop avı seviyesi</small><b>${taFmt(p.hunt)}</b></div>` : ''}` : '';
+  $('taKpi').innerHTML = p.dir ? `<div><small>Giriş · ${p.case === 'c' ? 'CHoCH kapanışı' : hhmm + ' açılışı'}</small><b>${taFmt(p.entry)}</b></div><div><small>Stop</small><b class="r">${taFmt(p.stop)}</b> <span class="sub">${pct(p.stop)}</span></div><div><small>Hedef (TP)</small><b class="g">${taFmt(p.tp)}</b> <span class="sub">${pct(p.tp)}</span></div><div><small>Risk / ödül</small><b>${rr.toFixed(2)}</b></div>${p.hunt != null ? `<div><small>Stop avı seviyesi</small><b>${taFmt(p.hunt)}</b></div>` : ''}` : '';
   $('taChart').innerHTML = taChartSvg(c, p);
   $('taInfo').textContent = `${TA.scanned || TA.coins.length} coin tarandı · ${rows.length} kurulum · 5 dk mum · güncellendi ${tsi(Date.parse(TA.generated_utc))} TSİ`;
   const list = (dir) => { const r = taRank(dir); return r.length ? `<table class="ta-t">${r.map(({ c: x, p: q }, i) => `<tr data-sym="${esc(x.sym)}" class="${x.sym === taSym ? 'on' : ''}"><td class="mono">${i + 1}</td><td><b>${esc(x.sym.replace('USDT', ''))}</b></td><td class="raw">${esc(q.setup)}</td><td class="mono">${q.score.toFixed(2)}</td></tr>`).join('')}</table>` : '<div class="sub" style="padding:8px 0">Şu an bu yönde kuruluma uyan coin yok.</div>'; };
