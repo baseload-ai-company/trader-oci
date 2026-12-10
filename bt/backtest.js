@@ -33,6 +33,7 @@ function load(sym, iv) {
 
 const syms = fs.readFileSync(path.join(__dirname, 'symbols.txt'), 'utf8').split(/\s+/).filter(Boolean);
 const D = {};
+const CHDIAG = [];
 for (const s of syms) {
   const h1 = load(s, '1h'), m5 = load(s, '5m');
   if (h1.length < 80 || m5.length < 300) continue;
@@ -42,12 +43,32 @@ for (const s of syms) {
   // own structure / OB detector (src/structure.js) is stateful and causal: one pass over the whole 5m series, signals kept
   // per bar index. ox = Ali's 2 + 3 OB rule, oxl = the earlier oldest-vs-newest colour rule.
   const st = new Structure(); D[s].ox = new Map();
+  { const cl = D[s].h1n.map((k) => k[4]), em = (n) => { const a = 2 / (n + 1), r = []; cl.forEach((v, q) => r.push(q ? a * v + (1 - a) * r[q - 1] : v)); return r; };
+    D[s].ema50 = em(50); D[s].ema200 = em(200);
+    D[s].atr1h = D[s].h1n.map((k, q, A) => { if (q < 14) return Infinity; let tr = 0; for (let z = q - 13; z <= q; z++) tr += Math.max(A[z][2] - A[z][3], Math.abs(A[z][2] - A[z - 1][4]), Math.abs(A[z][3] - A[z - 1][4])); return (tr / 14 / k[4]) * 100; }); }
   for (let i = 0; i < m5.length; i++) {
     const b = D[s].m5n[i]; st.push(b[0], b[1], b[2], b[3], b[4]);
     if (i < 300) continue;
     const g = { ox: obSignal(st), oxl: obSignal(st, true), oxb: obSignal(st, false, true), oxlb: obSignal(st, true, true) };
     // (c) CHoCH entry, SL at the farthest wick, TP 2R (ch: no cap, chc: stop ≤ 3 ATR)
     for (const [k, cap] of [['ch', Infinity], ['chc', 3]]) { const c = choch(st, cap); g[k] = c ? { d: c.d, sl: c.slPct, tp: 2 * c.slPct } : { d: 0 }; }
+    // CHoCH variants (10 Dec, "neden başarısız?"): t1 = 1h EMA50 trend agrees, t4 = 1h EMA200 (≈ 4h EMA50) agrees,
+    // s = the leg extreme swept the previous opposite swing (liquidity sweep), o = the leg extreme sits inside a same-colour
+    // OB, w = stop ≥ 1 × ATR(14) 1h; combinations with w
+    const c = choch(st, Infinity), cv = {};
+    if (c) {
+      const hi = D[s].hIdx.get(Math.floor((b[0] + M5) / H) * H - H), dd = c.d;
+      const t1 = hi != null && dd * (D[s].h1n[hi][4] - D[s].ema50[hi]) > 0, t4 = hi != null && dd * (D[s].h1n[hi][4] - D[s].ema200[hi]) > 0;
+      const ev = dd > 0 ? st.l[c.ext] : st.h[c.ext];
+      let pv = null;
+      for (let q = st.piv.length - 1; q >= 0; q--) { const p = st.piv[q]; if (p.d === -dd && p.k <= c.ext && p.i < c.ext) { pv = p; break; } }
+      const sw = !!pv && dd * (pv.v - ev) > 0;
+      const ob = st.blocks.some((x) => x.d === dd && x.at <= c.ext && ev <= x.top && ev >= x.bot);
+      const w = hi != null && c.slPct >= D[s].atr1h[hi];
+      Object.assign(cv, { cht1: t1, cht4: t4, chs: sw, cho: ob, chw: w, cht1w: t1 && w, chsw: sw && w, chow: ob && w, cht14: t1 && t4 });
+      CHDIAG.push({ sl: c.slPct, atr: hi != null ? c.slPct / D[s].atr1h[hi] : null });
+    }
+    for (const k of ['cht1', 'cht4', 'chs', 'cho', 'chw', 'cht1w', 'chsw', 'chow', 'cht14']) g[k] = c && cv[k] ? g.ch : { d: 0 };
     if (Object.values(g).some((x) => x.d)) { const r = {}; for (const [k, x] of Object.entries(g)) Object.assign(r, { [k]: x.d, [k + 'Sl']: x.sl, [k + 'Tp']: x.tp }); D[s].ox.set(i, r); }
   }
 }
@@ -82,7 +103,7 @@ function snap(s, t, full = true) {
   return {
     s, px: last, mark: last, ch24, ch4h: rd((last / cl[n - 4] - 1) * 100), ch1h: rd((last / cl[n - 1] - 1) * 100),
     atr1h: rd((tr / 14) * 100), vr: rd(qv[n - 1] / avgQv), rng: rd(hi24 > lo24 ? (last - lo24) / (hi24 - lo24) : 0.5), fund: 0, qv24: qvRoll,
-    ..._test.indicators(done, last), mi, ...tl2(d, t, hi, mi), ...(d.ox.get(mi) || { ox: 0, oxl: 0, oxb: 0, oxlb: 0, ch: 0, chc: 0 }),
+    ..._test.indicators(done, last), mi, ...tl2(d, t, hi, mi), ...(d.ox.get(mi) || { ox: 0, oxl: 0, oxb: 0, oxlb: 0, ch: 0, chc: 0, cht1: 0, cht4: 0, chs: 0, cho: 0, chw: 0, cht1w: 0, chsw: 0, chow: 0, cht14: 0 }),
   };
 }
 
@@ -151,7 +172,7 @@ for (let t = Math.ceil(t0 / M5) * M5; t <= tEnd; t += M5) {
       const px = x.px * (1 - side * SLIP), qty = NOTIONAL / entry;
       const net = qty * (px - entry) * side - NOTIONAL * FEE - qty * px * FEE;
       const gross = (NOTIONAL * side * (x.px - m.mark)) / m.mark; // fee- and slippage-free result of the same trade (edge of the signal itself)
-      trades[st.id].push({ s: m.s, side, t, closed: x.t, why: x.why, net, gross, sl: ex.sl_pct });
+      trades[st.id].push({ s: m.s, side, t, closed: x.t, why: x.why, net, gross, sl: ex.sl_pct, atr: m.atr1h });
     }
   }
 }
@@ -174,5 +195,13 @@ const fmt = (x) => `${x.n} | ${x.pf} | ${x.net}`;
 const md = [`# Lab backtest ${range}`, '', `Semboller: ${live.length}, tarama: ${scans} (5 dk). IS < 2026-11-01 ≤ OOS. Net USDT, 6 USDT notional, ücret + kayma dahil. PF0 = aynı işlemler ücretsiz ve kaymasız.`, '',
   '| id | aile | tümü n | PF | net | IS n | PF | net | OOS n | PF | net | PF0 tümü | PF0 IS | PF0 OOS |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|',
   ...rows.sort((a, b) => (a.family > b.family ? -1 : a.family < b.family ? 1 : b.all.pf - a.all.pf)).map((r) => `| ${r.id} | ${r.family} | ${fmt(r.all)} | ${fmt(r.is)} | ${fmt(r.oos)} | ${r.g.all.pf} | ${r.g.is.pf} | ${r.g.oos.pf} |`)].join('\n');
-fs.writeFileSync(path.join(outDir, 'results.md'), md + '\n');
+// CHoCH diagnosis: why does the 2R rule lose? win rate, exit mix, stop width, cost (fee + slippage round trip) as a share of R
+const med = (a) => { const v = a.filter((x) => x != null && isFinite(x)).sort((x, y) => x - y); return v.length ? v[v.length >> 1] : null; };
+const cost = 2 * (FEE + SLIP) * 100;
+const diag = ['', `## CHoCH teşhisi`, '', `Tüm CHoCH sinyalleri (filtresiz, ${CHDIAG.length}): medyan stop ${rd(med(CHDIAG.map((x) => x.sl)))} %, medyan stop/ATR1h ${rd(med(CHDIAG.map((x) => x.atr)))}. Gidiş-dönüş maliyet ${rd(cost)} %.`, '',
+  '| id | n | kazanma | TP | STOP | SÜRE | medyan stop % | medyan stop/ATR1h | maliyet / R | PF | PF0 |', '|---|---|---|---|---|---|---|---|---|---|---|',
+  ...rows.filter((r) => /^CH/.test(r.id)).map((r) => { const ts = trades[r.id], n = ts.length || 1, ms = med(ts.map((x) => x.sl)), fr = (w) => rd(ts.filter((x) => x.why === w).length / n);
+    return `| ${r.id} | ${ts.length} | ${r.all.wr} | ${fr('TP')} | ${fr('STOP')} | ${fr('SÜRE')} | ${rd(ms)} | ${rd(med(ts.map((x) => x.sl / x.atr)))} | ${ms ? rd(cost / ms) : '–'} | ${r.all.pf} | ${r.g.all.pf} |`; })].join('\n');
+fs.writeFileSync(path.join(outDir, 'results.md'), md + '\n' + diag + '\n');
+console.log(diag);
 console.log(md);

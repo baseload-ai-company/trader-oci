@@ -77,4 +77,11 @@ for (const [f, nm, desc] of [['ch', 'CH', 'CHoCH, SL en uç fitil, TP 2R'], ['ch
   CANDIDATES.push({ id: `${nm}-2R`, family: f, long: [[f, '==', 1]], short: [[f, '==', -1]], exit: { struct: 'n', f, max_hold_h: 12 }, cooldownH: 1, desc: `5dk ${desc}` });
   CANDIDATES.push({ id: `${nm}M-2R`, family: `${f}m`, long: [[f, '==', -1]], short: [[f, '==', 1]], exit: { struct: 'm', f, max_hold_h: 12 }, cooldownH: 1, desc: `AYNA · 5dk ${desc}` });
 }
+// CHoCH variants (10 Dec): t1 1h EMA50 trend, t4 1h EMA200 trend, s liquidity sweep, o from inside an OB, w stop ≥ 1 ATR1h, + combos
+for (const [f, desc] of [['cht1', '1h EMA50 trend yönünde'], ['cht4', '1h EMA200 (≈4h) trend yönünde'], ['cht14', '1h EMA50 ve EMA200 trend yönünde'], ['chs', 'likidite süpürmesi sonrası'],
+  ['cho', 'OB içinden'], ['chw', 'stop ≥ 1 ATR1h'], ['cht1w', 'trend + stop ≥ 1 ATR'], ['chsw', 'süpürme + stop ≥ 1 ATR'], ['chow', 'OB + stop ≥ 1 ATR']]) {
+  const nm = f.toUpperCase().replace('CH', 'CH-');
+  CANDIDATES.push({ id: `${nm}-2R`, family: f, long: [[f, '==', 1]], short: [[f, '==', -1]], exit: { struct: 'n', f, max_hold_h: 12 }, cooldownH: 1, desc: `5dk CHoCH ${desc}, TP 2R` });
+  CANDIDATES.push({ id: `${nm}M-2R`, family: `${f}m`, long: [[f, '==', -1]], short: [[f, '==', 1]], exit: { struct: 'm', f, max_hold_h: 12 }, cooldownH: 1, desc: `AYNA · 5dk CHoCH ${desc}` });
+}
 module.exports = { CANDIDATES, EXITS, ENTRIES, TL };

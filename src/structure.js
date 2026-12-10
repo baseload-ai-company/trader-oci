@@ -214,14 +214,14 @@ function choch(s, maxAtr = Infinity) {
   const i = s.n - 1, b = s.breaks[s.breaks.length - 1];
   if (!b || b.i1 !== i || b.k !== 'CHoCH' || i < 20) return null;
   const d = b.d, e = s.c[i];
-  let sl = d > 0 ? Infinity : -Infinity;
-  for (let j = b.i0; j <= i; j++) sl = d > 0 ? Math.min(sl, s.l[j]) : Math.max(sl, s.h[j]);
+  let sl = d > 0 ? Infinity : -Infinity, ext = b.i0;
+  for (let j = b.i0; j <= i; j++) { const v = d > 0 ? s.l[j] : s.h[j]; if (d > 0 ? v < sl : v > sl) { sl = v; ext = j; } }
   const risk = d * (e - sl);
   let tr = 0;
   for (let j = i - 13; j <= i; j++) tr += Math.max(s.h[j] - s.l[j], Math.abs(s.h[j] - s.c[j - 1]), Math.abs(s.l[j] - s.c[j - 1]));
   const atr = tr / 14;
   if (!(risk > 0.0015 * e) || risk > maxAtr * atr) return null;
-  return { d, entry: e, stop: sl, tp: e + d * 2 * risk, lvl: b.lvl, i0: b.i0, i1: i, slPct: Math.round((risk / e) * 1e4) / 100 };
+  return { d, entry: e, stop: sl, tp: e + d * 2 * risk, lvl: b.lvl, i0: b.i0, i1: i, ext, slPct: Math.round((risk / e) * 1e4) / 100 };
 }
 
 module.exports = { Structure, setup, signal, choch };
