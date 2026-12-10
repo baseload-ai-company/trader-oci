@@ -162,6 +162,11 @@ const STRATEGIES = [
   // bt walk-forward PF 2.10 (Sep 3.18 / Oct 1.35 / Nov 1.91, n 72, p 0.001); L-engatr short side PF 0.58.
   { id: 'L-engup', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['btc.ch24', '>', 1.5]], short: [['btc.ch24', '<', -1e9]], exit: EX_ATR15, cooldownH: 12,
     desc: 'Rejim slotu: BTC 24s > +%1,5 iken L-engatr girişi yalnız LONG; ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
+  // [Opus 5.5 — 2026-12-10 hourly] Lab refill (1 slot): engulf-family wallet trades (n 78): coin's own 1h change in trade
+  // direction → n 49, EV +0.136 USDT/trade, PF 1.71; against → n 29, EV −0.126, PF 0.57 (the 3–15 min stop-outs). Only the
+  // BTC 1h side was tested before (L-engbtc*); the coin's own ch1h side is new. Same entry and ATR15 exit as the leader.
+  { id: 'L-engch1h', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['ch1h', '>', 0]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['ch1h', '<', 0]], exit: EX_ATR15, cooldownH: 12,
+    desc: 'L-engatr girişleri + coinin 1s değişimi işlem yönünde; ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
