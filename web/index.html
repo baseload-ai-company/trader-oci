@@ -1035,9 +1035,11 @@ function drawTA() {
   const f = (x) => x ? `${x.id}: n ${x.n}, PF ${x.pf} (train ${x.is}, OOS ${x.oos})` : '–';
   $('taWarn').innerHTML = `<b>${taMirror ? 'Mirror' : 'Normal'}:</b> ${esc(bt.note || '')} Backtest (ücret+kayma dahil, 66 coin, Ağu–Kas): ${esc(f(m.a))} · ${esc(f(m.b))}.`;
   const rows = [...taRank(1), ...taRank(-1)];
-  if (!taSym || !rows.some((r) => r.c.sym === taSym)) taSym = rows.length ? rows[0].c.sym : TA.coins[0] && TA.coins[0].sym;
+  if (!taSym || !TA.coins.some((c) => c.sym === taSym)) taSym = rows.length ? rows[0].c.sym : TA.coins[0] && TA.coins[0].sym;
   const opt = (arr, lab) => arr.length ? `<optgroup label="${lab}">${arr.map(({ c, p }, i) => `<option value="${esc(c.sym)}"${c.sym === taSym ? ' selected' : ''}>${i + 1}. ${esc(c.sym.replace('USDT', ''))} · ${p.score.toFixed(2)}</option>`).join('')}</optgroup>` : '';
-  $('taSel').innerHTML = opt(taRank(1), 'LONG') + opt(taRank(-1), 'SHORT') + (rows.length ? '' : TA.coins.map((c) => `<option value="${esc(c.sym)}">${esc(c.sym.replace('USDT', ''))} · kurulum yok</option>`).join(''));
+  // coins without a setup stay selectable (chart only); the ones whose 5 OBs already show the 2 + 3 colour pattern first
+  const rest = TA.coins.filter((c) => !taPick(c).dir).sort((a, b) => (b.pullback ? 1 : 0) - (a.pullback ? 1 : 0) || Math.abs(b.ch24) - Math.abs(a.ch24));
+  $('taSel').innerHTML = opt(taRank(1), 'LONG') + opt(taRank(-1), 'SHORT') + (rest.length ? `<optgroup label="Kurulum yok · yalnız grafik">${rest.map((c) => `<option value="${esc(c.sym)}"${c.sym === taSym ? ' selected' : ''}>${esc(c.sym.replace('USDT', ''))}${c.pullback ? ' · 2+3 OB var, filtreye takıldı' : ''} · 24s ${c.ch24 > 0 ? '+' : ''}${c.ch24}%</option>`).join('')}</optgroup>` : '');
   const c = TA.coins.find((x) => x.sym === taSym); if (!c) return;
   const p = taPick(c);
   const d = p.dir > 0 ? ['L', 'LONG'] : p.dir < 0 ? ['S', 'SHORT'] : ['N', 'İŞLEM YOK'];
