@@ -72,4 +72,9 @@ for (const [f, nm, desc] of [['ox', 'OX', '2 yeni + 3 eski zıt renk OB'], ['oxl
   for (const [x, exit] of Object.entries({ yapi: { struct: 'm', f, max_hold_h: 12 }, yapi15R: { struct: 'mr', f, max_hold_h: 12 }, std: EXITS.std, atr15: EXITS.atr15 }))
     CANDIDATES.push({ id: `${nm}M-${x}`, family: `${f}m`, long: [[f, '==', -1]], short: [[f, '==', 1]], exit, cooldownH: 2, desc: `AYNA · OB 5dk · ${desc} · ters yön, kendi yapısı; çıkış ${x}` });
 }
+// (c) CHoCH entry (Ali, 10 Dec): 5m CHoCH close, SL farthest wick of the CHoCH leg, TP 2R; CHC = stop ≤ 3 ATR; M = mirror
+for (const [f, nm, desc] of [['ch', 'CH', 'CHoCH, SL en uç fitil, TP 2R'], ['chc', 'CHC', 'CHoCH, stop ≤ 3 ATR, TP 2R']]) {
+  CANDIDATES.push({ id: `${nm}-2R`, family: f, long: [[f, '==', 1]], short: [[f, '==', -1]], exit: { struct: 'n', f, max_hold_h: 12 }, cooldownH: 1, desc: `5dk ${desc}` });
+  CANDIDATES.push({ id: `${nm}M-2R`, family: `${f}m`, long: [[f, '==', -1]], short: [[f, '==', 1]], exit: { struct: 'm', f, max_hold_h: 12 }, cooldownH: 1, desc: `AYNA · 5dk ${desc}` });
+}
 module.exports = { CANDIDATES, EXITS, ENTRIES, TL };

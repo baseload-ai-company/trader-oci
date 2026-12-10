@@ -12,7 +12,7 @@ const { ALL_STRATEGIES, matches, exitFor, noiseOk } = require('../src/strategies
 const { CANDIDATES } = require('./candidates');
 const { twoLine, agg15 } = require('../src/twoline');
 const { obSig } = require('../src/ob');
-const { Structure, signal: obSignal } = require('../src/structure');
+const { Structure, signal: obSignal, choch } = require('../src/structure');
 
 const [dataDir = 'bt/data', outDir = 'bt/out'] = process.argv.slice(2);
 const FEE = 0.0005, SLIP = 0.0005, NOTIONAL = 6, TOPN = 10, MINQV = 50e6, H = 3.6e6, M5 = 3e5;
@@ -46,6 +46,8 @@ for (const s of syms) {
     const b = D[s].m5n[i]; st.push(b[0], b[1], b[2], b[3], b[4]);
     if (i < 300) continue;
     const g = { ox: obSignal(st), oxl: obSignal(st, true), oxb: obSignal(st, false, true), oxlb: obSignal(st, true, true) };
+    // (c) CHoCH entry, SL at the farthest wick, TP 2R (ch: no cap, chc: stop ≤ 3 ATR)
+    for (const [k, cap] of [['ch', Infinity], ['chc', 3]]) { const c = choch(st, cap); g[k] = c ? { d: c.d, sl: c.slPct, tp: 2 * c.slPct } : { d: 0 }; }
     if (Object.values(g).some((x) => x.d)) { const r = {}; for (const [k, x] of Object.entries(g)) Object.assign(r, { [k]: x.d, [k + 'Sl']: x.sl, [k + 'Tp']: x.tp }); D[s].ox.set(i, r); }
   }
 }
@@ -80,7 +82,7 @@ function snap(s, t, full = true) {
   return {
     s, px: last, mark: last, ch24, ch4h: rd((last / cl[n - 4] - 1) * 100), ch1h: rd((last / cl[n - 1] - 1) * 100),
     atr1h: rd((tr / 14) * 100), vr: rd(qv[n - 1] / avgQv), rng: rd(hi24 > lo24 ? (last - lo24) / (hi24 - lo24) : 0.5), fund: 0, qv24: qvRoll,
-    ..._test.indicators(done, last), mi, ...tl2(d, t, hi, mi), ...(d.ox.get(mi) || { ox: 0, oxl: 0, oxb: 0, oxlb: 0 }),
+    ..._test.indicators(done, last), mi, ...tl2(d, t, hi, mi), ...(d.ox.get(mi) || { ox: 0, oxl: 0, oxb: 0, oxlb: 0, ch: 0, chc: 0 }),
   };
 }
 

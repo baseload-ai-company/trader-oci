@@ -9,7 +9,7 @@
 // structure (stop and TP swap places). Analysis view only: never touches the wallet or the lab. Output: ta.json on
 // gh-pages, rebuilt every 15 minutes by publish().
 const bn = require('./binance');
-const { Structure, setup } = require('./structure');
+const { Structure, setup, choch } = require('./structure');
 
 const BARS = 300, HIST = 999, TOPN = 60, MINQV = 50e6, KEEP = ['BTCUSDT', 'ETHUSDT'];
 const rd = (x, d = 6) => (x == null || !isFinite(x) ? null : +x.toPrecision(d));
@@ -21,7 +21,8 @@ function analyse(sym, k5, qv, ch24) {
   // the structure runs over the whole history (1000 bars ≈ 3.5 days, so older OBs that are still valid are known); the
   // chart shows the last 300 bars, so every bar index below is shifted by `off`
   const st = new Structure();
-  for (const b of all) st.push(b[0], b[1], b[2], b[3], b[4]);
+  let ch = null; // (c) latest CHoCH entry (Ali 10 Dec): SL farthest wick, TP 2R
+  for (const b of all) { st.push(b[0], b[1], b[2], b[3], b[4]); const c = choch(st); if (c) ch = c; else if (ch && (ch.d > 0 ? b[3] <= ch.stop || b[2] >= ch.tp : b[2] >= ch.stop || b[3] <= ch.tp)) ch = null; }
   const e = live[1], v = setup(st, e), A = v.atr, tr = v.trend;
   // the window always reaches back to where the long trend starts (Ali: "uzun trendin başlangıcı görselde görülmeli"):
   // 300 bars, or from 24 bars before the long line's first OB and the oldest of the 5 OBs, whichever is earlier
@@ -49,7 +50,14 @@ function analyse(sym, k5, qv, ch24) {
   else if (v.dS != null && v.dS > 0 && v.brk == null) plan = mk(tr, `(a) kısa çizgi kırılımı bekleniyor (${v.dS.toFixed(1)} ATR)`, 2 * prox(v.dS, 6), v.stop, v.tp, { case: 'a', wait: true });
   else if (v.short) plan = mk(tr, `(a) kısa çizgi kırılmış, ${tn} trendi devam`, 1.4 * Math.max(0.2, 1 - (st.n - 1 - v.brk) / 48), v.stop, v.tp, { case: 'a' });
   else plan = none('pullback var ama kısa çizgi çizilemedi');
-  if (plan.dir) { const rr = Math.abs(plan.tp - plan.entry) / Math.abs(plan.entry - plan.stop); if (!(rr >= 1.5)) plan = none(`ödül/risk ${rr.toFixed(2)} < 1.5`); }
+  // (c) CHoCH, while it is ≤ 1 h old and neither SL nor TP was touched; entry = the CHoCH close (the box starts there)
+  if (!plan.dir && ch && st.n - 1 - ch.i1 <= 12) {
+    const age = st.n - 1 - ch.i1, R = ch.d;
+    plan = { dir: R, entry: rd(ch.entry), stop: rd(ch.stop), tp: rd(ch.tp), case: 'c', from: ch.i1, score: Math.round(2.5 * (1 - age / 13) * 100) / 100,
+      setup: `(c) CHoCH ${R > 0 ? 'yukarı' : 'aşağı'} (${age * 5} dk önce): SL en uç fitil, TP 2R`,
+      m: { dir: -R, entry: rd(ch.entry), stop: rd(ch.tp), tp: rd(ch.stop), setup: '(c) CHoCH aynası', case: 'c', from: ch.i1, score: Math.round(2.5 * (1 - age / 13) * 100) / 100 } };
+  }
+  if (plan.dir && plan.case !== 'c') { const rr = Math.abs(plan.tp - plan.entry) / Math.abs(plan.entry - plan.stop); if (!(rr >= 1.5)) plan = none(`ödül/risk ${rr.toFixed(2)} < 1.5`); }
   return {
     sym, px: rd(m5[m5.length - 1][4]), ch24: Math.round(ch24 * 100) / 100, qvM: Math.round(qv / 1e6), atr: rd((A / e) * 100, 3),
     trend: tr, pullback: !!v.pullback, fired: !!v.fired,
@@ -61,7 +69,7 @@ function analyse(sym, k5, qv, ch24) {
     hiLo: st.major.hi && st.major.lo ? { top: rd(st.major.hi.v), ti: st.major.hi.i - off, topStrong: st.bias < 0, bot: rd(st.major.lo.v), bi: st.major.lo.i - off, botStrong: st.bias > 0 } : null,
     long: v.long && { i0: v.long.i0 - off, v0: rd(v.long.v0), slope: rd(v.long.slope) },
     short: v.short && { i0: v.short.i0 - off, v0: rd(v.short.v0), slope: rd(v.short.slope) },
-    plan, t0: m5[0][0], tf: 3e5, start: v.long ? v.long.i0 - off : null,
+    plan: plan.from != null ? { ...plan, from: plan.from - off } : plan, t0: m5[0][0], tf: 3e5, start: v.long ? v.long.i0 - off : null,
     bars: m5.map((b) => [rd(b[1]), rd(b[2]), rd(b[3]), rd(b[4])]), live: [rd(live[1]), rd(live[2]), rd(live[3]), rd(live[4])], liveT: live[0],
   };
 }
@@ -71,7 +79,8 @@ const BT = {
   note: 'Analiz görünümü, işlem sinyali değil. Filtreli kural 4 ayda 66 coinde yalnız birkaç kez tetiklendi: istatistiksel kenar kanıtlanmadı. Kasa ve gölge işlemleri bu sayfadan etkilenmez.',
   a: { id: '(a) 2+3 OB, filtreli (R:R ≥ 1.5, stop ≤ 5 ATR)', n: 2, pf: 0.69, is: 0, oos: 99, pf0: 0.74 },
   b: { id: '(b) uzun çizgi kırıldı, filtreli', n: 4, pf: 0, is: 0, oos: 0, pf0: 0 },
-  mirror: { a: { id: '(a) ayna', n: 4, pf: 0.14, is: 0.26, oos: 0, pf0: 0.14 }, b: { id: '(b) ayna', n: 5, pf: 99, is: 99, oos: 99, pf0: 99 } },
+  c: { id: '(c) CHoCH, SL en uç fitil, TP 2R', n: 3706, pf: 0.85, is: 0.81, oos: 0.93, pf0: 0.93 },
+  mirror: { a: { id: '(a) ayna', n: 4, pf: 0.14, is: 0.26, oos: 0, pf0: 0.14 }, b: { id: '(b) ayna', n: 5, pf: 99, is: 99, oos: 99, pf0: 99 }, c: { id: '(c) ayna', n: 4115, pf: 0.97, is: 0.97, oos: 0.97, pf0: 1.07 } },
 };
 
 async function build() {
