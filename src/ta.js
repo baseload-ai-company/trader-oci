@@ -4,7 +4,7 @@
 //   (a) long line intact: trade the long trend when the short line breaks; stop past the nearest trend-colour OB, TP at
 //       the pullback start.  (b) long line broken: trade the new direction; stop past the OB of the breaking move, TP at
 //       the oldest of the 5 OBs. Entry = open of the 5m bar forming now.
-// The pool (BTC, ETH + the 60 biggest 24h movers with ≥ 50 M USDT volume) is scanned and only coins with a setup are kept;
+// The pool (BTC, ETH + the 60 biggest 24h movers with ≥ 50 M USDT volume, crypto perps only) is scanned; every coin is kept;
 // the page lists longs on the left and shorts on the right (natural hedge). Mirror = the opposite trade on its own
 // structure (stop and TP swap places). Analysis view only: never touches the wallet or the lab. Output: ta.json on
 // gh-pages, rebuilt every 15 minutes by publish().
@@ -87,7 +87,7 @@ async function build() {
   for (const s of syms) {
     try {
       const a = analyse(s, await bn.klines(s, '5m', { limit: HIST + 1 }), +by.get(s).quoteVolume, +by.get(s).priceChangePercent);
-      if (a && (a.plan.dir || KEEP.includes(s))) coins.push(a);
+      if (a) coins.push(a); // every scanned coin: its chart can be opened even without a setup
     } catch (e) { /* one coin failing must not stop the page */ }
   }
   return { generated_utc: new Date().toISOString(), tf: '5m', bars: BARS, scanned: syms.length, coins, bt: BT };
