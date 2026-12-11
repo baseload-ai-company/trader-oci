@@ -77,4 +77,14 @@ for (const [f, nm, desc] of [['ch', 'CH', 'CHoCH, SL en uç fitil, TP 2R'], ['ch
   CANDIDATES.push({ id: `${nm}-2R`, family: f, long: [[f, '==', 1]], short: [[f, '==', -1]], exit: { struct: 'n', f, max_hold_h: 12 }, cooldownH: 1, desc: `5dk ${desc}` });
   CANDIDATES.push({ id: `${nm}M-2R`, family: `${f}m`, long: [[f, '==', -1]], short: [[f, '==', 1]], exit: { struct: 'm', f, max_hold_h: 12 }, cooldownH: 1, desc: `AYNA · 5dk ${desc}` });
 }
+// Pump test (Ali, 11 Dec: UMA/ZETA won after a CHoCH at the top of a big vertical pump): CH-2R only after a ≥X % move in
+// the last W h. PS = short CHoCH after pump, PL = long CHoCH after pump, DL = long CHoCH after dump, DS = short after dump.
+const NEVER = [['ch', '==', 9]];
+for (const w of [2, 4]) for (const x of [10, 20, 30]) {
+  const c = { cooldownH: 1, exit: { struct: 'n', f: 'ch', max_hold_h: 12 }, family: 'chpump' };
+  CANDIDATES.push({ id: `PS${w}h${x}`, ...c, long: NEVER, short: [['ch', '==', -1], [`pu${w}`, '>=', x]], desc: `short CHoCH, ${w}s içinde ≥%${x} pump sonrası` });
+  CANDIDATES.push({ id: `PL${w}h${x}`, ...c, long: [['ch', '==', 1], [`pu${w}`, '>=', x]], short: NEVER, desc: `long CHoCH, ${w}s içinde ≥%${x} pump sonrası` });
+  CANDIDATES.push({ id: `DL${w}h${x}`, ...c, long: [['ch', '==', 1], [`dn${w}`, '>=', x]], short: NEVER, desc: `long CHoCH, ${w}s içinde ≥%${x} düşüş sonrası` });
+  CANDIDATES.push({ id: `DS${w}h${x}`, ...c, long: NEVER, short: [['ch', '==', -1], [`dn${w}`, '>=', x]], desc: `short CHoCH, ${w}s içinde ≥%${x} düşüş sonrası` });
+}
 module.exports = { CANDIDATES, EXITS, ENTRIES, TL };

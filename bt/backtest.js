@@ -82,10 +82,25 @@ function snap(s, t, full = true) {
   return {
     s, px: last, mark: last, ch24, ch4h: rd((last / cl[n - 4] - 1) * 100), ch1h: rd((last / cl[n - 1] - 1) * 100),
     atr1h: rd((tr / 14) * 100), vr: rd(qv[n - 1] / avgQv), rng: rd(hi24 > lo24 ? (last - lo24) / (hi24 - lo24) : 0.5), fund: 0, qv24: qvRoll,
-    ..._test.indicators(done, last), mi, ...tl2(d, t, hi, mi), ...(d.ox.get(mi) || { ox: 0, oxl: 0, oxb: 0, oxlb: 0, ch: 0, chc: 0 }),
+    ..._test.indicators(done, last), mi, ...tl2(d, t, hi, mi), ...pump(d, mi), ...(d.ox.get(mi) || { ox: 0, oxl: 0, oxb: 0, oxlb: 0, ch: 0, chc: 0 }),
   };
 }
 
+
+// Pump/dump size before the scan (Ali, 11 Dec: CHoCH at the top of a vertical pump): largest low→later-high rise (pu) and
+// high→later-low drop (dn) inside the last 2h / 4h of 5m bars, in %.
+function pump(d, mi) {
+  const r = {};
+  for (const [k, w] of [[2, 24], [4, 48]]) {
+    let mn = Infinity, mx = -Infinity, pu = 0, dn = 0;
+    for (let j = Math.max(0, mi - w + 1); j <= mi; j++) {
+      const b = d.m5n[j]; mn = Math.min(mn, b[3]); mx = Math.max(mx, b[2]);
+      pu = Math.max(pu, (b[2] / mn - 1) * 100); dn = Math.max(dn, (1 - b[3] / mx) * 100);
+    }
+    r['pu' + k] = rd(pu); r['dn' + k] = rd(dn);
+  }
+  return r;
+}
 
 // Two-line fields (src/twoline.js), only on scans that fall right after a 15m close (entry = open of the new 15m bar).
 const TL2_ZERO = { lt: 0, opp: 0, r2brk: 0, r2bnc: 0, w2swp: 0, w2fake: 0, ob: 0, obS: 0, obL: 0 };
