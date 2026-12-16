@@ -172,6 +172,14 @@ const STRATEGIES = [
   // stopped within minutes (e.g. ch1h 12 %, stop in 1 min); against → n 47, PF 0.89. L-engch1h has no upper cap; cap at 5 %.
   { id: 'L-engch1hcap', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['ch1h', '>', 0], ['ch1h', '<=', 5]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['ch1h', '<', 0], ['ch1h', '>=', -5]], exit: EX_ATR15, cooldownH: 12,
     desc: 'L-engatr girişleri + coinin 1s değişimi işlem yönünde ama en çok 5 % (sıçramanın tepesinden girme); ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
+  // [Opus 5.5 — 2026-12-16 21:00 hourly] Lab refill (2 slots): engulf + ATR15 wallet trades (n 66, deduped): LONG n 54,
+  // EV +0.071 USDT/trade, PF 1.31; SHORT n 12, EV −0.126, PF 0.62 (bt short side PF 0.58 too). L-engup keeps long-only but
+  // only under BTC 24 h > +1.5 % (n 14, slow); test long-only without the regime gate. Within LONG: ch24 ≥ 15 % → n 39,
+  // EV +0.129, PF 1.55 (halves 2.04 / 1.03); ch24 < 15 % → n 15, PF 0.66. L-engatr24 only asked ch24 > 0 on both sides.
+  { id: 'L-englong', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2]], short: [['btc.ch24', '<', -1e9]], exit: EX_ATR15, cooldownH: 12,
+    desc: 'L-engatr girişleri yalnız LONG (rejim şartı yok); ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
+  { id: 'L-engtop', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['ch24', '>=', 15]], short: [['btc.ch24', '<', -1e9]], exit: EX_ATR15, cooldownH: 12,
+    desc: 'L-engatr girişleri yalnız LONG ve coin 24s ≥ +15 % (güçlü top mover); ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };

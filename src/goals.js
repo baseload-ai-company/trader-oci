@@ -49,4 +49,6 @@ module.exports = {
   'L-engvr16': 'Yutan mum + ATR15 gölge işlemlerinde (n 109) vr ≥ 1,6 olanlar EV +0,236 USDT/işlem (PF 2,44), vr < 1,6 olanlar EV +0,002 (PF 1,01); aralık filtresi olmadan yalnız güçlü hacmi test edip 50 işlem barına hızlı ulaşmak.',
   'L-engch1h': 'Yutan mum ailesi gerçek işlemlerinde (n 78) coinin 1 saatlik değişimi işlem yönündeyse EV +0,136 USDT/işlem (PF 1,71, n 49), tersindeyse EV −0,126 (PF 0,57, n 29); ters yönlü 1 saatte açılan, dakikalar içinde stoplanan girişleri elemek.',
   'L-engch1hcap': 'Yutan mum ailesinde (n 128) 1 saatlik değişim işlem yönünde 0–5 % iken EV +0,110 USDT/işlem (PF 1,58, n 66), 5 %’ten büyükse PF 1,00 ve dakikalar içinde stop; L-engch1h’ye üst sınır koyup sıçramanın tepesinden girişi elemek.',
+  'L-englong': 'Yutan mum + ATR15 kasa işlemlerinde (n 66) LONG EV +0,071 USDT/işlem (PF 1,31, n 54), SHORT EV −0,126 (PF 0,62, n 12); L-engup’taki BTC rejim şartı olmadan short tarafını kapatıp yalnız LONG test etmek.',
+  'L-engtop': 'Yutan mum LONG işlemlerinde coin 24s ≥ +15 % iken EV +0,129 USDT/işlem (PF 1,55, n 39; yarılar 2,04 / 1,03), < 15 % iken PF 0,66 (n 15); girişi güçlü top mover LONG’larla sınırlamak.',
 };
