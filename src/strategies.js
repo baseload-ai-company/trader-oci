@@ -167,6 +167,11 @@ const STRATEGIES = [
   // BTC 1h side was tested before (L-engbtc*); the coin's own ch1h side is new. Same entry and ATR15 exit as the leader.
   { id: 'L-engch1h', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['ch1h', '>', 0]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['ch1h', '<', 0]], exit: EX_ATR15, cooldownH: 12,
     desc: 'L-engatr girişleri + coinin 1s değişimi işlem yönünde; ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
+  // [Opus 5.5 — 2026-12-16 hourly] Lab refill (1 slot): engulf + ATR15 family trades (n 128, deduped): coin's 1h change in
+  // trade direction 0–5 % → n 66, EV +0.110 USDT/trade, PF 1.58 (halves 2.12 / 1.07); > 5 % (spike already run) → n 12, PF 1.00,
+  // stopped within minutes (e.g. ch1h 12 %, stop in 1 min); against → n 47, PF 0.89. L-engch1h has no upper cap; cap at 5 %.
+  { id: 'L-engch1hcap', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['ch1h', '>', 0], ['ch1h', '<=', 5]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['ch1h', '<', 0], ['ch1h', '>=', -5]], exit: EX_ATR15, cooldownH: 12,
+    desc: 'L-engatr girişleri + coinin 1s değişimi işlem yönünde ama en çok 5 % (sıçramanın tepesinden girme); ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
