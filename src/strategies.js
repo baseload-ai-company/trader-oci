@@ -180,6 +180,12 @@ const STRATEGIES = [
     desc: 'L-engatr girişleri yalnız LONG (rejim şartı yok); ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
   { id: 'L-engtop', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['ch24', '>=', 15]], short: [['btc.ch24', '<', -1e9]], exit: EX_ATR15, cooldownH: 12,
     desc: 'L-engatr girişleri yalnız LONG ve coin 24s ≥ +15 % (güçlü top mover); ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat' },
+  // [Opus 5.5 — 2026-12-19 hourly] Lab refill (1 slot): engulf refinements are not repeated (4-month bt PF < 0.9 on most).
+  // The proven sweep entry (L-sweeptr) hits its 4 % stop cap on coins with ATR1h 3.4–8.8 %: live shadow n 16, 10 stops. bt
+  // (bt/out/results.md, S-sw24tr-cap6, 4 Aug – 30 Nov): 6 % cap + 1.5×SL target n 175, PF 1.62 (IS 1.36, OOS 2.66) vs
+  // L-sweeptr n 158, PF 1.48 (1.32 / 2.29). Shadow only: not in CFG.proven.
+  { id: 'L-sweepcap', long: [['sw24', '==', 1], ['ema50', '==', 1]], short: [['sw24', '==', -1], ['ema50', '==', -1]], exit: { sl_atr_k: 1.5, sl_min: 1.5, sl_max: 6, tp_mult: 1.5, max_hold_h: 8 }, cooldownH: 12,
+    desc: 'L-sweeptr girişleri, sınırlı ATR stopu: SL = ATR1h ×1,5 (1,5–6 %), TP = 1,5×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
