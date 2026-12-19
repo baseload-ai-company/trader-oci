@@ -148,7 +148,7 @@ async function build() {
   const equity = [...db.lines('equity.jsonl').slice(-1999), { ts: now, equity: Math.round(liveEq * 1e4) / 1e4, live: true }];
   const strategies = [{ version: 'v1', at: s.createdAt, rules: STRATEGIES.find((x) => x.id === 'v1').desc, reason: 'Oracle Frankfurt üzerinde yeni sistemin başlangıç stratejisi (kural motoru, saatlik).' },
     ...(s.history || []).map((h) => ({ version: h.to, at: h.t, rules: h.to === 'FLAT' ? 'FLAT: aktif strateji yok, yeni gerçek işlem açılmıyor' : (STRATEGIES.find((x) => x.id === h.to) || {}).desc || h.to,
-      reason: h.rule === 'KILL' ? `${h.from} öldürüldü (${h.why})${h.to === 'FLAT' ? '; uygun aday yok, kasa beklemede.' : `; yerine EV ${h.ev} USDT/işlem, PF ${h.pf}, ${h.n} gölge işlemle geçti.`}` : `EV kuralı: ${h.from} yerine geçti (${h.ev != null ? `EV ${h.ev} USDT/işlem, ` : ''}PF ${h.pf}, ${h.n} gölge işlem).` }))];
+      reason: h.rule === 'GATE' ? h.why : h.rule === 'KILL' ? `${h.from} öldürüldü (${h.why})${h.to === 'FLAT' ? '; uygun aday yok, kasa beklemede.' : `; yerine EV ${h.ev} USDT/işlem, PF ${h.pf}, ${h.n} gölge işlemle geçti.`}` : `EV kuralı: ${h.from} yerine geçti (${h.ev != null ? `EV ${h.ev} USDT/işlem, ` : ''}PF ${h.pf}, ${h.n} gölge işlem).` }))];
   // EV per strategy, same as engine.evaluate(): net USDT per trade over the last 20 closed shadow trades.
   const evBy = {};
   for (const t of [...strades].sort((x, y) => x.closedAt - y.closedAt)) (evBy[t.strategy] = evBy[t.strategy] || []).push(t.net);
