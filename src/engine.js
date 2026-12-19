@@ -28,10 +28,10 @@ const CFG = {
   // Wallet gate (19 Dec, Ali: "find the one, make the profit"): off-regime, the wallet (active, switch, kill hand-over,
   // fast exit, idle fill) may only trade a strategy with a 4-month offline-bt edge. bt 4 Aug–30 Nov, 66 coins, 42
   // strategies: only L-sweeptr is PF > 1 in every month on both sides (n 184, PF 1.61; Aug 1.14 / Sep 1.42 / Oct 1.76 /
-  // Nov 2.41; long 1.46, short 1.77). The engulf family that held the wallet is PF < 0.9 in bt (L-engvr 0.86, L-engwide
+  // Nov 2.41; long 1.46, short 1.77). Re-run on today's code (bt/out/results.md, 19 Dec): n 158, PF 1.48, IS 1.32, OOS 2.29. The engulf family that held the wallet is PF < 0.9 in bt (L-engvr 0.86, L-engwide
   // 0.89, L-engatr 0.88; shorts 0.58–0.66): its live shadow PF 1.3–2 was luck + selection, and the wallet lost −1.77 USDT
   // 24 Nov–18 Dec (L-engwide alone −3.23, PF 0.47). The regime slot (L-engup, own walk-forward evidence) is unchanged.
-  proven: { 'L-sweeptr': { btN: 184, btPF: 1.61 } },
+  proven: { 'L-sweeptr': { btN: 158, btPF: 1.48 } },
   // A proven strategy is judged on a longer record: lab housekeeping (7 losers, PF < 1) retired L-sweeptr live at shadow
   // n 17 (PF 0.96; a 17-trade bt window is that bad 27 % of the time) and fires in 52 % of random bt starts within 60
   // trades. Kill for proven ids: >= 50 trades, PF < 0.9 (bt: good strategy killed 27 %, losers caught 78 % within 120).
