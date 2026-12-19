@@ -2405,6 +2405,202 @@
    "desc": "Rejim slotu: BTC 24s > +%1,5 iken L-engatr girişi yalnız LONG; ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat"
   },
   {
+   "id": "L-engch1h",
+   "family": "lab",
+   "all": {
+    "n": 662,
+    "pf": 0.8,
+    "net": -18.377,
+    "wr": 0.4,
+    "ev": -0.0278
+   },
+   "is": {
+    "n": 492,
+    "pf": 0.78,
+    "net": -12.706,
+    "wr": 0.39,
+    "ev": -0.0258
+   },
+   "oos": {
+    "n": 170,
+    "pf": 0.84,
+    "net": -5.671,
+    "wr": 0.42,
+    "ev": -0.0334
+   },
+   "g": {
+    "all": {
+     "n": 662,
+     "pf": 0.88,
+     "net": -10.411,
+     "wr": 0.42,
+     "ev": -0.0157
+    },
+    "is": {
+     "n": 492,
+     "pf": 0.88,
+     "net": -6.793,
+     "wr": 0.41,
+     "ev": -0.0138
+    },
+    "oos": {
+     "n": 170,
+     "pf": 0.9,
+     "net": -3.619,
+     "wr": 0.45,
+     "ev": -0.0213
+    }
+   },
+   "desc": "L-engatr girişleri + coinin 1s değişimi işlem yönünde; ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat"
+  },
+  {
+   "id": "L-engch1hcap",
+   "family": "lab",
+   "all": {
+    "n": 652,
+    "pf": 0.84,
+    "net": -13.871,
+    "wr": 0.4,
+    "ev": -0.0213
+   },
+   "is": {
+    "n": 485,
+    "pf": 0.78,
+    "net": -12.22,
+    "wr": 0.39,
+    "ev": -0.0252
+   },
+   "oos": {
+    "n": 167,
+    "pf": 0.95,
+    "net": -1.651,
+    "wr": 0.44,
+    "ev": -0.0099
+   },
+   "g": {
+    "all": {
+     "n": 652,
+     "pf": 0.93,
+     "net": -6.014,
+     "wr": 0.42,
+     "ev": -0.0092
+    },
+    "is": {
+     "n": 485,
+     "pf": 0.88,
+     "net": -6.383,
+     "wr": 0.41,
+     "ev": -0.0132
+    },
+    "oos": {
+     "n": 167,
+     "pf": 1.01,
+     "net": 0.369,
+     "wr": 0.46,
+     "ev": 0.0022
+    }
+   },
+   "desc": "L-engatr girişleri + coinin 1s değişimi işlem yönünde ama en çok 5 % (sıçramanın tepesinden girme); ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat"
+  },
+  {
+   "id": "L-englong",
+   "family": "lab",
+   "all": {
+    "n": 463,
+    "pf": 1.1,
+    "net": 6.212,
+    "wr": 0.42,
+    "ev": 0.0134
+   },
+   "is": {
+    "n": 352,
+    "pf": 1.11,
+    "net": 4.062,
+    "wr": 0.44,
+    "ev": 0.0115
+   },
+   "oos": {
+    "n": 111,
+    "pf": 1.09,
+    "net": 2.15,
+    "wr": 0.38,
+    "ev": 0.0194
+   },
+   "g": {
+    "all": {
+     "n": 463,
+     "pf": 1.21,
+     "net": 11.783,
+     "wr": 0.45,
+     "ev": 0.0254
+    },
+    "is": {
+     "n": 352,
+     "pf": 1.24,
+     "net": 8.296,
+     "wr": 0.46,
+     "ev": 0.0236
+    },
+    "oos": {
+     "n": 111,
+     "pf": 1.16,
+     "net": 3.487,
+     "wr": 0.41,
+     "ev": 0.0314
+    }
+   },
+   "desc": "L-engatr girişleri yalnız LONG (rejim şartı yok); ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat"
+  },
+  {
+   "id": "L-engtop",
+   "family": "lab",
+   "all": {
+    "n": 146,
+    "pf": 1.24,
+    "net": 8.348,
+    "wr": 0.46,
+    "ev": 0.0572
+   },
+   "is": {
+    "n": 84,
+    "pf": 1.42,
+    "net": 6.653,
+    "wr": 0.48,
+    "ev": 0.0792
+   },
+   "oos": {
+    "n": 62,
+    "pf": 1.09,
+    "net": 1.695,
+    "wr": 0.44,
+    "ev": 0.0273
+   },
+   "g": {
+    "all": {
+     "n": 146,
+     "pf": 1.3,
+     "net": 10.115,
+     "wr": 0.47,
+     "ev": 0.0693
+    },
+    "is": {
+     "n": 84,
+     "pf": 1.5,
+     "net": 7.672,
+     "wr": 0.5,
+     "ev": 0.0913
+    },
+    "oos": {
+     "n": 62,
+     "pf": 1.13,
+     "net": 2.442,
+     "wr": 0.44,
+     "ev": 0.0394
+    }
+   },
+   "desc": "L-engatr girişleri yalnız LONG ve coin 24s ≥ +15 % (güçlü top mover); ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat"
+  },
+  {
    "id": "S-sw24-std",
    "family": "sweep",
    "all": {
