@@ -25,6 +25,17 @@ const CFG = {
   regime: { id: 'L-engup', btcCh24: 1.5 }, // regime slot (Ali, 8 Dec: "dönemsel kârı cebe atıp dönemsel olmayan için ayrı strateji")
   maxLossUsd: 0.5, // loss cap (Ali, 9 Dec: "yap"): notional shrinks so a stop-out costs at most ~0.5 USDT incl. fees/slip.
   // Replay on 141 wallet trades: PF 1.02 -> 1.03, net +0.48 -> +0.60, worst trade -1.21 -> -0.55; 1000 shadow trades PF 1.18 -> 1.21.
+  // Wallet gate (19 Dec, Ali: "find the one, make the profit"): off-regime, the wallet (active, switch, kill hand-over,
+  // fast exit, idle fill) may only trade a strategy with a 4-month offline-bt edge. bt 4 Aug–30 Nov, 66 coins, 42
+  // strategies: only L-sweeptr is PF > 1 in every month on both sides (n 184, PF 1.61; Aug 1.14 / Sep 1.42 / Oct 1.76 /
+  // Nov 2.41; long 1.46, short 1.77). The engulf family that held the wallet is PF < 0.9 in bt (L-engvr 0.86, L-engwide
+  // 0.89, L-engatr 0.88; shorts 0.58–0.66): its live shadow PF 1.3–2 was luck + selection, and the wallet lost −1.77 USDT
+  // 24 Nov–18 Dec (L-engwide alone −3.23, PF 0.47). The regime slot (L-engup, own walk-forward evidence) is unchanged.
+  proven: { 'L-sweeptr': { btN: 184, btPF: 1.61 } },
+  // A proven strategy is judged on a longer record: lab housekeeping (7 losers, PF < 1) retired L-sweeptr live at shadow
+  // n 17 (PF 0.96; a 17-trade bt window is that bad 27 % of the time) and fires in 52 % of random bt starts within 60
+  // trades. Kill for proven ids: >= 50 trades, PF < 0.9 (bt: good strategy killed 27 %, losers caught 78 % within 120).
+  provenKillN: 50, provenKillPF: 0.9, // revival of retired proven ids: retire.js REVIVED
   lockN: 100, // lock (Ali, 8 Dec: "uygula"): the active strategy stays until 100 wallet trades; only the kill rule removes it earlier
 };
 // Regime slot: while BTC is up > CFG.regime.btcCh24 % over 24 h, the wallet trades only the regime strategy (L-engatr
@@ -34,6 +45,9 @@ const CFG = {
 // from before this rule, count as unknown and stay in). The regime strategy is never active, backup or switch target;
 // the kill rule judges it on its shadow book like any lab strategy.
 const isRegime = (id) => id === CFG.regime.id;
+const isProven = (id) => Object.prototype.hasOwnProperty.call(CFG.proven, id);
+const walletOk = (id) => isProven(id) && STRATEGIES.some((x) => x.id === id);
+const { isRet } = require('./retire'); // retired.json, minus revived proven ids (entries before their revival date)
 const inRegime = (btc) => !!btc && btc.ch24 > CFG.regime.btcCh24;
 const offRegime = (sh) => sh.filter((t) => !(t.btc24 > CFG.regime.btcCh24));
 const FLAT = 'FLAT'; // no active strategy: the wallet stands aside until a lab candidate passes the EV switch rule
@@ -263,7 +277,7 @@ function evaluate(s, now) {
   if (!s.evRule) { s.evRule = true; s.switchMinN = CFG.switchMinN; } // one-time: the 20-trade bar came from the old PF probation
   const sh = db.lines('strades.jsonl').sort((x, y) => x.closedAt - y.closedAt);
   const shOff = offRegime(sh);
-  const by = Object.fromEntries(STRATEGIES.filter((x) => !isRegime(x.id)).map((x) => [x.id, stableEv(shOff, x.id)]));
+  const by = Object.fromEntries(STRATEGIES.filter((x) => walletOk(x.id)).map((x) => [x.id, stableEv(shOff, x.id)]));
   const act = by[s.active] || { n: 0, ev: 0 };
   const note = { t: now, active: s.active, stats: by, trigger: `${s.closedSinceEval || 0} closed trades`, rule: 'EV' };
   s.switchMinN = CFG.switchMinN; // fixed 20-trade bar; the old probation is replaced by fastExit()
@@ -344,7 +358,7 @@ function fastExit(s, now) {
   s.benched = s.benched || {};
   s.benched[s.active] = now;
   const sh = db.lines('strades.jsonl').sort((x, y) => x.closedAt - y.closedAt);
-  const cand = STRATEGIES.filter((x) => !isRegime(x.id)).map((x) => stableEv(offRegime(sh), x.id))
+  const cand = STRATEGIES.filter((x) => walletOk(x.id)).map((x) => stableEv(offRegime(sh), x.id))
     .filter((x) => x.id !== s.active && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.n >= CFG.switchMinN && x.stable && x.ev > 0)
     .sort((a, b) => b.ev - a.ev || b.n - a.n);
   const hist = (s.history || []).slice().reverse().find((h) => h.to === s.active);
@@ -376,7 +390,8 @@ function fastExit(s, now) {
 // shadow trades. A killed active strategy hands over to the best lab candidate that meets the switch bar (n >= switchMinN
 // shadow trades, EV > 0, not itself kill-eligible); if none qualifies the wallet goes FLAT (no new real entries) and
 // evaluate() lets the first qualifying candidate back in. Open real positions run to their own SL/TP/time exit.
-function killed(sh, id) { const st = stats(sh.filter((t) => t.strategy === id)); return st.n >= CFG.killN && st.pf < CFG.killPF; }
+const killBar = (id) => (isProven(id) ? { n: CFG.provenKillN, pf: CFG.provenKillPF } : { n: CFG.killN, pf: CFG.killPF });
+function killed(sh, id) { const st = stats(sh.filter((t) => t.strategy === id)), b = killBar(id); return st.n >= b.n && st.pf < b.pf; }
 
 function killRule(s, now) {
   const ret = db.read('retired.json', {});
@@ -385,22 +400,23 @@ function killRule(s, now) {
   const notes = [];
   const kill = (id, t, book) => {
     const st = stats(t);
-    if (st.n < CFG.killN || st.pf >= CFG.killPF) return false;
-    const why = `${st.n} ${book} işlemde PF ${st.pf} < ${CFG.killPF}`;
+    const b = killBar(id);
+    if (st.n < b.n || st.pf >= b.pf) return false;
+    const why = `${st.n} ${book} işlemde PF ${st.pf} < ${b.pf}`;
     ret[id] = { at: new Date(now).toISOString(), rule: 'KILL', book, n: st.n, pf: st.pf, net: st.net, why };
     notes.push({ id, why, n: st.n, pf: st.pf, net: st.net, book });
     return true;
   };
   let activeKilled = null;
-  if (s.active !== FLAT && !ret[s.active] && kill(s.active, real.filter((t) => t.strategy === s.active), 'gerçek')) activeKilled = notes[notes.length - 1];
-  for (const x of STRATEGIES) if (x.id !== s.active && !ret[x.id]) kill(x.id, sh.filter((t) => t.strategy === x.id), 'gölge');
+  if (s.active !== FLAT && !isRet(ret, s.active) && kill(s.active, real.filter((t) => t.strategy === s.active), 'gerçek')) activeKilled = notes[notes.length - 1];
+  for (const x of STRATEGIES) if (x.id !== s.active && !isRet(ret, x.id)) kill(x.id, sh.filter((t) => t.strategy === x.id), 'gölge');
   if (!notes.length) return null;
   db.write('retired.json', ret);
   const note = { t: now, active: s.active, rule: 'KILL', killed: notes };
   if (activeKilled) {
     const dead = new Set(notes.map((k) => k.id));
-    const cand = STRATEGIES.filter((x) => !isRegime(x.id)).map((x) => stableEv(offRegime(sh), x.id))
-      .filter((x) => !dead.has(x.id) && !ret[x.id] && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.n >= CFG.switchMinN && x.stable && x.ev > 0)
+    const cand = STRATEGIES.filter((x) => walletOk(x.id)).map((x) => stableEv(offRegime(sh), x.id))
+      .filter((x) => !dead.has(x.id) && !isRet(ret, x.id) && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.n >= CFG.switchMinN && x.stable && x.ev > 0)
       .sort((a, b) => b.ev - a.ev || b.n - a.n);
     const to = cand[0] ? cand[0].id : FLAT;
     const why = `KILL: ${activeKilled.why}`;
@@ -427,9 +443,34 @@ function backupFor(s, now) {
   if (now - last < CFG.backupGapH * 3.6e6) return null;
   const sh = db.lines('strades.jsonl').sort((x, y) => x.closedAt - y.closedAt);
   const best = STRATEGIES.map((x) => ({ ...shadowEv(sh, x.id), all: stats(sh.filter((t) => t.strategy === x.id)) }))
-    .filter((x) => x.id !== s.active && !isRegime(x.id) && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.all.n >= CFG.backupMinN && x.all.pf >= CFG.backupPF && x.ev > 0)
+    .filter((x) => x.id !== s.active && walletOk(x.id) && !isBenched(s, x.id, now) && !killed(sh, x.id) && x.all.n >= CFG.backupMinN && x.all.pf >= CFG.backupPF && x.ev > 0)
     .sort((a, b) => b.ev - a.ev || b.n - a.n)[0];
   return best ? { id: best.id, ev: best.ev, pf: best.all.pf, n: best.all.n, idleH: rd((now - last) / 3.6e6, 1) } : null;
+}
+
+// ---------- wallet gate (19 Dec) ----------
+// Off-regime the wallet may only follow a proven strategy (CFG.proven). An active strategy without a bt edge is replaced
+// at once by the best live proven one (by bt PF), the 100-trade lock notwithstanding: the proof is the 4-month bt, not
+// 50 shadow trades. No proven strategy alive => FLAT off-regime (the regime slot still trades).
+function gate(s, now) {
+  if (walletOk(s.active)) return null;
+  const sh = db.lines('strades.jsonl');
+  const ret = db.read('retired.json', {});
+  const best = Object.keys(CFG.proven).filter((id) => walletOk(id) && !isRet(ret, id) && !killed(sh, id))
+    .sort((a, b) => CFG.proven[b].btPF - CFG.proven[a].btPF)[0];
+  const to = best || FLAT;
+  if (to === s.active) return null;
+  const why = best
+    ? `KAPI: ${s.active} 4 aylık bt'de edge yok; kasa yalnız bt-kanıtlı stratejiyle (${to}: bt n ${CFG.proven[to].btN}, PF ${CFG.proven[to].btPF})`
+    : `KAPI: ${s.active} 4 aylık bt'de edge yok ve canlı kanıtlı strateji yok; rejim dışı kasa FLAT`;
+  const note = { t: now, rule: 'GATE', active: s.active, switch: { from: s.active, to, why, ...(best ? { btN: CFG.proven[to].btN, btPF: CFG.proven[to].btPF } : {}) } };
+  s.history.push({ t: now, from: s.active, to, why, rule: 'GATE', ...(best ? { pf: CFG.proven[to].btPF, n: CFG.proven[to].btN } : {}) });
+  s.active = to;
+  s.activeSince = now;
+  s.entryEv = 0;
+  s.probation = null;
+  db.append('evals.jsonl', note);
+  return note;
 }
 
 // ---------- run: every 5 min (scan + exits); minute < 5 = full hourly run (equity, decision log) ----------
@@ -447,6 +488,7 @@ async function hour() {
   const killNote = killRule(s, now); // before entries: a killed strategy opens nothing this run
   const dead = new Set(killNote ? killNote.killed.map((k) => k.id) : []);
   const exitNote = fastExit(s, now); // checked every run so a wrong active strategy is dropped before new entries
+  const gateNote = gate(s, now); // after kill / fast exit: whatever they picked must be proven
 
   const market = await snapshot();
   const btc = market.find((m) => m.s === 'BTCUSDT');
@@ -508,12 +550,13 @@ async function hour() {
     ...(s.lock ? { lock: `${s.lock.id} ${s.lock.n}/${s.lock.of}` } : {}),
     ...(evalNote ? { eval: evalNote.switch || (evalNote.lock ? `kilitli (${evalNote.lock.n}/${evalNote.lock.of} kasa işlemi)` : null) || (evalNote.tie ? `beraberlik (${evalNote.tie.ids.join(', ')}), bekleniyor` : 'değişiklik yok') } : {}),
     ...(exitNote ? { fastExit: exitNote.switch || exitNote.result } : {}),
+    ...(gateNote ? { gate: gateNote.switch } : {}),
     ...(killNote ? { kill: { killed: killNote.killed, switch: killNote.switch || null } } : {}),
   };
   summary.full = full;
   summary.changed = realR.closed.length + shR.closed.length + opened.length + (spos.length !== shR.keep.length ? 1 : 0) > 0;
-  if (full || summary.changed || evalNote || exitNote || killNote) db.append('runs.jsonl', summary);
+  if (full || summary.changed || evalNote || exitNote || killNote || gateNote) db.append('runs.jsonl', summary);
   return summary;
 }
 
-module.exports = { hour, _test: { lockFor, stableEv, replay, matches, indicators, leverageFor, stats, evaluate, fastExit, killRule, backupFor, getState }, CFG, FLAT };
+module.exports = { hour, _test: { lockFor, stableEv, replay, matches, indicators, leverageFor, stats, evaluate, fastExit, killRule, backupFor, gate, getState }, CFG, FLAT };
