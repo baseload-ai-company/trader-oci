@@ -22,9 +22,6 @@ const CFG = {
   evalEveryTrades: 10, // evaluate after every 10 closed trades (real + lab), not on a clock
   backupGapH: 3, backupMinN: 20, backupPF: 1.3, // idle fill (Ali, 2 Dec: "işlemsiz boş geçmesin"): no real entry for 3 h => top lab backup may trade
   killN: 30, killPF: 1.1, // kill rule (Ali, 2 Dec: "trader kendisi yargılasın"): 30 trades with PF < 1.1 => retired for good
-  earlyKillN: 10, earlyKillPF: 0.6, // early kill (19 Dec): 10–29 trades with PF < 0.6 => retired for good, lock or not.
-  // Chosen on bt Aug–Sep (42 strategies), checked on Oct–Nov: loss spent on losers before the kill -20.7 -> -11.7 USDT,
-  // no new false kill. Live wallet 24 Nov–18 Dec: L-engwide dies at trade 10 not 31 (+2.29), v2 at 12 (+0.90).
   regime: { id: 'L-engup', btcCh24: 1.5 }, // regime slot (Ali, 8 Dec: "dönemsel kârı cebe atıp dönemsel olmayan için ayrı strateji")
   maxLossUsd: 0.5, // loss cap (Ali, 9 Dec: "yap"): notional shrinks so a stop-out costs at most ~0.5 USDT incl. fees/slip.
   // Replay on 141 wallet trades: PF 1.02 -> 1.03, net +0.48 -> +0.60, worst trade -1.21 -> -0.55; 1000 shadow trades PF 1.18 -> 1.21.
@@ -379,8 +376,7 @@ function fastExit(s, now) {
 // shadow trades. A killed active strategy hands over to the best lab candidate that meets the switch bar (n >= switchMinN
 // shadow trades, EV > 0, not itself kill-eligible); if none qualifies the wallet goes FLAT (no new real entries) and
 // evaluate() lets the first qualifying candidate back in. Open real positions run to their own SL/TP/time exit.
-const failing = (st) => (st.n >= CFG.killN && st.pf < CFG.killPF) || (st.n >= CFG.earlyKillN && st.pf < CFG.earlyKillPF);
-function killed(sh, id) { return failing(stats(sh.filter((t) => t.strategy === id))); }
+function killed(sh, id) { const st = stats(sh.filter((t) => t.strategy === id)); return st.n >= CFG.killN && st.pf < CFG.killPF; }
 
 function killRule(s, now) {
   const ret = db.read('retired.json', {});
@@ -389,8 +385,8 @@ function killRule(s, now) {
   const notes = [];
   const kill = (id, t, book) => {
     const st = stats(t);
-    if (!failing(st)) return false;
-    const why = `${st.n} ${book} işlemde PF ${st.pf} < ${st.n >= CFG.killN ? CFG.killPF : CFG.earlyKillPF}`;
+    if (st.n < CFG.killN || st.pf >= CFG.killPF) return false;
+    const why = `${st.n} ${book} işlemde PF ${st.pf} < ${CFG.killPF}`;
     ret[id] = { at: new Date(now).toISOString(), rule: 'KILL', book, n: st.n, pf: st.pf, net: st.net, why };
     notes.push({ id, why, n: st.n, pf: st.pf, net: st.net, book });
     return true;
