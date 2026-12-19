@@ -47,8 +47,8 @@ for (const s of syms) {
     if (i < 300) continue;
     const g = { ox: obSignal(st), oxl: obSignal(st, true), oxb: obSignal(st, false, true), oxlb: obSignal(st, true, true) };
     // (c) CHoCH entry, SL at the farthest wick, TP 2R (ch: no cap, chc: stop ≤ 3 ATR)
-    for (const [k, cap] of [['ch', Infinity], ['chc', 3]]) { const c = choch(st, cap); g[k] = c ? { d: c.d, sl: c.slPct, tp: 2 * c.slPct } : { d: 0 }; }
-    if (Object.values(g).some((x) => x.d)) { const r = {}; for (const [k, x] of Object.entries(g)) Object.assign(r, { [k]: x.d, [k + 'Sl']: x.sl, [k + 'Tp']: x.tp }); D[s].ox.set(i, r); }
+    for (const [k, cap] of [['ch', Infinity], ['chc', 3]]) { const c = choch(st, cap); g[k] = c ? { d: c.d, sl: c.slPct, tp: 2 * c.slPct, bx: c.bxPct + 0.05 } : { d: 0 }; }
+    if (Object.values(g).some((x) => x.d)) { const r = {}; for (const [k, x] of Object.entries(g)) Object.assign(r, { [k]: x.d, [k + 'Sl']: x.sl, [k + 'Tp']: x.tp, [k + 'Bx']: x.bx }); D[s].ox.set(i, r); }
   }
 }
 const live = Object.keys(D);
@@ -141,6 +141,12 @@ for (let t = Math.ceil(t0 / M5) * M5; t <= tEnd; t += M5) {
         : sx === 'n' ? { sl_pct: S, tp_pct: T, max_hold_h: mh }
         : sx === 'm' ? { sl_pct: T, tp_pct: S, max_hold_h: mh }
         : sx === 'r' ? { sl_pct: S, tp_pct: 1.5 * S, max_hold_h: mh }
+        // mirror exits with reward ≥ 1.5 × risk (Ali, 19 Dec: "RRR mirror'da bozulmasın"); b = CHoCH bar extreme + 0.05 %
+        : sx === 'mh2' ? { sl_pct: S / 2, tp_pct: S, max_hold_h: mh }
+        : sx === 'mh15' ? { sl_pct: S / 1.5, tp_pct: S, max_hold_h: mh }
+        : sx === 'mx15' ? { sl_pct: T, tp_pct: 1.5 * T, max_hold_h: mh }
+        : sx === 'mb2' ? { sl_pct: m[f + 'Bx'], tp_pct: 2 * m[f + 'Bx'], max_hold_h: mh }
+        : sx === 'mb15' ? { sl_pct: m[f + 'Bx'], tp_pct: 1.5 * m[f + 'Bx'], max_hold_h: mh }
         : { sl_pct: T, tp_pct: 1.5 * T, max_hold_h: mh };
       if (!noiseOk(ex, m.atr1h)) continue;
       const entry = m.mark * (1 + side * SLIP);
