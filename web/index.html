@@ -465,7 +465,7 @@ function render(d) {
   const net = eqLast - st.startWallet, ret = net / st.startWallet * 100;
   $('ver').textContent = st.version === 'FLAT' ? 'FLAT · aktif strateji yok' : `aktif strateji ${st.version}`;
   { const kr = d.kill_rule, k = (d.kills || [])[0];
-    $('kill').textContent = kr ? `Kill kuralı: ${kr.n} işlemde PF < ${kr.pf} → otomatik emekli${k ? ` · son: ${k.id} (${k.why}, ${tsi(Date.parse(k.at))} TSİ)` : ' · henüz tetiklenmedi'}` : ''; }
+    $('kill').textContent = kr ? `Kill kuralı: ${kr.n} işlemde PF < ${kr.pf}${kr.early ? ` veya ${kr.early.n}+ işlemde PF < ${kr.early.pf}` : ""} → otomatik emekli${k ? ` · son: ${k.id} (${k.why}, ${tsi(Date.parse(k.at))} TSİ)` : ' · henüz tetiklenmedi'}` : ''; }
   $('upd').innerHTML = `<span class="live"></span>son veri ${tsi(gen)} TSİ · 5 dk’da bir yenilenir`;
 
   // ===== Özet =====

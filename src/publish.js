@@ -172,7 +172,7 @@ async function build() {
     generated_utc: new Date(now).toISOString(),
     config: CFG,
     kills: Object.entries(KILLS()).map(([id, v]) => ({ id, ...v })).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)),
-    kill_rule: { n: require('./engine').CFG.killN, pf: require('./engine').CFG.killPF },
+    kill_rule: { n: require('./engine').CFG.killN, pf: require('./engine').CFG.killPF, early: { n: require('./engine').CFG.earlyKillN, pf: require('./engine').CFG.earlyKillPF } },
     state: { wallet: s.wallet, startWallet: s.startWallet, version: s.active, createdAt: s.createdAt, activeSince: s.activeSince, switchMinN: s.switchMinN, lock: s.lock || null, regime: s.regime || null, breadth: s.breadth || null },
     open, trades: trades.slice(-300), equity,
     decisions: runs.map(decision), decision_window_h: DECISION_WINDOW / H,
