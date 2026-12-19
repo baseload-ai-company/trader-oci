@@ -6,7 +6,8 @@
 //       the oldest of the 5 OBs. Entry = open of the 5m bar forming now.
 // The pool (BTC, ETH + the 60 biggest 24h movers with ≥ 50 M USDT volume, crypto perps only) is scanned; every coin is kept;
 // the page lists longs on the left and shorts on the right (natural hedge). Mirror = the opposite trade on its own
-// structure (stop and TP swap places). Analysis view only: never touches the wallet or the lab. Output: ta.json on
+// structure: its stop sits where the normal TP was and its TP is 1.5 × that risk (Ali 19 Dec: R:R must not break in
+// the mirror; a plain stop/TP swap turned a 2R plan into 0.5R). Analysis view only: never touches the wallet or the lab. Output: ta.json on
 // gh-pages, rebuilt every 15 minutes by publish().
 const bn = require('./binance');
 const { Structure, setup, choch } = require('./structure');
@@ -33,8 +34,10 @@ function analyse(sym, k5, qv, ch24) {
   const mk = (d, setup, score, stop, tp, extra = {}) => {
     const [s, t] = fix(d, stop, tp), sc = Math.round(score * 100) / 100;
     return { dir: d, entry: rd(e), stop: rd(s), tp: rd(t), setup, score: sc, ...extra,
-      m: { dir: -d, entry: rd(e), stop: rd(t), tp: rd(s), setup: `${setup} → burada ${d > 0 ? 'SHORT' : 'LONG'} aranır`, score: sc } };
+      m: { ...mir(d, t), setup: `${setup} → burada ${d > 0 ? 'SHORT' : 'LONG'} aranır`, score: sc } };
   };
+  // mirror: opposite side, stop at the normal TP, TP = 1.5 × the mirror's own risk (bt CHM-mx15: n 2989 PF 1.01)
+  const mir = (d, tp, en = e) => ({ dir: -d, entry: rd(en), stop: rd(tp), tp: rd(en - d * 1.5 * Math.abs(tp - en)) });
   const none = (why) => ({ dir: 0, setup: why, score: 0, m: { dir: 0, setup: why, score: 0 } });
   const tn = tr > 0 ? 'yükseliş' : 'düşüş';
   // one plan per coin (Ali, 9 Dec: no retail / whale split; longs left, shorts right for a natural hedge)
@@ -55,9 +58,12 @@ function analyse(sym, k5, qv, ch24) {
     const age = st.n - 1 - ch.i1, R = ch.d;
     plan = { dir: R, entry: rd(ch.entry), stop: rd(ch.stop), tp: rd(ch.tp), case: 'c', from: ch.i1, score: Math.round(2.5 * (1 - age / 13) * 100) / 100,
       setup: `(c) CHoCH ${R > 0 ? 'yukarı' : 'aşağı'} (${age * 5} dk önce): SL en uç fitil, TP 2R`,
-      m: { dir: -R, entry: rd(ch.entry), stop: rd(ch.tp), tp: rd(ch.stop), setup: '(c) CHoCH aynası', case: 'c', from: ch.i1, score: Math.round(2.5 * (1 - age / 13) * 100) / 100 } };
+      m: { ...mir(R, ch.tp, ch.entry), setup: '(c) CHoCH aynası: stop normal hedefte, TP 1.5R', case: 'c', from: ch.i1, score: Math.round(2.5 * (1 - age / 13) * 100) / 100 } };
   }
-  if (plan.dir && plan.case !== 'c') { const rr = Math.abs(plan.tp - plan.entry) / Math.abs(plan.entry - plan.stop); if (!(rr >= 1.5)) plan = none(`ödül/risk ${rr.toFixed(2)} < 1.5`); }
+  const rrOf = (p) => Math.abs(p.tp - p.entry) / Math.abs(p.entry - p.stop);
+  if (plan.dir && plan.case !== 'c') { const rr = rrOf(plan); if (!(rr >= 1.5)) plan = none(`ödül/risk ${rr.toFixed(2)} < 1.5`); }
+  // the mirror is shown only with reward ≥ 1.5 × risk too (rounding can push 1.5 just under: 1.49 allowed)
+  if (plan.dir && plan.m && plan.m.dir && !(rrOf(plan.m) >= 1.49)) plan.m = { dir: 0, setup: `ayna ödül/risk ${rrOf(plan.m).toFixed(2)} < 1.5`, score: 0 };
   return {
     sym, px: rd(m5[m5.length - 1][4]), ch24: Math.round(ch24 * 100) / 100, qvM: Math.round(qv / 1e6), atr: rd((A / e) * 100, 3),
     trend: tr, pullback: !!v.pullback, fired: !!v.fired,
@@ -80,7 +86,8 @@ const BT = {
   a: { id: '(a) 2+3 OB, filtreli (R:R ≥ 1.5, stop ≤ 5 ATR)', n: 2, pf: 0.69, is: 0, oos: 99, pf0: 0.74 },
   b: { id: '(b) uzun çizgi kırıldı, filtreli', n: 4, pf: 0, is: 0, oos: 0, pf0: 0 },
   c: { id: '(c) CHoCH, SL en uç fitil, TP 2R', n: 3706, pf: 0.85, is: 0.81, oos: 0.93, pf0: 0.93 },
-  mirror: { a: { id: '(a) ayna', n: 4, pf: 0.14, is: 0.26, oos: 0, pf0: 0.14 }, b: { id: '(b) ayna', n: 5, pf: 99, is: 99, oos: 99, pf0: 99 }, c: { id: '(c) ayna', n: 4115, pf: 0.97, is: 0.97, oos: 0.97, pf0: 1.07 } },
+  // mirror (19 Dec): stop at the normal TP, TP 1.5R. (a)/(b) fire too rarely to test (n ≤ 5 with the old swap exit)
+  mirror: { a: { id: '(a) ayna (eski çıkış, n çok az)', n: 4, pf: 0.14, is: 0.26, oos: 0, pf0: 0.14 }, b: { id: '(b) ayna (eski çıkış, n çok az)', n: 5, pf: 99, is: 99, oos: 99, pf0: 99 }, c: { id: '(c) ayna, stop normal hedefte, TP 1.5R', n: 2989, pf: 1.01, is: 0.98, oos: 1.07, pf0: 1.09 } },
 };
 
 async function build() {

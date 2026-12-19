@@ -77,4 +77,8 @@ for (const [f, nm, desc] of [['ch', 'CH', 'CHoCH, SL en uç fitil, TP 2R'], ['ch
   CANDIDATES.push({ id: `${nm}-2R`, family: f, long: [[f, '==', 1]], short: [[f, '==', -1]], exit: { struct: 'n', f, max_hold_h: 12 }, cooldownH: 1, desc: `5dk ${desc}` });
   CANDIDATES.push({ id: `${nm}M-2R`, family: `${f}m`, long: [[f, '==', -1]], short: [[f, '==', 1]], exit: { struct: 'm', f, max_hold_h: 12 }, cooldownH: 1, desc: `AYNA · 5dk ${desc}` });
 }
+// Mirror of (c) with reward ≥ 1.5 × risk (Ali, 19 Dec): the plain swap gives R:R 0.5. h2 / h15: TP at the normal stop,
+// stop at 1/2 or 1/1.5 of that distance; x15: stop at the normal TP, TP 1.5R; b2 / b15: stop past the CHoCH bar's own extreme.
+for (const x of ['mh2', 'mh15', 'mx15', 'mb2', 'mb15'])
+  CANDIDATES.push({ id: `CHM-${x}`, family: 'chm-rr', long: [['ch', '==', -1]], short: [['ch', '==', 1]], exit: { struct: x, f: 'ch', max_hold_h: 12 }, cooldownH: 1, desc: `AYNA · 5dk CHoCH, R:R ≥ 1.5 (${x})` });
 module.exports = { CANDIDATES, EXITS, ENTRIES, TL };
