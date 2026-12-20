@@ -180,6 +180,8 @@ html[data-theme=light] .ta-c svg{background:#fbfcfe;border-radius:8px}
 .ta-sel{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:7px 10px;font:500 13px Inter,sans-serif;min-width:220px}
 .ta-mtf[hidden],.ta-leg[hidden],.ta-warn[hidden]{display:none}.mtf-loss{font-size:11px;color:#f23645;font-weight:600}.ta-mtf{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 10px;font-size:12.5px;color:var(--mut)}.ta-mtf b{color:var(--tx);font-weight:600}.ta-mtf .st{font:600 11px Inter,sans-serif;padding:2px 9px;border-radius:99px;background:#8b93a722;color:var(--mut)}.ta-mtf .st.L{background:#2fd18b22;color:var(--g)}.ta-mtf .st.S{background:#ff5d6c22;color:var(--r)}.seg button.on.t{background:#f59e0b}
 .ta-plan{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:4px 0 10px;font-size:13.5px}.ta-plan .ta-lv{width:100%}
+.ta-wrap{display:flex;gap:12px;align-items:center}.ta-wrap .ta-chart{flex:1;min-width:0}.ta-card{flex:0 0 270px}.ta-card[hidden]{display:none}.ta-card table{width:100%;border-collapse:collapse;background:#fff;color:#131722;font-size:12.5px;border:1px solid #787b86}.ta-card td,.ta-card th{border:1px solid #d1d4dc;padding:6px 8px;text-align:center;font-weight:400}.ta-card b{font-weight:600}.ta-card th+th{background:#787b86;color:#fff;font-weight:600}.ta-card .L th+th{background:#089981}.ta-card .S th+th{background:#f23645}.ta-card tr{background:none}.ta-card th{color:#131722}.ta-card th small{display:block;font-size:10.5px}.ta-card .g{color:#089981}.ta-card .r{color:#f23645}
+@media(max-width:1000px){.ta-wrap{flex-direction:column;align-items:stretch}.ta-card{flex:none}}
 .ta-chart{width:100%;border:1px solid #e0e3eb;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 1px 2px #0000000d,0 8px 24px #0000000f}
 .ta-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:2px 0 12px}.ta-kpi div{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel2)}.ta-kpi small{display:block;font-size:11px;color:var(--mut);letter-spacing:.02em;text-transform:uppercase}.ta-kpi b{font:600 15px 'JetBrains Mono',monospace}.ta-kpi .g{color:#089981}.ta-kpi .r{color:#f23645}
 .ta-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:6px}.ta-head h2{margin:0}.ta-disc{margin-top:14px;font-size:11.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px}
@@ -313,7 +315,7 @@ html[data-theme=light] .ta-c svg{background:#fbfcfe;border-radius:8px}
     <div class="ta-mtf raw" id="taMtf" hidden></div>
     <div class="ta-kpi" id="taKpi"></div>
     <div class="ta-warn raw" id="taBt" hidden style="margin-bottom:10px"></div>
-    <div class="ta-chart" id="taChart"></div>
+    <div class="ta-wrap"><div class="ta-chart" id="taChart"></div><div class="ta-card raw" id="taCard" hidden></div></div>
     <div class="ta-leg sub" id="taLeg"><span><i style="background:#2962ff40"></i>yükseliş OB</span><span><i style="background:#f2364540"></i>düşüş OB</span><span><i style="background:var(--tx);height:2px"></i>uzun çizgi: trend rengindeki son iki OB · kısa çizgi: pullback'i başlatan OB'den</span><span><i style="border-top:1px dashed #089981;height:0"></i>BOS / CHoCH</span><span><i style="background:#08998166"></i>TP</span><span><i style="background:#f2364566"></i>stop</span></div>
     <div class="ta-warn raw" id="taWarn" style="margin-top:12px"></div>
     <div class="ta-cols" style="margin-top:14px"><div class="ta-col"><h3><span class="ta-d L">LONG</span> kurulumlar</h3><div class="sub">En güçlü üstte. Sağdaki short'larla birlikte doğal hedge kurulabilir.</div><div class="scroll" id="taL"></div></div><div class="ta-col"><h3><span class="ta-d S">SHORT</span> kurulumlar</h3><div class="sub">En güçlü üstte. Puan: kırılım şimdi = 3, yaklaşan kırılım 0–2, eski kırılım zamanla düşer.</div><div class="scroll" id="taR"></div></div></div>
@@ -1006,15 +1008,28 @@ const MTF_RANK = { 'GİRİLEBİLİR': 0, 'KAÇTI': 1 };
 const mtfRk = (c) => (c.mtf && MTF_RANK[c.mtf.state] != null ? MTF_RANK[c.mtf.state] : 2);
 const taRank = (dir) => TA.coins.map((c) => ({ c, p: taPick(c) })).filter((x) => (dir ? x.p.dir === dir : x.p.dir)).sort((a, b) => (taMode === 2 ? mtfRk(a.c) - mtfRk(b.c) : 0) || b.p.score - a.p.score);
 const LE = (tr, en) => (lang === 'en' ? en : tr);
-const MTF_EN = { 'GİRİLEBİLİR': 'ENTERABLE', 'KAÇTI': 'MISSED', 'BEKLE': 'WAIT', 'BOZULDU': 'BROKEN', 'YÖN YOK': 'NO TREND' };
+const MTF_EN = { 'GİRİLEBİLİR': 'ENTERABLE', 'KAÇTI': 'MISSED', 'BEKLE': 'WAIT', 'BOZULDU': 'BROKEN', 'YÖN YOK': 'NO TREND', 'KAPANDI': 'CLOSED' };
 const mtfSt = (s) => LE(s, MTF_EN[s] || s);
 const mtfDir = (d) => (d > 0 ? LE('yukarı', 'up') : d < 0 ? LE('aşağı', 'down') : LE('belirsiz', 'none'));
 // MTF Trend grafiği: TradingView "MTF Ana Trend Takibi v8" görünümü (OB / BOS / TP-stop kutusu yok)
+// MTF kartı: TradingView v8'deki tablo. Veri c.mtf'den okunur, hesap yapılmaz.
+function taMtfCard(c, p) {
+  const m = c.mtf; if (!m) return '';
+  const on = !!p.dir, enter = on && m.state === 'GİRİLEBİLİR', bt = TA.bt && TA.bt.mtf, usdt = (v) => on && v != null ? `${taFmt(v)} USDT` : '-';
+  const dir = (d) => `<b class="${d > 0 ? 'g' : d < 0 ? 'r' : ''}">${d > 0 ? LE('YUKARI', 'UP') : d < 0 ? LE('AŞAĞI', 'DOWN') : LE('BELİRSİZ', 'NONE')}</b>`;
+  const head = `${on ? (p.dir > 0 ? LE('AL', 'LONG') : LE('SAT', 'SHORT')) : LE('İŞLEM YOK', 'NO TRADE')} · ${mtfSt(m.state)}`;
+  const at = on && p.at ? new Date(p.at).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '-';
+  const rows = [[LE('Ana trend (1H)', 'Main trend (1H)'), dir(m.main)], ['15m', dir(m.m15)], ['5m', dir(m.m5)], [LE('1H kısa (bilgi)', '1H short (info)'), dir(m.short1h)],
+    ['Market entry', usdt(p.entry)], ['TP', `<span class="g">${usdt(p.tp)}</span>`], ['SL', `<span class="r">${usdt(p.stop)}</span>`],
+    [LE('Canlı R:R', 'Live R:R'), m.rrNow != null && on ? `1 : ${m.rrNow.toFixed(2)}` : '-'], [LE('Sinyal saati', 'Signal time'), at], [LE('Son işlem', 'Last trade'), m.last || '-'],
+    ['Backtest', bt ? `<span class="${bt.pf < 1 ? 'r' : 'g'}">PF ${bt.pf} · ${bt.n} ${LE('işlem', 'trades')}</span>` : '-']];
+  return `<table><tr class="${enter ? (p.dir > 0 ? 'L' : 'S') : ''}"><th>${LE('Karar', 'Decision')}</th><th>${esc(head)}${enter ? `<small>${LE('test: zarar ettiriyor', 'test: loses money')}</small>` : ''}</th></tr>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>`;
+}
 function taMtfSvg(c, pk) {
   const m = c.mtf, d = m.draw, box = $('taChart'), phone = innerWidth <= 700;
   const W = Math.max(300, box.clientWidth), H = phone ? Math.max(360, Math.round(innerHeight * 0.62)) : 560, AX = phone ? 58 : 70, BT = 22;
   const all = c.bars.length, keep = Math.min(all, phone ? 70 : W < 1100 ? 130 : 200), off = all - keep, bars = c.bars.slice(off);
-  const panels = W >= 900, PW = 3, np = d.m15.length, gap = phone ? 24 : 28, slots = keep + 1 + gap + (panels ? 2 * np * PW + 10 : 0), cw = (W - AX) / slots;
+  const panels = W >= 800, PW = 3, np = d.m15.length, gap = phone ? 24 : 28, slots = keep + 1 + gap + (panels ? 2 * np * PW + 10 : 0), cw = (W - AX) / slots;
   const X = (i) => (i - off + 0.5) * cw, G = '#089981', R = '#f23645', mut = '#6a6d78', tx = '#131722', px = c.live[3], F = 'font-family="Inter,sans-serif"';
   let lo = Math.min(...bars.map((b) => b[2]), c.live[2]), hi = Math.max(...bars.map((b) => b[1]), c.live[1]);
   if (pk.dir) for (const v of [pk.entry, pk.stop, pk.tp]) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
@@ -1164,12 +1179,14 @@ function drawTA() {
   const pct = (v) => { const x = ((v - p.entry) / p.entry) * 100; return `${x > 0 ? '+' : ''}${x.toFixed(2)}%`; };
   const hhmm = new Date(c.liveT).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
   const sig = p.at ? new Date(p.at).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }) : '';
-  $('taMtf').hidden = taMode !== 2;
+  $('taMtf').hidden = true; // MTF: kart aynı bilgiyi veriyor, durum satırı gizli
   $('taBt').hidden = taMode !== 2; $('taWarn').hidden = taMode === 2; $('taLeg').hidden = taMode === 2; // MTF: backtest warning above the chart, no OB / long-line legend
   if (taMode === 2) $('taMtf').innerHTML = mt ? [`${LE('1H ana trend', '1H main trend')} <b>${mtfDir(mt.main)}</b>`, `15m <b>${mtfDir(mt.m15)}</b>`, `5m <b>${mtfDir(mt.m5)}</b>`, `${LE('1H kısa (bilgi)', '1H short (info)')} <b>${mtfDir(mt.short1h)}</b>`,
     `<span class="st ${enter ? (p.dir > 0 ? 'L' : 'S') : ''}">${esc(mtfSt(mt.state))}</span>${enter ? ` <span class="mtf-loss">${LE('test: zarar ettiriyor', 'test: loses money')}</span>` : ''}`, `${LE('canlı R:R', 'live R:R')} <b>${mt.rrNow != null ? mt.rrNow.toFixed(2) : '–'}</b>`, `${LE('son sinyal', 'last signal')} <b>${mt.last || '–'}</b>`].join('<span>·</span>') : LE('MTF verisi yok', 'No MTF data');
   if (taMode === 2) $('taKpi').innerHTML = p.dir ? `<div><small>${LE('Giriş', 'Entry')} · ${LE('sinyal kapanışı', 'signal close')} ${sig}</small><b>${taFmt(p.entry)}</b></div><div><small>Stop</small><b class="r">${taFmt(p.stop)}</b> <span class="sub">${pct(p.stop)}</span></div><div><small>${LE('Hedef (TP)', 'Target (TP)')}</small><b class="g">${taFmt(p.tp)}</b> <span class="sub">${pct(p.tp)}</span></div><div><small>${LE('Risk / ödül', 'Risk / reward')}</small><b>${rr.toFixed(2)}</b></div>` : '';
   else $('taKpi').innerHTML = p.dir ? `<div><small>Giriş · ${p.case === 'c' ? 'CHoCH kapanışı' : hhmm + ' açılışı'}</small><b>${taFmt(p.entry)}</b></div><div><small>Stop</small><b class="r">${taFmt(p.stop)}</b> <span class="sub">${pct(p.stop)}</span></div><div><small>Hedef (TP)</small><b class="g">${taFmt(p.tp)}</b> <span class="sub">${pct(p.tp)}</span></div><div><small>Risk / ödül</small><b>${rr.toFixed(2)}</b></div>${p.hunt != null ? `<div><small>Stop avı seviyesi</small><b>${taFmt(p.hunt)}</b></div>` : ''}` : '';
+  // kart grafikten ÖNCE yazılır: grafik genişliği kalan alana göre hesaplanır
+  $('taCard').hidden = !(taMode === 2 && c.mtf); $('taCard').innerHTML = taMode === 2 ? taMtfCard(c, p) : '';
   $('taChart').innerHTML = taMode === 2 && c.mtf && c.mtf.draw ? taMtfSvg(c, p) : taChartSvg(c, p);
   $('taInfo').textContent = taMode === 2 ? LE(`${TA.scanned || TA.coins.length} coin tarandı · ${TA.coins.filter((x) => x.mtf && x.mtf.state === 'GİRİLEBİLİR').length} kurulum (GİRİLEBİLİR) · 5 dk mum · güncellendi ${tsi(Date.parse(TA.generated_utc))} TSİ`, `${TA.scanned || TA.coins.length} coins scanned · ${TA.coins.filter((x) => x.mtf && x.mtf.state === 'GİRİLEBİLİR').length} setups (ENTERABLE) · 5 min candles · updated ${tsi(Date.parse(TA.generated_utc))} Istanbul`) : `${TA.scanned || TA.coins.length} coin tarandı · ${rows.length} kurulum · 5 dk mum · güncellendi ${tsi(Date.parse(TA.generated_utc))} TSİ`;
   const list = (dir) => { const r = taRank(dir); return r.length ? `<table class="ta-t">${r.map(({ c: x, p: q }, i) => `<tr data-sym="${esc(x.sym)}" class="${x.sym === taSym ? 'on' : ''}"><td class="mono">${i + 1}</td><td><b>${esc(x.sym.replace('USDT', ''))}</b></td><td class="raw">${esc(taMode === 2 && x.mtf ? `${mtfSt(x.mtf.state)}${x.mtf.state === 'GİRİLEBİLİR' ? LE(' (test: zarar ettiriyor)', ' (test: loses money)') : ''}${x.mtf.rrNow != null ? ` · R:R ${x.mtf.rrNow.toFixed(2)}` : ''}` : q.setup)}</td><td class="mono">${q.score.toFixed(2)}</td></tr>`).join('')}</table>` : `<div class="sub raw" style="padding:8px 0">${taMode === 2 ? LE('Şu an bu yönde MTF sinyali yok.', 'No MTF signal in this direction right now.') : 'Şu an bu yönde kuruluma uyan coin yok.'}</div>`; };

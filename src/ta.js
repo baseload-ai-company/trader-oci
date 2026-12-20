@@ -23,6 +23,13 @@ async function addMtf(a, sym, k5) {
   const [k15, k1h] = await Promise.all([bn.klines(sym, '15m', { limit: 499 }), bn.klines(sym, '1h', { limit: 499 })]);
   const closed = (k) => k.slice(0, -1).map(num), all = closed(k5);
   const r = mtf.analyse(all, closed(k15), closed(k1h), +k5[k5.length - 1][4]), pl = r.plan;
+  // canlı mumun fitili SL/TP'ye değdiyse sinyal bitmiştir (mum kapanışı beklenmez)
+  const lv = num(k5[k5.length - 1]);
+  if (pl.dir && (pl.dir > 0 ? lv[3] <= pl.stop || lv[2] >= pl.tp : lv[2] >= pl.stop || lv[3] <= pl.tp)) {
+    r.state = 'KAPANDI';
+    r.last = (pl.dir > 0 ? lv[3] <= pl.stop : lv[2] >= pl.stop) ? 'SL' : 'TP';
+    Object.assign(pl, { dir: 0, score: 0, setup: 'MTF KAPANDI: SL ya da TP canlı mumda görüldü' });
+  }
   if (pl.dir) Object.assign(pl, { entry: rd(pl.entry), stop: rd(pl.stop), tp: rd(pl.tp), from: Math.max(0, pl.from - (all.length - a.bars.length)) });
   if (r.zone) r.zone = { top: rd(r.zone.top), bot: rd(r.zone.bot) };
   // çizim verisi (yalnız görüntü): indeksler grafikteki pencereye kaydırılır; hata olursa eski grafik çizilir
