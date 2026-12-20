@@ -138,6 +138,8 @@ const BT = {
   mtf: { id: 'MTF Trend (1H yön + 15m/5m dönüş, SL 15m swing, TP 1.5R)', n: 1669, pf: 0.82, is: 0.79, oos: 0.91, pf0: 1.09, net: -236.5, wr: 42.1, coins: 66, range: 'Ağu–Kas 2026', c20: 38, c20pf13: 5, long: 0.69, short: 0.91,
     note: 'Analiz görünümü, işlem sinyali değil. Ücretsiz PF 1.09 ama işlem başına %0.2 maliyet (stop %0.5–1.5) kenarı yiyor: ücret+kayma ile PF 0.82, her ay < 1.',
     noteEn: 'Analysis view, not a trade signal. Fee-free PF 1.09, but 0.2 % cost per trade (stop 0.5–1.5 %) eats the edge: with fees + slippage PF 0.82, below 1 every month.' },
+  // "En taze 5m dönüşü" listesi, dönüşYaşı ≤ 15 dk filtresiyle (bt/fresh-bt.js, 20 Dec): giriş 5m kapanış, yalnız UYGUN
+  fresh: { id: 'En taze 5m dönüşü, dönüşYaşı ≤ 15 dk', n: 2075, pf: 0.82, is: 0.79, oos: 0.92, pf0: 1.08, long: 0.76, short: 0.86 },
   mirror: { a: { id: '(a) ayna (eski çıkış, n çok az)', n: 4, pf: 0.14, is: 0.26, oos: 0, pf0: 0.14 }, b: { id: '(b) ayna (eski çıkış, n çok az)', n: 5, pf: 99, is: 99, oos: 99, pf0: 99 }, c: { id: '(c) ayna, stop normal hedefte, TP 1.5R', n: 2989, pf: 1.01, is: 0.98, oos: 1.07, pf0: 1.09 } },
 };
 

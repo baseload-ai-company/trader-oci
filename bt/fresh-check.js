@@ -13,6 +13,8 @@ const tsi = (t) => new Date(t + 3 * 3.6e6).toISOString().slice(0, 16).replace('T
 const M15 = 9e5, H1 = 3.6e6;
 const upTo = (k5, k15, k1h, T) => { const a = k5.filter((x) => x[0] + 3e5 <= T); return [a, k15.filter((x) => x[0] + M15 <= T), k1h.filter((x) => x[0] + H1 <= T), a[a.length - 1]]; };
 const flat = (b) => [b[0], b[4], b[4], b[4], b[4]]; // "live" bar without wick at the cut
+// why a cut is not listed: the MTF state on those bars (main / 15m / 5m, SL vs close)
+const why = (a, b, c) => { const n = mtf.simulate(a, b, c).now, x = a[a.length - 1][4]; return `1H ${n.main} 15m ${n.m15} 5m ${n.m5}, SL ${n.sl == null ? '–' : +n.sl.toPrecision(6)}, kapanış ${x}`; };
 const fx = (f) => (f ? `${f.dir > 0 ? 'LONG' : 'SHORT'} dönüş ${tsi(f.at)} TSİ, SL ${f.stop}, ok ${f.ok}` : 'liste dışı');
 
 (async () => {
@@ -22,6 +24,8 @@ const fx = (f) => (f ? `${f.dir > 0 ? 'LONG' : 'SHORT'} dönüş ${tsi(f.at)} TS
     const [k5, k15, k1h] = (await Promise.all([bn.klines(sym, '5m', { limit: 1000 }), bn.klines(sym, '15m', { limit: 499 }), bn.klines(sym, '1h', { limit: 499 })])).map((k) => k.slice(0, -1).map(num));
     const [a, b, c, last] = upTo(k5, k15, k1h, SIG), f = ta.fresh(a, b, c, flat(last), SIG);
     const pass = f && f.dir === d && Math.abs(f.stop - sl) <= tol && f.at === SIG;
+    const s5 = mtf.structure(a, mtf.P.len5); let i = s5.length - 1; while (i > 0 && s5[i - 1].d === s5[s5.length - 1].d) i--;
+    log(`   ${sym} sinyal mumunda: ${why(a, b, c)}; 5m yapısı ${tsi(a[i][0] + 3e5)} TSİ'den beri ${s5[s5.length - 1].d > 0 ? 'yukarı' : 'aşağı'}`);
     log(`1) ${sym} TradingView v8 ${tsi(SIG)} TSİ ${d > 0 ? 'LONG' : 'SHORT'} SL ${sl}, 5m dönüş mumu = sinyal mumu → ${pass ? 'PASS' : 'FAIL'} (fresh: ${fx(f)})`);
   }
   // 4) build main vs branch (main first so the branch is not favoured by warm caches)
@@ -48,7 +52,7 @@ const fx = (f) => (f ? `${f.dir > 0 ? 'LONG' : 'SHORT'} dönüş ${tsi(f.at)} TS
     const fNow = ta.fresh(k5, k15, k1h, lv, now); if (!fNow) continue; // left the list since the build
     const [a, bb, cc, last] = upTo(k5, k15, k1h, fNow.at), fCut = ta.fresh(a, bb, cc, flat(last), fNow.at);
     la++;
-    if (fCut && fCut.dir === fNow.dir && fCut.at === fNow.at && fCut.ageMin === 0) { laOk++; if (fCut.stop === fNow.stop) laSl++; } else laBad.push(`${c.sym}: şimdi ${fx(fNow)} | kesik ${fx(fCut)}`);
+    if (fCut && fCut.dir === fNow.dir && fCut.at === fNow.at && fCut.ageMin === 0) { laOk++; if (fCut.stop === fNow.stop) laSl++; } else laBad.push(`${c.sym}: şimdi ${fx(fNow)} | kesik ${fx(fCut)}${fCut ? '' : ` (kesikte ${why(a, bb, cc)})`}`);
   }
   if (oldTa) log(`3) Normal/Mirror analyse main vs branch, aynı mumlar: ${eq} aynı, ${ne} farklı${diff.length ? ' (' + diff.join(' ') + ')' : ''} · MTF planı (mtf alanı) ${eqM} aynı, ${neM} farklı`);
   log(`2) Geleceğe bakma: listedeki ${la} coin, yalnız dönüş mumuna kadarki veriyle → yön + dönüş mumu aynı: ${laOk}/${la}; SL de aynı: ${laSl}/${laOk} (SL, dönüşten sonra yeni 15m swing onaylanırsa değişir: kural canlı 15m swing'i kullanır)${laBad.length ? '\n   ' + laBad.join('\n   ') : ''}`);
