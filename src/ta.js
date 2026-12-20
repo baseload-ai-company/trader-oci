@@ -11,10 +11,21 @@
 // gh-pages, rebuilt every 15 minutes by publish().
 const bn = require('./binance');
 const { Structure, setup, choch } = require('./structure');
+const mtf = require('./mtf');
 
 const BARS = 300, HIST = 999, TOPN = 60, MINQV = 50e6, KEEP = ['BTCUSDT', 'ETHUSDT'];
 const rd = (x, d = 6) => (x == null || !isFinite(x) ? null : +x.toPrecision(d));
 const num = (k) => [+k[0], +k[1], +k[2], +k[3], +k[4]];
+
+// MTF Trend modu: 15m ve 1H mumları ayrıca çekilir; bar indeksleri grafikteki pencereye kaydırılır
+async function addMtf(a, sym, k5) {
+  const [k15, k1h] = await Promise.all([bn.klines(sym, '15m', { limit: 499 }), bn.klines(sym, '1h', { limit: 499 })]);
+  const closed = (k) => k.slice(0, -1).map(num), all = closed(k5);
+  const r = mtf.analyse(all, closed(k15), closed(k1h), +k5[k5.length - 1][4]), pl = r.plan;
+  if (pl.dir) Object.assign(pl, { entry: rd(pl.entry), stop: rd(pl.stop), tp: rd(pl.tp), from: Math.max(0, pl.from - (all.length - a.bars.length)) });
+  if (r.zone) r.zone = { top: rd(r.zone.top), bot: rd(r.zone.bot) };
+  a.mtf = r;
+}
 
 function analyse(sym, k5, qv, ch24) {
   const all = k5.slice(0, -1).map(num), live = num(k5[k5.length - 1]);
@@ -102,8 +113,12 @@ async function build() {
   const coins = [];
   for (const s of syms) {
     try {
-      const a = analyse(s, await bn.klines(s, '5m', { limit: HIST + 1 }), +by.get(s).quoteVolume, +by.get(s).priceChangePercent);
-      if (a) coins.push(a); // every scanned coin: its chart can be opened even without a setup
+      const k5 = await bn.klines(s, '5m', { limit: HIST + 1 });
+      const a = analyse(s, k5, +by.get(s).quoteVolume, +by.get(s).priceChangePercent);
+      if (a) {
+        try { await addMtf(a, s, k5); } catch (e) { a.mtf = null; } // MTF hatası Normal/Mirror'ı bozmasın
+        coins.push(a);
+      }
     } catch (e) { /* one coin failing must not stop the page */ }
   }
   return { generated_utc: new Date().toISOString(), tf: '5m', bars: BARS, scanned: syms.length, coins, bt: BT };

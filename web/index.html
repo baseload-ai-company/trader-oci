@@ -178,6 +178,7 @@ html[data-theme=light] .ta-c svg{background:#fbfcfe;border-radius:8px}
 
 /* ---- Teknik Analiz v3 (9 Ara): tek büyük grafik, TradingView düzeni ---- */
 .ta-sel{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:7px 10px;font:500 13px Inter,sans-serif;min-width:220px}
+.ta-mtf{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 10px;font-size:12.5px;color:var(--mut)}.ta-mtf b{color:var(--tx);font-weight:600}.ta-mtf .st{font:600 11px Inter,sans-serif;padding:2px 9px;border-radius:99px;background:#8b93a722;color:var(--mut)}.ta-mtf .st.L{background:#2fd18b22;color:var(--g)}.ta-mtf .st.S{background:#ff5d6c22;color:var(--r)}.seg button.on.t{background:#f59e0b}
 .ta-plan{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:4px 0 10px;font-size:13.5px}.ta-plan .ta-lv{width:100%}
 .ta-chart{width:100%;border:1px solid #e0e3eb;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 1px 2px #0000000d,0 8px 24px #0000000f}
 .ta-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:2px 0 12px}.ta-kpi div{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel2)}.ta-kpi small{display:block;font-size:11px;color:var(--mut);letter-spacing:.02em;text-transform:uppercase}.ta-kpi b{font:600 15px 'JetBrains Mono',monospace}.ta-kpi .g{color:#089981}.ta-kpi .r{color:#f23645}
@@ -307,8 +308,9 @@ html[data-theme=light] .ta-c svg{background:#fbfcfe;border-radius:8px}
 
   <section class="card" id="sec-arsiv" data-view="arsiv"><h2>Karar arşivi</h2><div class="sub" style="margin:-4px 0 10px">Özet sayfası yalnız son 2 saati gösterir. Buradaki kayıtlar sunucuda her saat güncellenen arşivden gelir (son 3000 karar).</div><div class="fbar" id="arF"><input id="arQ" type="search" placeholder="Ara… (coin, AÇ, KAPAT, TP)"><select id="arV"><option value="">Strateji: tümü</option></select><label class="sub"><input type="checkbox" id="arA"> yalnız işlem olanlar</label><span class="fc" id="arC"></span></div><div id="arL"></div><button class="btn2" id="arM" type="button" hidden>Daha fazla göster</button></section>
   <section class="card" id="sec-ta" data-view="ta"><div class="ta-head"><h2>Teknik Analiz</h2><span class="sub">Order block · trend + pullback · 5 dk · en hareketli 60 coin + BTC, ETH</span></div>
-    <div class="ta-top"><span class="seg" id="taSeg"><button data-m="0" class="on" type="button">Normal</button><button data-m="1" class="m" type="button">Mirror</button></span><select id="taSel" class="ta-sel" aria-label="Coin"></select><label class="sub ta-allob"><input type="checkbox" id="taAll"> Tüm OB'ler</label><span class="sub" id="taInfo"></span></div>
+    <div class="ta-top"><span class="seg" id="taSeg"><button data-m="0" class="on" type="button">Normal</button><button data-m="1" class="m" type="button">Mirror</button><button data-m="2" class="t" type="button">MTF Trend</button></span><select id="taSel" class="ta-sel" aria-label="Coin"></select><label class="sub ta-allob"><input type="checkbox" id="taAll"> Tüm OB'ler</label><span class="sub" id="taInfo"></span></div>
     <div class="ta-plan" id="taPlan"></div>
+    <div class="ta-mtf raw" id="taMtf" hidden></div>
     <div class="ta-kpi" id="taKpi"></div>
     <div class="ta-chart" id="taChart"></div>
     <div class="ta-leg sub"><span><i style="background:#2962ff40"></i>yükseliş OB</span><span><i style="background:#f2364540"></i>düşüş OB</span><span><i style="background:var(--tx);height:2px"></i>uzun çizgi: trend rengindeki son iki OB · kısa çizgi: pullback'i başlatan OB'den</span><span><i style="border-top:1px dashed #089981;height:0"></i>BOS / CHoCH</span><span><i style="background:#08998166"></i>TP</span><span><i style="background:#f2364566"></i>stop</span></div>
@@ -981,7 +983,7 @@ $('arM').addEventListener('click', () => { archN += 200; drawArchive(); });
 
 
 // ---------- Teknik Analiz: ta.json (sunucu 15 dakikada bir yazar). Tek büyük grafik (TradingView düzeni), coin açılır menüden ----------
-let TA = null, taAt = 0, taMirror = false, taSym = null, taAllOb = false;
+let TA = null, taAt = 0, taMirror = false, taMode = 0, taSym = null, taAllOb = false; // taMode 0 Normal · 1 Mirror · 2 MTF Trend
 async function loadTA() {
   if (TA && Date.now() - taAt < 5 * 60000) return drawTA();
   $('taChart').innerHTML = '<div class="sub" style="padding:20px">yükleniyor…</div>';
@@ -994,8 +996,18 @@ async function loadTA() {
 }
 const taFmt = (x) => x == null ? '–' : x >= 100 ? x.toFixed(2) : x >= 1 ? x.toFixed(4) : x >= 0.01 ? x.toFixed(5) : x.toPrecision(4);
 // one plan per coin; longs (left) and shorts (right) ranked by score — Mirror flips each plan, so the sides swap
-const taPick = (c) => { const p = c.plan || { dir: 0, setup: '', score: 0 }; return taMirror && p.m ? p.m : p; };
-const taRank = (dir) => TA.coins.map((c) => ({ c, p: taPick(c) })).filter((x) => (dir ? x.p.dir === dir : x.p.dir)).sort((a, b) => b.p.score - a.p.score);
+const taPick = (c) => {
+  if (taMode === 2) return c.mtf && c.mtf.plan ? c.mtf.plan : { dir: 0, setup: lang === 'en' ? 'No MTF data' : 'MTF verisi yok', score: 0 };
+  const p = c.plan || { dir: 0, setup: '', score: 0 }; return taMirror && p.m ? p.m : p;
+};
+// MTF Trend: GİRİLEBİLİR first (score descending), then KAÇTI, then the rest
+const MTF_RANK = { 'GİRİLEBİLİR': 0, 'KAÇTI': 1 };
+const mtfRk = (c) => (c.mtf && MTF_RANK[c.mtf.state] != null ? MTF_RANK[c.mtf.state] : 2);
+const taRank = (dir) => TA.coins.map((c) => ({ c, p: taPick(c) })).filter((x) => (dir ? x.p.dir === dir : x.p.dir)).sort((a, b) => (taMode === 2 ? mtfRk(a.c) - mtfRk(b.c) : 0) || b.p.score - a.p.score);
+const LE = (tr, en) => (lang === 'en' ? en : tr);
+const MTF_EN = { 'GİRİLEBİLİR': 'ENTERABLE', 'KAÇTI': 'MISSED', 'BEKLE': 'WAIT', 'BOZULDU': 'BROKEN', 'YÖN YOK': 'NO TREND' };
+const mtfSt = (s) => LE(s, MTF_EN[s] || s);
+const mtfDir = (d) => (d > 0 ? LE('yukarı', 'up') : d < 0 ? LE('aşağı', 'down') : LE('belirsiz', 'none'));
 function taChartSvg(c, pk) {
   // TradingView-like: 5m candles, OB zones (blue = bullish, red = bearish) until mitigated, long line through the oldest
   // trend-colour OBs, short line from the OB that started the pullback, position box (green = TP, red = stop) from the bar
@@ -1010,7 +1022,8 @@ function taChartSvg(c, pk) {
   const bars = c.bars.slice(off), n = bars.length, slots = n + 1 + fut, cw = (W - AX) / slots;
   const X = (i) => (i - off + 0.5) * cw; // i = index in the full 300-bar series
   let lo = Math.min(...bars.map((b) => b[2]), c.live[2]), hi = Math.max(...bars.map((b) => b[1]), c.live[1]);
-  for (const v of [pk.entry, pk.stop, pk.tp]) if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  const zn = taMode === 2 && c.mtf && c.mtf.zone ? c.mtf.zone : null;
+  for (const v of [pk.entry, pk.stop, pk.tp, zn && zn.top, zn && zn.bot]) if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
   const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
   const Y = (v) => 28 + ((hi - v) / (hi - lo)) * (H - BT - 34);
   let g = `<rect width="${W}" height="${H}" fill="#fff"/>`;
@@ -1044,10 +1057,12 @@ function taChartSvg(c, pk) {
   }
   // position box (from the bar forming now)
   if (pk.dir && pk.entry != null) {
-    const p0 = (c.plan && c.plan.from != null) ? c.plan.from : all; // (c) CHoCH: the box starts at the CHoCH candle
+    const p0 = taMode === 2 ? (pk.from != null ? pk.from : all) : (c.plan && c.plan.from != null) ? c.plan.from : all; // (c) CHoCH / MTF: the box starts at the signal candle
     const x0 = X(p0) - cw / 2, x1 = xEnd - 4, ye = Y(pk.entry);
     g += `<rect x="${x0}" y="${Math.min(ye, Y(pk.tp))}" width="${x1 - x0}" height="${Math.abs(Y(pk.tp) - ye)}" fill="#089981" opacity=".28"/><rect x="${x0}" y="${Math.min(ye, Y(pk.stop))}" width="${x1 - x0}" height="${Math.abs(Y(pk.stop) - ye)}" fill="#f23645" opacity=".28"/><line x1="${x0}" x2="${x1}" y1="${ye}" y2="${ye}" stroke="${tx}" stroke-width="1"/>`;
   }
+  // MTF Trend: price band where the SL distance fits 0.5–1.5 % (orange, "Bekleme bölgesi")
+  if (zn) g += `<rect x="0" y="${Y(zn.top)}" width="${xEnd}" height="${Math.max(2, Y(zn.bot) - Y(zn.top))}" fill="#f59e0b" opacity=".16"/><line x1="0" x2="${xEnd}" y1="${Y(zn.top)}" y2="${Y(zn.top)}" stroke="#f59e0b" stroke-width="1"/><line x1="0" x2="${xEnd}" y1="${Y(zn.bot)}" y2="${Y(zn.bot)}" stroke="#f59e0b" stroke-width="1"/><text x="8" y="${Y(zn.top) - 4}" fill="#b45309" font-size="10.5" font-family="Inter,sans-serif">${LE('Bekleme bölgesi', 'Waiting zone')}</text>`;
   // candles (TradingView colours) + the bar forming now
   const cand = (b, i, op) => { const up = b[3] >= b[0], col = up ? '#089981' : '#f23645', bw = Math.max(1, cw * 0.7); return `<g opacity="${op}"><line x1="${X(i)}" x2="${X(i)}" y1="${Y(b[1])}" y2="${Y(b[2])}" stroke="${col}" stroke-width="1"/><rect x="${X(i) - bw / 2}" y="${Math.min(Y(b[0]), Y(b[3]))}" width="${bw}" height="${Math.max(1, Math.abs(Y(b[0]) - Y(b[3])))}" fill="${col}"/></g>`; };
   bars.forEach((b, j) => { g += cand(b, off + j, 1); });
@@ -1055,8 +1070,8 @@ function taChartSvg(c, pk) {
   // long and short trend lines (like the hand-drawn lines on the reference charts), extended to the right edge
   const tl = (Ln, lab) => { if (!Ln) return; const i0 = Math.max(Ln.i0, off), iE = all + fut, at = (i) => Ln.v0 + Ln.slope * (i - Ln.i0);
     g += `<line x1="${X(i0)}" y1="${Y(at(i0))}" x2="${X(iE)}" y2="${Y(at(iE))}" stroke="${tx}" stroke-width="1.6"/><circle cx="${X(Ln.i0)}" cy="${Y(Ln.v0)}" r="3" fill="${tx}"/>`; };
-  tl(c.long); tl(c.short);
-  if (c.long) g += `<text x="${X(c.long.i0) + 6}" y="${Y(c.long.v0) + (c.plan && c.plan.dir < 0 ? -8 : 16)}" fill="${tx}" font-size="10.5" font-family="Inter,sans-serif">uzun trend başlangıcı</text>`;
+  if (taMode !== 2) { tl(c.long); tl(c.short); }
+  if (c.long && taMode !== 2) g += `<text x="${X(c.long.i0) + 6}" y="${Y(c.long.v0) + (c.plan && c.plan.dir < 0 ? -8 : 16)}" fill="${tx}" font-size="10.5" font-family="Inter,sans-serif">uzun trend başlangıcı</text>`;
   g += '</g>';
   // price tags on the axis: last price, TP, entry, stop
   const tag = (v, bg, fg) => v == null ? '' : `<rect x="${W - AX + 1}" y="${Y(v) - 9}" width="${AX - 2}" height="18" rx="2" fill="${bg}"/><text x="${W - AX + 6}" y="${Y(v) + 4}" fill="${fg}" font-size="11" font-family="JetBrains Mono,monospace">${taFmt(v)}</text>`;
@@ -1073,28 +1088,41 @@ function drawTA() {
   if (TA.coins.length && !('plan' in TA.coins[0])) { $('taChart').innerHTML = '<div class="sub" style="padding:20px">Sunucu yeni sürüme geçiyor; veriler en geç 15 dakika içinde yenilenir.</div>'; return; }
   const bt = TA.bt || {}, m = (taMirror ? bt.mirror : bt) || {};
   const f = (x) => x ? `${x.id}: n ${x.n}, PF ${x.pf} (train ${x.is}, OOS ${x.oos})` : '–';
+  if (taMode === 2) {
+    const x = bt.mtf;
+    $('taWarn').innerHTML = x ? `<b>MTF Trend:</b> ${esc(LE(x.note, x.noteEn))} ${LE('Backtest (ücret+kayma dahil', 'Backtest (fees + slippage')}, ${x.coins} coin, ${esc(x.range)}): n ${x.n}, <b>PF ${x.pf}</b> (IS ${x.is}, OOS ${x.oos}, ${LE('ücretsiz', 'fee-free')} PF0 ${x.pf0}) · ${LE('net', 'net')} ${x.net}% · ${LE(`≥20 işlemli ${x.c20} coinden ${x.c20pf13} tanesinde PF ≥ 1.3`, `${x.c20pf13} of ${x.c20} coins with ≥ 20 trades have PF ≥ 1.3`)}.`
+      : `<b>MTF Trend:</b> ${LE('backtest sonucu henüz yok.', 'no backtest result yet.')}`;
+  } else
   $('taWarn').innerHTML = `<b>${taMirror ? 'Mirror' : 'Normal'}:</b> ${esc(bt.note || '')} Backtest (ücret+kayma dahil, 66 coin, Ağu–Kas): ${esc(f(m.a))} · ${esc(f(m.b))} · ${esc(f(m.c))}.`;
   const rows = [...taRank(1), ...taRank(-1)];
   if (!taSym || !TA.coins.some((c) => c.sym === taSym)) taSym = rows.length ? rows[0].c.sym : TA.coins[0] && TA.coins[0].sym;
   const opt = (arr, lab) => arr.length ? `<optgroup label="${lab}">${arr.map(({ c, p }, i) => `<option value="${esc(c.sym)}"${c.sym === taSym ? ' selected' : ''}>${i + 1}. ${esc(c.sym.replace('USDT', ''))} · ${p.score.toFixed(2)}</option>`).join('')}</optgroup>` : '';
   // coins without a setup stay selectable (chart only); the ones whose 5 OBs already show the 2 + 3 colour pattern first
   const rest = TA.coins.filter((c) => !taPick(c).dir).sort((a, b) => (b.pullback ? 1 : 0) - (a.pullback ? 1 : 0) || Math.abs(b.ch24) - Math.abs(a.ch24));
-  $('taSel').innerHTML = opt(taRank(1), 'LONG') + opt(taRank(-1), 'SHORT') + (rest.length ? `<optgroup label="Kurulum yok · yalnız grafik">${rest.map((c) => `<option value="${esc(c.sym)}"${c.sym === taSym ? ' selected' : ''}>${esc(c.sym.replace('USDT', ''))}${c.pullback ? ' · 2+3 OB var, filtreye takıldı' : ''} · 24s ${c.ch24 > 0 ? '+' : ''}${c.ch24}%</option>`).join('')}</optgroup>` : '');
+  $('taSel').innerHTML = opt(taRank(1), 'LONG') + opt(taRank(-1), 'SHORT') + (rest.length ? `<optgroup label="Kurulum yok · yalnız grafik">${rest.map((c) => `<option value="${esc(c.sym)}"${c.sym === taSym ? ' selected' : ''}>${esc(c.sym.replace('USDT', ''))}${taMode === 2 ? (c.mtf ? ' · ' + mtfSt(c.mtf.state) : '') : c.pullback ? ' · 2+3 OB var, filtreye takıldı' : ''} · 24s ${c.ch24 > 0 ? '+' : ''}${c.ch24}%</option>`).join('')}</optgroup>` : '');
   const c = TA.coins.find((x) => x.sym === taSym); if (!c) return;
   const p = taPick(c);
-  const d = p.dir > 0 ? ['L', 'LONG'] : p.dir < 0 ? ['S', 'SHORT'] : ['N', 'İŞLEM YOK'];
+  const d = p.dir > 0 ? ['L', 'LONG'] : p.dir < 0 ? ['S', 'SHORT'] : ['N', taMode === 2 ? LE('İŞLEM YOK', 'NO TRADE') : 'İŞLEM YOK'];
+  const mt = taMode === 2 ? c.mtf : null, enter = mt && mt.state === 'GİRİLEBİLİR';
+  if (taMode === 2 && p.dir && !enter) d[0] = 'N'; // KAÇTI etc. = grey
+  const mtfSetup = mt ? (p.dir ? `MTF ${p.dir > 0 ? 'LONG' : 'SHORT'} · ${mtfSt(mt.state)} · ${LE('1H ana trend + 15m + 5m aynı yönde; SL 15m swing, TP 1.5R', '1H main trend + 15m + 5m aligned; SL 15m swing, TP 1.5R')}` : `MTF ${mtfSt(mt.state)}: ${LE('1H ana trend', '1H main trend')} ${mtfDir(mt.main)}, 15m ${mtfDir(mt.m15)}, 5m ${mtfDir(mt.m5)}`) : null;
   const rr = p.dir && p.stop != null ? Math.abs(p.tp - p.entry) / Math.abs(p.entry - p.stop) : null;
-  $('taPlan').innerHTML = `<span class="ta-sym">${esc(c.sym.replace('USDT', ''))}</span><span class="ta-d ${d[0]}">${d[1]}</span><span class="raw">${esc(p.setup)}</span><span class="ta-sc">tercih <b>${p.score.toFixed(2)}</b> · 24s ${c.ch24 > 0 ? '+' : ''}${c.ch24}%</span>`;
+  $('taPlan').innerHTML = `<span class="ta-sym">${esc(c.sym.replace('USDT', ''))}</span><span class="ta-d ${d[0]}">${d[1]}</span><span class="raw">${esc(taMode === 2 ? (mtfSetup || p.setup) : p.setup)}</span><span class="ta-sc">${taMode === 2 ? LE('tercih', 'score') : 'tercih'} <b>${p.score.toFixed(2)}</b> · 24s ${c.ch24 > 0 ? '+' : ''}${c.ch24}%</span>`;
   const pct = (v) => { const x = ((v - p.entry) / p.entry) * 100; return `${x > 0 ? '+' : ''}${x.toFixed(2)}%`; };
   const hhmm = new Date(c.liveT).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
-  $('taKpi').innerHTML = p.dir ? `<div><small>Giriş · ${p.case === 'c' ? 'CHoCH kapanışı' : hhmm + ' açılışı'}</small><b>${taFmt(p.entry)}</b></div><div><small>Stop</small><b class="r">${taFmt(p.stop)}</b> <span class="sub">${pct(p.stop)}</span></div><div><small>Hedef (TP)</small><b class="g">${taFmt(p.tp)}</b> <span class="sub">${pct(p.tp)}</span></div><div><small>Risk / ödül</small><b>${rr.toFixed(2)}</b></div>${p.hunt != null ? `<div><small>Stop avı seviyesi</small><b>${taFmt(p.hunt)}</b></div>` : ''}` : '';
+  const sig = p.at ? new Date(p.at).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }) : '';
+  $('taMtf').hidden = taMode !== 2;
+  if (taMode === 2) $('taMtf').innerHTML = mt ? [`${LE('1H ana trend', '1H main trend')} <b>${mtfDir(mt.main)}</b>`, `15m <b>${mtfDir(mt.m15)}</b>`, `5m <b>${mtfDir(mt.m5)}</b>`, `${LE('1H kısa (bilgi)', '1H short (info)')} <b>${mtfDir(mt.short1h)}</b>`,
+    `<span class="st ${enter ? (p.dir > 0 ? 'L' : 'S') : ''}">${esc(mtfSt(mt.state))}</span>`, `${LE('canlı R:R', 'live R:R')} <b>${mt.rrNow != null ? mt.rrNow.toFixed(2) : '–'}</b>`, `${LE('son sinyal', 'last signal')} <b>${mt.last || '–'}</b>`].join('<span>·</span>') : LE('MTF verisi yok', 'No MTF data');
+  if (taMode === 2) $('taKpi').innerHTML = p.dir ? `<div><small>${LE('Giriş', 'Entry')} · ${LE('sinyal kapanışı', 'signal close')} ${sig}</small><b>${taFmt(p.entry)}</b></div><div><small>Stop</small><b class="r">${taFmt(p.stop)}</b> <span class="sub">${pct(p.stop)}</span></div><div><small>${LE('Hedef (TP)', 'Target (TP)')}</small><b class="g">${taFmt(p.tp)}</b> <span class="sub">${pct(p.tp)}</span></div><div><small>${LE('Risk / ödül', 'Risk / reward')}</small><b>${rr.toFixed(2)}</b></div>` : '';
+  else $('taKpi').innerHTML = p.dir ? `<div><small>Giriş · ${p.case === 'c' ? 'CHoCH kapanışı' : hhmm + ' açılışı'}</small><b>${taFmt(p.entry)}</b></div><div><small>Stop</small><b class="r">${taFmt(p.stop)}</b> <span class="sub">${pct(p.stop)}</span></div><div><small>Hedef (TP)</small><b class="g">${taFmt(p.tp)}</b> <span class="sub">${pct(p.tp)}</span></div><div><small>Risk / ödül</small><b>${rr.toFixed(2)}</b></div>${p.hunt != null ? `<div><small>Stop avı seviyesi</small><b>${taFmt(p.hunt)}</b></div>` : ''}` : '';
   $('taChart').innerHTML = taChartSvg(c, p);
-  $('taInfo').textContent = `${TA.scanned || TA.coins.length} coin tarandı · ${rows.length} kurulum · 5 dk mum · güncellendi ${tsi(Date.parse(TA.generated_utc))} TSİ`;
-  const list = (dir) => { const r = taRank(dir); return r.length ? `<table class="ta-t">${r.map(({ c: x, p: q }, i) => `<tr data-sym="${esc(x.sym)}" class="${x.sym === taSym ? 'on' : ''}"><td class="mono">${i + 1}</td><td><b>${esc(x.sym.replace('USDT', ''))}</b></td><td class="raw">${esc(q.setup)}</td><td class="mono">${q.score.toFixed(2)}</td></tr>`).join('')}</table>` : '<div class="sub" style="padding:8px 0">Şu an bu yönde kuruluma uyan coin yok.</div>'; };
+  $('taInfo').textContent = taMode === 2 ? LE(`${TA.scanned || TA.coins.length} coin tarandı · ${TA.coins.filter((x) => x.mtf && x.mtf.state === 'GİRİLEBİLİR').length} kurulum (GİRİLEBİLİR) · 5 dk mum · güncellendi ${tsi(Date.parse(TA.generated_utc))} TSİ`, `${TA.scanned || TA.coins.length} coins scanned · ${TA.coins.filter((x) => x.mtf && x.mtf.state === 'GİRİLEBİLİR').length} setups (ENTERABLE) · 5 min candles · updated ${tsi(Date.parse(TA.generated_utc))} Istanbul`) : `${TA.scanned || TA.coins.length} coin tarandı · ${rows.length} kurulum · 5 dk mum · güncellendi ${tsi(Date.parse(TA.generated_utc))} TSİ`;
+  const list = (dir) => { const r = taRank(dir); return r.length ? `<table class="ta-t">${r.map(({ c: x, p: q }, i) => `<tr data-sym="${esc(x.sym)}" class="${x.sym === taSym ? 'on' : ''}"><td class="mono">${i + 1}</td><td><b>${esc(x.sym.replace('USDT', ''))}</b></td><td class="raw">${esc(taMode === 2 && x.mtf ? `${mtfSt(x.mtf.state)}${x.mtf.rrNow != null ? ` · R:R ${x.mtf.rrNow.toFixed(2)}` : ''}` : q.setup)}</td><td class="mono">${q.score.toFixed(2)}</td></tr>`).join('')}</table>` : `<div class="sub raw" style="padding:8px 0">${taMode === 2 ? LE('Şu an bu yönde MTF sinyali yok.', 'No MTF signal in this direction right now.') : 'Şu an bu yönde kuruluma uyan coin yok.'}</div>`; };
   $('taL').innerHTML = list(1); $('taR').innerHTML = list(-1);
-  $('taSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.m === '1') === taMirror));
+  $('taSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', +b.dataset.m === taMode));
 }
-$('taSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; taMirror = b.dataset.m === '1'; drawTA(); });
+$('taSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; taMode = +b.dataset.m; taMirror = taMode === 1; drawTA(); });
 $('taSel').addEventListener('change', (e) => { taSym = e.target.value; drawTA(); });
 $('taAll').addEventListener('change', (e) => { taAllOb = e.target.checked; drawTA(); });
 document.addEventListener('click', (e) => { const r = e.target.closest('.ta-t tr'); if (!r) return; taSym = r.dataset.sym; drawTA(); $('taChart').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
