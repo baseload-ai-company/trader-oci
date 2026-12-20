@@ -26,5 +26,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bt/out/mtf-check.* bt/out/ta-snap.json bt/out/ta-snap.json
+          git add bt/out/mtf-check.*
           git diff --cached --quiet && echo "no change" || (git commit -m "bt: MTF check [skip ci]" && git pull --rebase && git push)
