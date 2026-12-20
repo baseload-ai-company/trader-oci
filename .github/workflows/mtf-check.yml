@@ -1,0 +1,30 @@
+name: mtf-check
+# MTF acceptance check (bt/mtf-check.js): LTC signal, look-ahead cut, Normal/Mirror unchanged, ta.build() run time.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['bt/mtf-check.js', '.github/workflows/mtf-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Check
+        run: |
+          mkdir -p bt/out
+          git show origin/main:src/ta.js | sed "s#require('./#require('$PWD/src/#g" > /tmp/ta-main.js
+          node bt/mtf-check.js 2>&1 | tee bt/out/mtf-check.log
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bt/out/mtf-check.*
+          git diff --cached --quiet && echo "no change" || (git commit -m "bt: MTF check [skip ci]" && git pull --rebase && git push)
