@@ -3,7 +3,7 @@
 // USDT-M public endpoints (fapi); falls back to the spot market-data host when fapi refuses the runner.
 const fs = require('fs');
 const mtf = require('../src/mtf');
-const HOSTS = [['fapi', 'https://fapi.binance.com/fapi/v1/klines'], ['spot', 'https://data-api.binance.vision/api/v3/klines']];
+const HOSTS = [['fapi', 'https://fapi.binance.com/fapi/v1/klines'], ['fapi-www', 'https://www.binance.com/fapi/v1/klines'], ['fapi-1', 'https://fapi1.binance.com/fapi/v1/klines'], ['spot', 'https://data-api.binance.vision/api/v3/klines']];
 const num = (k) => [+k[0], +k[1], +k[2], +k[3], +k[4]];
 const out = [];
 const log = (...a) => { const s = a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' '); console.log(s); out.push(s); };
@@ -64,6 +64,15 @@ async function kl(url, sym, iv, extra) {
       const t = Date.now(); const b = await require(m).build();
       log(`ta.build ${name}: ${((Date.now() - t) / 1000).toFixed(1)} s, ${b.coins.length} coins, mtf ok ${b.coins.filter((c) => c.mtf).length}, GİRİLEBİLİR ${b.coins.filter((c) => c.mtf && c.mtf.state === 'GİRİLEBİLİR').length}`);
     }
+  }
+  if (src !== 'fapi') {
+    const url = HOSTS.find((h) => h[0] === src)[1], syms = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XRPUSDT', 'DOGEUSDT', 'LTCUSDT', 'ADAUSDT', 'LINKUSDT', 'AVAXUSDT', 'DOTUSDT'];
+    let tReq = 0, tCpu = 0;
+    for (const s of syms) {
+      let t = Date.now(); const [b5, b15, b1] = await Promise.all([kl(url, s, '5m', { limit: 1000 }), kl(url, s, '15m', { limit: 499 }), kl(url, s, '1h', { limit: 499 })]); tReq += Date.now() - t;
+      t = Date.now(); mtf.analyse(b5.slice(0, -1).map(num), b15.slice(0, -1).map(num), b1.slice(0, -1).map(num), +b5[b5.length - 1][4]); tCpu += Date.now() - t;
+    }
+    log(`MTF cost per coin (${src}, ${syms.length} coins): 15m+1h requests (parallel with a 5m one) ${(tReq / syms.length).toFixed(0)} ms, mtf.analyse ${(tCpu / syms.length).toFixed(1)} ms → 62 coins ≈ +${((tReq / 2 + tCpu) * 62 / syms.length / 1000).toFixed(1)} s`);
   }
   fs.writeFileSync('bt/out/mtf-check.md', out.join('\n') + '\n');
 })();
