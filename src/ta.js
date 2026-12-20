@@ -12,6 +12,7 @@
 const bn = require('./binance');
 const { Structure, setup, choch } = require('./structure');
 const mtf = require('./mtf');
+const { draw } = require('./mtf-draw');
 
 const BARS = 300, HIST = 999, TOPN = 60, MINQV = 50e6, KEEP = ['BTCUSDT', 'ETHUSDT'];
 const rd = (x, d = 6) => (x == null || !isFinite(x) ? null : +x.toPrecision(d));
@@ -24,6 +25,13 @@ async function addMtf(a, sym, k5) {
   const r = mtf.analyse(all, closed(k15), closed(k1h), +k5[k5.length - 1][4]), pl = r.plan;
   if (pl.dir) Object.assign(pl, { entry: rd(pl.entry), stop: rd(pl.stop), tp: rd(pl.tp), from: Math.max(0, pl.from - (all.length - a.bars.length)) });
   if (r.zone) r.zone = { top: rd(r.zone.top), bot: rd(r.zone.bot) };
+  // çizim verisi (yalnız görüntü): indeksler grafikteki pencereye kaydırılır; hata olursa eski grafik çizilir
+  try {
+    const last = (k) => num(k[k.length - 1]), g = draw(all, closed(k15), last(k5), last(k15), last(k1h), closed(k1h)), off = all.length - a.bars.length;
+    for (const z of [g.hi, g.lo, g.band, g.supply, g.demand, ...g.legs]) if (z) { z.i -= off; for (const f of ['v', 'top', 'bot']) if (z[f] != null) z[f] = rd(z[f]); }
+    for (const e of g.choch) { e.i0 -= off; e.i1 -= off; e.lvl = rd(e.lvl); }
+    r.draw = g;
+  } catch (e) { r.draw = null; }
   a.mtf = r;
 }
 
@@ -128,4 +136,4 @@ async function build() {
   return { generated_utc: new Date().toISOString(), tf: '5m', bars: BARS, scanned: syms.length, coins, bt: BT };
 }
 
-module.exports = { build, analyse, BT };
+module.exports = { build, analyse, addMtf, BT };
