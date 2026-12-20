@@ -2601,6 +2601,55 @@
    "desc": "L-engatr girişleri yalnız LONG ve coin 24s ≥ +15 % (güçlü top mover); ATR stopu SL = ATR1h ×1,5 (1,5–15 %), TP = 1,5×SL, 8 saat"
   },
   {
+   "id": "L-sweepcap",
+   "family": "lab",
+   "all": {
+    "n": 175,
+    "pf": 1.62,
+    "net": 10.346,
+    "wr": 0.54,
+    "ev": 0.0591
+   },
+   "is": {
+    "n": 137,
+    "pf": 1.36,
+    "net": 4.791,
+    "wr": 0.5,
+    "ev": 0.035
+   },
+   "oos": {
+    "n": 38,
+    "pf": 2.66,
+    "net": 5.554,
+    "wr": 0.66,
+    "ev": 0.1462
+   },
+   "g": {
+    "all": {
+     "n": 175,
+     "pf": 1.8,
+     "net": 12.445,
+     "wr": 0.55,
+     "ev": 0.0711
+    },
+    "is": {
+     "n": 137,
+     "pf": 1.52,
+     "net": 6.437,
+     "wr": 0.52,
+     "ev": 0.047
+    },
+    "oos": {
+     "n": 38,
+     "pf": 2.89,
+     "net": 6.008,
+     "wr": 0.66,
+     "ev": 0.1581
+    }
+   },
+   "desc": "L-sweeptr girişleri, sınırlı ATR stopu: SL = ATR1h ×1,5 (1,5–6 %), TP = 1,5×SL, 8 saat"
+  },
+  {
    "id": "S-sw24-std",
    "family": "sweep",
    "all": {
