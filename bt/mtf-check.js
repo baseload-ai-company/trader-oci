@@ -65,6 +65,15 @@ async function kl(url, sym, iv, extra) {
       log(`ta.build ${name}: ${((Date.now() - t) / 1000).toFixed(1)} s, ${b.coins.length} coins, mtf ok ${b.coins.filter((c) => c.mtf).length}, GİRİLEBİLİR ${b.coins.filter((c) => c.mtf && c.mtf.state === 'GİRİLEBİLİR').length}`);
     }
   }
+  // run time on the runner: fapi refuses it (451), so rewrite fapi.binance.com → www.binance.com for both builds
+  if (src === 'fapi-www' && fs.existsSync('/tmp/ta-main.js')) {
+    const f0 = global.fetch; global.fetch = (u, o) => f0(String(u).replace('https://fapi.binance.com', 'https://www.binance.com'), o);
+    for (const [name, m] of [['before (main)', '/tmp/ta-main.js'], ['after (branch)', '../src/ta'], ['before (main) again', '/tmp/ta-main.js'], ['after (branch) again', '../src/ta']]) {
+      const t = Date.now(); const b = await require(m).build();
+      log(`ta.build ${name}: ${((Date.now() - t) / 1000).toFixed(1)} s, ${b.coins.length} coins, mtf ok ${b.coins.filter((c) => c.mtf).length}, GİRİLEBİLİR ${b.coins.filter((c) => c.mtf && c.mtf.state === 'GİRİLEBİLİR').length}, KAÇTI ${b.coins.filter((c) => c.mtf && c.mtf.state === 'KAÇTI').length}, JSON ${Math.round(JSON.stringify(b).length / 1024)} KB`);
+    }
+    global.fetch = f0;
+  }
   if (src !== 'fapi') {
     const url = HOSTS.find((h) => h[0] === src)[1], syms = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XRPUSDT', 'DOGEUSDT', 'LTCUSDT', 'ADAUSDT', 'LINKUSDT', 'AVAXUSDT', 'DOTUSDT'];
     let tReq = 0, tCpu = 0;
