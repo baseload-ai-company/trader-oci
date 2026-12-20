@@ -3,7 +3,7 @@ name: mtf-check
 on:
   push:
     branches: ['claude/**']
-    paths: ['bt/mtf-check.js', '.github/workflows/mtf-check.yml']
+    paths: ['bt/mtf-check.js', 'src/mtf-draw.js', '.github/workflows/mtf-check.yml']
   workflow_dispatch:
 permissions:
   contents: write
