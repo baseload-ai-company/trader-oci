@@ -4,7 +4,7 @@ name: lab-backtest
 on:
   push:
     branches: ['claude/**']
-    paths: ['bt/**', 'src/extra.js', 'src/strategies.js', '.github/workflows/backtest.yml']
+    paths: ['bt/**', '!bt/liqoi/**', 'src/extra.js', 'src/strategies.js', '.github/workflows/backtest.yml']
   workflow_dispatch:
 permissions:
   contents: write
