@@ -1,0 +1,16 @@
+create_time,symbol,sum_open_interest,sum_open_interest_value,count_toptrader_long_short_ratio,sum_toptrader_long_short_ratio,count_long_short_ratio,sum_taker_long_short_vol_ratio
+2026-06-01 03:15:00,BTCUSDT,105036.9520000000000000,7756978905.2000000000000000,1.55450718,1.37613800,1.53921420,0.53112600
+open_time,open,high,low,close,volume,close_time,quote_volume,count,taker_buy_volume,taker_buy_quote_volume,ignore
+1780272000000,73653.20,73849.80,73620.00,73840.20,430.186,1780272299999,31718221.17540,17231,248.598,18332455.67870,0
+# LIQ-OI forced-selling reversal test
+
+Run 2026-12-20T14:32:12.054Z. 66 coins, 5m, Jan–Nov 2026. Costs 0.05 % fee + 0.05 % slip per side unless noted. One position per coin.
+
+Metrics header: `create_time,symbol,sum_open_interest,sum_open_interest_value,count_toptrader_long_short_ratio,sum_toptrader_long_short_ratio,count_long_short_ratio,sum_taker_long_short_vol_ratio` (OI = sum_open_interest, contracts).
+Shock candidates skipped for missing OI readings: strict 6, at-close 6.
+
+Control difference: PF 0.90 vs 0.60 (Δ 0.30), n 149 vs 32401.
+
+### LIQ-OI (OI rule, readings stamped before shock close)
+
+| | n | PF | net % (sum) | win % |
