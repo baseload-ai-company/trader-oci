@@ -11,10 +11,21 @@
 // gh-pages, rebuilt every 15 minutes by publish().
 const bn = require('./binance');
 const { Structure, setup, choch } = require('./structure');
+const mtf = require('./mtf');
 
 const BARS = 300, HIST = 999, TOPN = 60, MINQV = 50e6, KEEP = ['BTCUSDT', 'ETHUSDT'];
 const rd = (x, d = 6) => (x == null || !isFinite(x) ? null : +x.toPrecision(d));
 const num = (k) => [+k[0], +k[1], +k[2], +k[3], +k[4]];
+
+// MTF Trend modu: 15m ve 1H mumları ayrıca çekilir; bar indeksleri grafikteki pencereye kaydırılır
+async function addMtf(a, sym, k5) {
+  const [k15, k1h] = await Promise.all([bn.klines(sym, '15m', { limit: 499 }), bn.klines(sym, '1h', { limit: 499 })]);
+  const closed = (k) => k.slice(0, -1).map(num), all = closed(k5);
+  const r = mtf.analyse(all, closed(k15), closed(k1h), +k5[k5.length - 1][4]), pl = r.plan;
+  if (pl.dir) Object.assign(pl, { entry: rd(pl.entry), stop: rd(pl.stop), tp: rd(pl.tp), from: Math.max(0, pl.from - (all.length - a.bars.length)) });
+  if (r.zone) r.zone = { top: rd(r.zone.top), bot: rd(r.zone.bot) };
+  a.mtf = r;
+}
 
 function analyse(sym, k5, qv, ch24) {
   const all = k5.slice(0, -1).map(num), live = num(k5[k5.length - 1]);
@@ -87,6 +98,10 @@ const BT = {
   b: { id: '(b) uzun çizgi kırıldı, filtreli', n: 4, pf: 0, is: 0, oos: 0, pf0: 0 },
   c: { id: '(c) CHoCH, SL en uç fitil, TP 2R', n: 3706, pf: 0.85, is: 0.81, oos: 0.93, pf0: 0.93 },
   // mirror (19 Dec): stop at the normal TP, TP 1.5R. (a)/(b) fire too rarely to test (n ≤ 5 with the old swap exit)
+  // MTF Trend (Ali's TradingView "MTF Ana Trend Takibi v8", 20 Dec): bt/mtf-bt.js, src/mtf.js unchanged, 15m/1h built from 5m
+  mtf: { id: 'MTF Trend (1H yön + 15m/5m dönüş, SL 15m swing, TP 1.5R)', n: 1669, pf: 0.82, is: 0.79, oos: 0.91, pf0: 1.09, net: -236.5, wr: 42.1, coins: 66, range: 'Ağu–Kas 2026', c20: 38, c20pf13: 5, long: 0.69, short: 0.91,
+    note: 'Analiz görünümü, işlem sinyali değil. Ücretsiz PF 1.09 ama işlem başına %0.2 maliyet (stop %0.5–1.5) kenarı yiyor: ücret+kayma ile PF 0.82, her ay < 1.',
+    noteEn: 'Analysis view, not a trade signal. Fee-free PF 1.09, but 0.2 % cost per trade (stop 0.5–1.5 %) eats the edge: with fees + slippage PF 0.82, below 1 every month.' },
   mirror: { a: { id: '(a) ayna (eski çıkış, n çok az)', n: 4, pf: 0.14, is: 0.26, oos: 0, pf0: 0.14 }, b: { id: '(b) ayna (eski çıkış, n çok az)', n: 5, pf: 99, is: 99, oos: 99, pf0: 99 }, c: { id: '(c) ayna, stop normal hedefte, TP 1.5R', n: 2989, pf: 1.01, is: 0.98, oos: 1.07, pf0: 1.09 } },
 };
 
@@ -102,8 +117,12 @@ async function build() {
   const coins = [];
   for (const s of syms) {
     try {
-      const a = analyse(s, await bn.klines(s, '5m', { limit: HIST + 1 }), +by.get(s).quoteVolume, +by.get(s).priceChangePercent);
-      if (a) coins.push(a); // every scanned coin: its chart can be opened even without a setup
+      const k5 = await bn.klines(s, '5m', { limit: HIST + 1 });
+      const a = analyse(s, k5, +by.get(s).quoteVolume, +by.get(s).priceChangePercent);
+      if (a) {
+        try { await addMtf(a, s, k5); } catch (e) { a.mtf = null; } // MTF hatası Normal/Mirror'ı bozmasın
+        coins.push(a);
+      }
     } catch (e) { /* one coin failing must not stop the page */ }
   }
   return { generated_utc: new Date().toISOString(), tf: '5m', bars: BARS, scanned: syms.length, coins, bt: BT };
