@@ -221,7 +221,9 @@ function choch(s, maxAtr = Infinity) {
   for (let j = i - 13; j <= i; j++) tr += Math.max(s.h[j] - s.l[j], Math.abs(s.h[j] - s.c[j - 1]), Math.abs(s.l[j] - s.c[j - 1]));
   const atr = tr / 14;
   if (!(risk > 0.0015 * e) || risk > maxAtr * atr) return null;
-  return { d, entry: e, stop: sl, tp: e + d * 2 * risk, lvl: b.lvl, i0: b.i0, i1: i, slPct: Math.round((risk / e) * 1e4) / 100 };
+  // bx: the CHoCH bar's own extreme on the far side (long: its high, short: its low), the mirror trade's own stop level
+  const bx = d > 0 ? s.h[i] : s.l[i];
+  return { d, entry: e, stop: sl, tp: e + d * 2 * risk, lvl: b.lvl, i0: b.i0, i1: i, slPct: Math.round((risk / e) * 1e4) / 100, bx, bxPct: Math.round((Math.abs(bx - e) / e) * 1e4) / 100 };
 }
 
 module.exports = { Structure, setup, signal, choch };
