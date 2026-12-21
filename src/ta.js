@@ -18,6 +18,26 @@ const BARS = 300, HIST = 999, TOPN = 60, MINQV = 50e6, KEEP = ['BTCUSDT', 'ETHUS
 const rd = (x, d = 6) => (x == null || !isFinite(x) ? null : +x.toPrecision(d));
 const num = (k) => [+k[0], +k[1], +k[2], +k[3], +k[4]];
 
+// "En taze 5m dönüşü" (Ali, 20 Ara): 1H ana yapı = 15m = 5m yönü; 5m yapısının (swing 5) ana yöne döndüğü son kapanmış mum
+// (o mumdan bu yana 5m tekrar ters dönmemiş). Plan ŞİMDİ market girişe göre: entry = canlı fiyat, SL = mtf.js ile aynı
+// (son onaylı 15m dibi/tepesi ∓ 0.2 × ATR14(5m)), TP = 1.5R. SL mesafesi %0.5–%1.5 dışında → ok = false ("SL uygun değil").
+// Canlı mumun fitili SL'e ya da TP'ye değdiyse null (listeden çıkar). Yalnız analiz: mtf.js kuralı ve sinyali değişmez.
+function fresh(k5, k15, k1h, lv, now, p = mtf.P) {
+  const s = mtf.simulate(k5, k15, k1h, p).now, d = s.main;
+  if (!d || s.m15 !== d || s.m5 !== d || s.sl == null) return null;
+  const s5 = mtf.structure(k5, p.len5);
+  let i = s5.length - 1;
+  while (i > 0 && s5[i - 1].d === d) i--;
+  if (i === 0) return null; // dönüş eldeki mumlardan önce: yaşı bilinmiyor
+  const px = lv[4], risk = d * (px - s.sl);
+  if (!(risk > 0)) return null;
+  const tp = px + d * p.rr * risk;
+  if (d > 0 ? lv[3] <= s.sl || lv[2] >= tp : lv[2] >= s.sl || lv[3] <= tp) return null;
+  const slPct = (risk / px) * 100, r2 = (x) => Math.round(x * 100) / 100;
+  return { dir: d, ageMin: Math.max(0, Math.round((now - (k5[i][0] + 3e5)) / 6e4)), entry: rd(px), stop: rd(s.sl), tp: rd(tp),
+    slPct: r2(slPct), tpPct: r2(p.rr * slPct), ok: slPct >= p.minRisk && slPct <= p.maxRisk, at: k5[i][0] + 3e5 };
+}
+
 // MTF Trend modu: 15m ve 1H mumları ayrıca çekilir; bar indeksleri grafikteki pencereye kaydırılır
 async function addMtf(a, sym, k5) {
   const [k15, k1h] = await Promise.all([bn.klines(sym, '15m', { limit: 499 }), bn.klines(sym, '1h', { limit: 499 })]);
@@ -32,6 +52,7 @@ async function addMtf(a, sym, k5) {
   }
   if (pl.dir) Object.assign(pl, { entry: rd(pl.entry), stop: rd(pl.stop), tp: rd(pl.tp), from: Math.max(0, pl.from - (all.length - a.bars.length)) });
   if (r.zone) r.zone = { top: rd(r.zone.top), bot: rd(r.zone.bot) };
+  try { a.fresh = fresh(all, closed(k15), closed(k1h), lv, Date.now()); } catch (e) { a.fresh = null; } // "En taze 5m dönüşü" listesi
   // çizim verisi (yalnız görüntü): indeksler grafikteki pencereye kaydırılır; hata olursa eski grafik çizilir
   try {
     const last = (k) => num(k[k.length - 1]), g = draw(all, closed(k15), last(k5), last(k15), last(k1h), closed(k1h)), off = all.length - a.bars.length;
@@ -117,6 +138,8 @@ const BT = {
   mtf: { id: 'MTF Trend (1H yön + 15m/5m dönüş, SL 15m swing, TP 1.5R)', n: 1669, pf: 0.82, is: 0.79, oos: 0.91, pf0: 1.09, net: -236.5, wr: 42.1, coins: 66, range: 'Ağu–Kas 2026', c20: 38, c20pf13: 5, long: 0.69, short: 0.91,
     note: 'Analiz görünümü, işlem sinyali değil. Ücretsiz PF 1.09 ama işlem başına %0.2 maliyet (stop %0.5–1.5) kenarı yiyor: ücret+kayma ile PF 0.82, her ay < 1.',
     noteEn: 'Analysis view, not a trade signal. Fee-free PF 1.09, but 0.2 % cost per trade (stop 0.5–1.5 %) eats the edge: with fees + slippage PF 0.82, below 1 every month.' },
+  // "En taze 5m dönüşü" listesi, dönüşYaşı ≤ 15 dk filtresiyle (bt/fresh-bt.js, 20 Dec): giriş 5m kapanış, yalnız UYGUN
+  fresh: { id: 'En taze 5m dönüşü, dönüşYaşı ≤ 15 dk', n: 2075, pf: 0.82, is: 0.79, oos: 0.92, pf0: 1.08, long: 0.76, short: 0.86 },
   mirror: { a: { id: '(a) ayna (eski çıkış, n çok az)', n: 4, pf: 0.14, is: 0.26, oos: 0, pf0: 0.14 }, b: { id: '(b) ayna (eski çıkış, n çok az)', n: 5, pf: 99, is: 99, oos: 99, pf0: 99 }, c: { id: '(c) ayna, stop normal hedefte, TP 1.5R', n: 2989, pf: 1.01, is: 0.98, oos: 1.07, pf0: 1.09 } },
 };
 
@@ -143,4 +166,4 @@ async function build() {
   return { generated_utc: new Date().toISOString(), tf: '5m', bars: BARS, scanned: syms.length, coins, bt: BT };
 }
 
-module.exports = { build, analyse, addMtf, BT };
+module.exports = { build, analyse, addMtf, fresh, BT };

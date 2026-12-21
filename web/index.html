@@ -178,7 +178,7 @@ html[data-theme=light] .ta-c svg{background:#fbfcfe;border-radius:8px}
 
 /* ---- Teknik Analiz v3 (9 Ara): tek büyük grafik, TradingView düzeni ---- */
 .ta-sel{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:7px 10px;font:500 13px Inter,sans-serif;min-width:220px}
-.ta-mtf[hidden],.ta-leg[hidden],.ta-warn[hidden]{display:none}.mtf-loss{font-size:11px;color:#f23645;font-weight:600}.ta-mtf{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 10px;font-size:12.5px;color:var(--mut)}.ta-mtf b{color:var(--tx);font-weight:600}.ta-mtf .st{font:600 11px Inter,sans-serif;padding:2px 9px;border-radius:99px;background:#8b93a722;color:var(--mut)}.ta-mtf .st.L{background:#2fd18b22;color:var(--g)}.ta-mtf .st.S{background:#ff5d6c22;color:var(--r)}.seg button.on.t{background:#f59e0b}
+.ta-mtf[hidden],.ta-leg[hidden],.ta-warn[hidden],.ta-fresh[hidden]{display:none}.ta-fresh{margin:0 0 14px}.ta-fresh h3{margin:0 0 6px;font-size:13px}.ta-fresh .ta-warn{margin-bottom:8px}.ta-fresh .scroll{max-height:330px}.ta-t.fr th{text-align:left;font:600 11px Inter,sans-serif;color:var(--mut);padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel)}.ta-t.fr td{white-space:nowrap}.ta-t.fr .ok{color:var(--g);font-weight:600}.ta-t.fr .no{color:var(--mut)}.mtf-loss{font-size:11px;color:#f23645;font-weight:600}.ta-mtf{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 10px;font-size:12.5px;color:var(--mut)}.ta-mtf b{color:var(--tx);font-weight:600}.ta-mtf .st{font:600 11px Inter,sans-serif;padding:2px 9px;border-radius:99px;background:#8b93a722;color:var(--mut)}.ta-mtf .st.L{background:#2fd18b22;color:var(--g)}.ta-mtf .st.S{background:#ff5d6c22;color:var(--r)}.seg button.on.t{background:#f59e0b}
 .ta-plan{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:4px 0 10px;font-size:13.5px}.ta-plan .ta-lv{width:100%}
 .ta-wrap{display:flex;gap:12px;align-items:center}.ta-wrap .ta-chart{flex:1;min-width:0}.ta-card{flex:0 0 270px}.ta-card[hidden]{display:none}.ta-card table{width:100%;border-collapse:collapse;background:#fff;color:#131722;font-size:12.5px;border:1px solid #787b86}.ta-card td,.ta-card th{border:1px solid #d1d4dc;padding:6px 8px;text-align:center;font-weight:400}.ta-card b{font-weight:600}.ta-card th+th{background:#787b86;color:#fff;font-weight:600}.ta-card .L th+th{background:#089981}.ta-card .S th+th{background:#f23645}.ta-card tr{background:none}.ta-card th{color:#131722}.ta-card th small{display:block;font-size:10.5px}.ta-card .g{color:#089981}.ta-card .r{color:#f23645}
 @media(max-width:1000px){.ta-wrap{flex-direction:column;align-items:stretch}.ta-card{flex:none}}
@@ -311,6 +311,7 @@ html[data-theme=light] .ta-c svg{background:#fbfcfe;border-radius:8px}
   <section class="card" id="sec-arsiv" data-view="arsiv"><h2>Karar arşivi</h2><div class="sub" style="margin:-4px 0 10px">Özet sayfası yalnız son 2 saati gösterir. Buradaki kayıtlar sunucuda her saat güncellenen arşivden gelir (son 3000 karar).</div><div class="fbar" id="arF"><input id="arQ" type="search" placeholder="Ara… (coin, AÇ, KAPAT, TP)"><select id="arV"><option value="">Strateji: tümü</option></select><label class="sub"><input type="checkbox" id="arA"> yalnız işlem olanlar</label><span class="fc" id="arC"></span></div><div id="arL"></div><button class="btn2" id="arM" type="button" hidden>Daha fazla göster</button></section>
   <section class="card" id="sec-ta" data-view="ta"><div class="ta-head"><h2>Teknik Analiz</h2><span class="sub">Order block · trend + pullback · 5 dk · en hareketli 60 coin + BTC, ETH</span></div>
     <div class="ta-top"><span class="seg" id="taSeg"><button data-m="0" class="on" type="button">Normal</button><button data-m="1" class="m" type="button">Mirror</button><button data-m="2" class="t" type="button">MTF Trend</button></span><select id="taSel" class="ta-sel" aria-label="Coin"></select><label class="sub ta-allob"><input type="checkbox" id="taAll"> Tüm OB'ler</label><span class="sub" id="taInfo"></span></div>
+    <div class="ta-fresh" id="taFresh" hidden></div>
     <div class="ta-plan" id="taPlan"></div>
     <div class="ta-mtf raw" id="taMtf" hidden></div>
     <div class="ta-kpi" id="taKpi"></div>
@@ -1006,6 +1007,16 @@ const taPick = (c) => {
 // MTF Trend: GİRİLEBİLİR first (score descending), then KAÇTI, then the rest
 const MTF_RANK = { 'GİRİLEBİLİR': 0, 'KAÇTI': 1 };
 const mtfRk = (c) => (c.mtf && MTF_RANK[c.mtf.state] != null ? MTF_RANK[c.mtf.state] : 2);
+// "En taze 5m dönüşü" (MTF): önce UYGUN, sonra dönüş yaşı küçükten büyüğe. Veri c.fresh'ten okunur, hesap yapılmaz.
+const taFresh = () => TA.coins.filter((c) => c.fresh).sort((a, b) => (b.fresh.ok ? 1 : 0) - (a.fresh.ok ? 1 : 0) || a.fresh.ageMin - b.fresh.ageMin);
+function taFreshHtml() {
+  const fr = taFresh(), x = TA.bt && TA.bt.fresh, pc = (v) => `${v > 0 ? '+' : ''}${v.toFixed(2)}%`;
+  const note = `<div class="ta-warn raw">${LE('Backtest PF 0.82 (1.669 işlem): bu liste analiz içindir, işlem sinyali değildir.', 'Backtest PF 0.82 (1,669 trades): this list is for analysis, not a trade signal.')}${x && x.pf < 1.1 ? ` ${LE(`Taze dönüş (dönüşYaşı ≤ 15 dk) backtest: n ${x.n}, PF ${x.pf} (IS ${x.is}, OOS ${x.oos}).`, `Fresh turn (age ≤ 15 min) backtest: n ${x.n}, PF ${x.pf} (IS ${x.is}, OOS ${x.oos}).`)}` : ''}</div>`;
+  const head = `<tr><th>#</th><th>Coin</th><th>${LE('Yön', 'Side')}</th><th>${LE('5m dönüş', '5m turn')}</th><th>Market entry</th><th>SL</th><th>TP</th><th>R:R</th><th>${LE('Durum', 'Status')}</th></tr>`;
+  const row = (c, i) => { const f = c.fresh, rr = Math.abs((f.tp - f.entry) / (f.entry - f.stop));
+    return `<tr data-sym="${esc(c.sym)}" class="${c.sym === taSym ? 'on' : ''}"><td class="mono">${i + 1}</td><td><b>${esc(c.sym.replace('USDT', ''))}</b></td><td><span class="ta-d ${f.dir > 0 ? 'L' : 'S'}">${f.dir > 0 ? 'LONG' : 'SHORT'}</span></td><td>${LE(`${f.ageMin} dk önce`, `${f.ageMin} min ago`)}</td><td class="mono">${taFmt(f.entry)} USDT</td><td class="mono">${taFmt(f.stop)} USDT <span class="sub">(${pc(-f.dir * f.slPct)})</span></td><td class="mono">${taFmt(f.tp)} USDT <span class="sub">(${pc(f.dir * f.tpPct)})</span></td><td class="mono">1 : ${rr.toFixed(2)}</td><td class="${f.ok ? 'ok' : 'no'}">${f.ok ? LE('UYGUN', 'OK') : LE('SL uygun değil', 'SL not suitable')}</td></tr>`; };
+  return `<h3>${LE('En taze 5m dönüşü', 'Freshest 5m turn')} <span class="sub" style="font-weight:400">· ${LE('1H ana yapı = 15m = 5m; giriş şimdi market fiyatından, SL 15m swing, TP 1.5R', '1H main = 15m = 5m; entry now at market, SL 15m swing, TP 1.5R')}</span></h3>${note}${fr.length ? `<div class="scroll"><table class="ta-t fr"><thead>${head}</thead><tbody>${fr.map(row).join('')}</tbody></table></div>` : `<div class="sub raw" style="padding:8px 0">${LE('Şu an 1H, 15m ve 5m yönü aynı olan coin yok.', 'No coin has 1H, 15m and 5m aligned right now.')}</div>`}`;
+}
 const taRank = (dir) => TA.coins.map((c) => ({ c, p: taPick(c) })).filter((x) => (dir ? x.p.dir === dir : x.p.dir)).sort((a, b) => (taMode === 2 ? mtfRk(a.c) - mtfRk(b.c) : 0) || b.p.score - a.p.score);
 const LE = (tr, en) => (lang === 'en' ? en : tr);
 const MTF_EN = { 'GİRİLEBİLİR': 'ENTERABLE', 'KAÇTI': 'MISSED', 'BEKLE': 'WAIT', 'BOZULDU': 'BROKEN', 'YÖN YOK': 'NO TREND', 'KAPANDI': 'CLOSED' };
@@ -1163,7 +1174,7 @@ function drawTA() {
   } else
   $('taWarn').innerHTML = `<b>${taMirror ? 'Mirror' : 'Normal'}:</b> ${esc(bt.note || '')} Backtest (ücret+kayma dahil, 66 coin, Ağu–Kas): ${esc(f(m.a))} · ${esc(f(m.b))} · ${esc(f(m.c))}.`;
   const rows = [...taRank(1), ...taRank(-1)];
-  if (!taSym || !TA.coins.some((c) => c.sym === taSym)) taSym = rows.length ? rows[0].c.sym : TA.coins[0] && TA.coins[0].sym;
+  if (!taSym || !TA.coins.some((c) => c.sym === taSym)) { const fr = taMode === 2 ? taFresh() : []; taSym = fr.length ? fr[0].sym : rows.length ? rows[0].c.sym : TA.coins[0] && TA.coins[0].sym; }
   const opt = (arr, lab) => arr.length ? `<optgroup label="${lab}">${arr.map(({ c, p }, i) => `<option value="${esc(c.sym)}"${c.sym === taSym ? ' selected' : ''}>${i + 1}. ${esc(c.sym.replace('USDT', ''))} · ${p.score.toFixed(2)}</option>`).join('')}</optgroup>` : '';
   // coins without a setup stay selectable (chart only); the ones whose 5 OBs already show the 2 + 3 colour pattern first
   const rest = TA.coins.filter((c) => !taPick(c).dir).sort((a, b) => (b.pullback ? 1 : 0) - (a.pullback ? 1 : 0) || Math.abs(b.ch24) - Math.abs(a.ch24));
@@ -1180,6 +1191,7 @@ function drawTA() {
   const hhmm = new Date(c.liveT).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
   const sig = p.at ? new Date(p.at).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }) : '';
   $('taMtf').hidden = true; // MTF: kart aynı bilgiyi veriyor, durum satırı gizli
+  $('taFresh').hidden = taMode !== 2; $('taFresh').innerHTML = taMode === 2 ? taFreshHtml() : '';
   $('taBt').hidden = taMode !== 2; $('taWarn').hidden = taMode === 2; $('taLeg').hidden = taMode === 2; // MTF: backtest warning above the chart, no OB / long-line legend
   if (taMode === 2) $('taMtf').innerHTML = mt ? [`${LE('1H ana trend', '1H main trend')} <b>${mtfDir(mt.main)}</b>`, `15m <b>${mtfDir(mt.m15)}</b>`, `5m <b>${mtfDir(mt.m5)}</b>`, `${LE('1H kısa (bilgi)', '1H short (info)')} <b>${mtfDir(mt.short1h)}</b>`,
     `<span class="st ${enter ? (p.dir > 0 ? 'L' : 'S') : ''}">${esc(mtfSt(mt.state))}</span>${enter ? ` <span class="mtf-loss">${LE('test: zarar ettiriyor', 'test: loses money')}</span>` : ''}`, `${LE('canlı R:R', 'live R:R')} <b>${mt.rrNow != null ? mt.rrNow.toFixed(2) : '–'}</b>`, `${LE('son sinyal', 'last signal')} <b>${mt.last || '–'}</b>`].join('<span>·</span>') : LE('MTF verisi yok', 'No MTF data');
@@ -1196,7 +1208,7 @@ function drawTA() {
 $('taSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = +b.dataset.m; if (m === 2 && taMode !== 2) taSym = null; taMode = m; taMirror = taMode === 1; drawTA(); });
 $('taSel').addEventListener('change', (e) => { taSym = e.target.value; drawTA(); });
 $('taAll').addEventListener('change', (e) => { taAllOb = e.target.checked; drawTA(); });
-document.addEventListener('click', (e) => { const r = e.target.closest('.ta-t tr'); if (!r) return; taSym = r.dataset.sym; drawTA(); $('taChart').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+document.addEventListener('click', (e) => { const r = e.target.closest('.ta-t tr'); if (!r || !r.dataset.sym) return; taSym = r.dataset.sym; drawTA(); $('taChart').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 let taRW = innerWidth;
 addEventListener('resize', () => { if (Math.abs(innerWidth - taRW) > 40 && document.body.dataset.view === 'ta') { taRW = innerWidth; drawTA(); } });
 // dark / light theme (saved in the browser)

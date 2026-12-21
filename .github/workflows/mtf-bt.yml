@@ -3,7 +3,7 @@ name: mtf-backtest
 on:
   push:
     branches: ['claude/**']
-    paths: ['bt/mtf-bt.js', 'src/mtf.js', '.github/workflows/mtf-bt.yml']
+    paths: ['bt/mtf-bt.js', 'bt/fresh-bt.js', 'src/mtf.js', '.github/workflows/mtf-bt.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,11 +22,13 @@ jobs:
       - name: Fetch klines
         run: bash bt/fetch.sh bt/data 2>&1 | tail -5
       - name: Backtest
-        run: node bt/mtf-bt.js bt/data bt/out 2>&1 | tee bt/out/mtf.log
+        run: |
+          node bt/mtf-bt.js bt/data bt/out 2>&1 | tee bt/out/mtf.log
+          node bt/fresh-bt.js bt/data bt/out 2>&1 | tee bt/out/fresh.log
       - name: Commit results
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bt/out/mtf.*
+          git add bt/out/mtf.* bt/out/fresh.*
           git diff --cached --quiet && echo "no change" || (git commit -m "bt: MTF results [skip ci]" && git pull --rebase && git push)
