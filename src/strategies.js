@@ -186,6 +186,15 @@ const STRATEGIES = [
   // L-sweeptr n 158, PF 1.48 (1.32 / 2.29). Shadow only: not in CFG.proven.
   { id: 'L-sweepcap', long: [['sw24', '==', 1], ['ema50', '==', 1]], short: [['sw24', '==', -1], ['ema50', '==', -1]], exit: { sl_atr_k: 1.5, sl_min: 1.5, sl_max: 6, tp_mult: 1.5, max_hold_h: 8 }, cooldownH: 12,
     desc: 'L-sweeptr girişleri, sınırlı ATR stopu: SL = ATR1h ×1,5 (1,5–6 %), TP = 1,5×SL, 8 saat' },
+  // [Opus 5.5 — 2026-12-21 19:00 hourly] Lab refill (2 slots): the calm-coin filter (ATR1h ≤ 5 %) is the one engulf edge that
+  // holds in both halves (family n 155 deduped: stop < 7.5 % → n 46, EV +0.105 USDT/trade, PF 2.06, halves 2.53 / 1.61; stop ≥ 7.5 %
+  // → n 109, PF 0.91). It was only applied to L-engatr/L-engvr. (1) L-engrsiatr shadow n 45: ATR1h ≤ 5 % → n 10, EV +0.190,
+  // PF 3.39 (halves 2.03 / 5.33); the rest PF 1.15. (2) L-engbtc (fixed 2.5 % stop) n 31: ATR1h 2.5–5 % → n 23, EV +0.105,
+  // PF 2.23 (halves 2.28 / 1.63); ATR < 2.5 % or > 5 % → n 8, net loss. Sweep family too thin (n 16) for a new slot.
+  { id: 'L-engrsilo', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['rsi', '>=', 40], ['rsi', '<=', 65], ['atr1h', '<=', 5]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['rsi', '>=', 35], ['rsi', '<=', 60], ['atr1h', '<=', 5]], exit: { ...EX_ATR15, sl_max: 7.5 }, cooldownH: 12,
+    desc: 'L-engrsiatr girişleri, yalnız ATR1h ≤ 5 % coinler; ATR stopu SL = ATR1h ×1,5 (1,5–7,5 %), TP = 1,5×SL, 8 saat' },
+  { id: 'L-engbtcmid', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['btc.ch1h', '>', 0], ['atr1h', '>=', 2.5], ['atr1h', '<=', 5]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['btc.ch1h', '<', 0], ['atr1h', '>=', 2.5], ['atr1h', '<=', 5]], exit: EX_STD, cooldownH: 12,
+    desc: 'L-engbtc girişleri, yalnız ATR1h 2,5–5 % coinler; SL = ATR1h ×1 (0,8–2,5 %), TP = 3×SL, 12 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };

@@ -52,4 +52,6 @@ module.exports = {
   'L-englong': 'Yutan mum + ATR15 kasa işlemlerinde (n 66) LONG EV +0,071 USDT/işlem (PF 1,31, n 54), SHORT EV −0,126 (PF 0,62, n 12); L-engup’taki BTC rejim şartı olmadan short tarafını kapatıp yalnız LONG test etmek.',
   'L-engtop': 'Yutan mum LONG işlemlerinde coin 24s ≥ +15 % iken EV +0,129 USDT/işlem (PF 1,55, n 39; yarılar 2,04 / 1,03), < 15 % iken PF 0,66 (n 15); girişi güçlü top mover LONG’larla sınırlamak.',
   'L-sweepcap': 'Kanıtlı sweep girişinin (L-sweeptr) 4 % stop sınırı oynak coinlerde dar kalıyor (gölge n 16, 10 stop); 4 aylık bt’de 6 % sınır + 1,5×SL hedef PF 1,62 (IS 1,36 / OOS 2,66), L-sweeptr PF 1,48; stopu gürültünün dışına taşımak.',
+  'L-engrsilo': 'Yutan mumda tek iki yarıda da tutan filtre sakin coin (ATR1h ≤ 5 %); L-engrsiatr gölge işlemlerinde (n 45) ATR1h ≤ 5 % iken EV +0,190 USDT/işlem (PF 3,39, n 10; yarılar 2,03 / 5,33), geri kalanı PF 1,15; RSI filtreli yutan mumu sakin coinlerle sınırlamak.',
+  'L-engbtcmid': 'L-engbtc (sabit 2,5 % stop, n 31) işlemlerinde ATR1h 2,5–5 % iken EV +0,105 USDT/işlem (PF 2,23, n 23; yarılar 2,28 / 1,63), daha sakin ya da oynak coinlerde zarar; BTC filtreli yutan mumu stopun gürültüyle uyumlu olduğu bantla sınırlamak.',
 };
