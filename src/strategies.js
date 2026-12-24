@@ -195,6 +195,12 @@ const STRATEGIES = [
     desc: 'L-engrsiatr girişleri, yalnız ATR1h ≤ 5 % coinler; ATR stopu SL = ATR1h ×1,5 (1,5–7,5 %), TP = 1,5×SL, 8 saat' },
   { id: 'L-engbtcmid', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['btc.ch1h', '>', 0], ['atr1h', '>=', 2.5], ['atr1h', '<=', 5]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['btc.ch1h', '<', 0], ['atr1h', '>=', 2.5], ['atr1h', '<=', 5]], exit: EX_STD, cooldownH: 12,
     desc: 'L-engbtc girişleri, yalnız ATR1h 2,5–5 % coinler; SL = ATR1h ×1 (0,8–2,5 %), TP = 3×SL, 12 saat' },
+  // [Opus 5.5 — 2026-12-24 11:00 hourly] Lab refill (1 slot): sweep family live trades (L-sweeptr + L-sweepcap, n 18 deduped):
+  // ATR1h > 5 % → n 11, EV −0.251 USDT/trade, PF 0.00 (all stops, incl. the 6 % cap of L-sweepcap); ATR1h ≤ 5 % → n 7,
+  // EV +0.009, PF 1.06. The calm-coin filter is the one engulf edge that held in both halves; it was never put on the
+  // bt-proven sweep entry. Same entry as L-sweeptr, ATR1h ≤ 5 %, stop ATR1h ×1.5 (1.5–7.5 %) so it sits outside 1h noise.
+  { id: 'L-sweeplo', long: [['sw24', '==', 1], ['ema50', '==', 1], ['atr1h', '<=', 5]], short: [['sw24', '==', -1], ['ema50', '==', -1], ['atr1h', '<=', 5]], exit: { sl_atr_k: 1.5, sl_min: 1.5, sl_max: 7.5, tp_mult: 2, max_hold_h: 12 }, cooldownH: 12,
+    desc: 'L-sweeptr girişleri, yalnız ATR1h ≤ 5 % coinler; ATR stopu SL = ATR1h ×1,5 (1,5–7,5 %), TP = 2×SL, 12 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
