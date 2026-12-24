@@ -201,6 +201,12 @@ const STRATEGIES = [
   // bt-proven sweep entry. Same entry as L-sweeptr, ATR1h ≤ 5 %, stop ATR1h ×1.5 (1.5–7.5 %) so it sits outside 1h noise.
   { id: 'L-sweeplo', long: [['sw24', '==', 1], ['ema50', '==', 1], ['atr1h', '<=', 5]], short: [['sw24', '==', -1], ['ema50', '==', -1], ['atr1h', '<=', 5]], exit: { sl_atr_k: 1.5, sl_min: 1.5, sl_max: 7.5, tp_mult: 2, max_hold_h: 12 }, cooldownH: 12,
     desc: 'L-sweeptr girişleri, yalnız ATR1h ≤ 5 % coinler; ATR stopu SL = ATR1h ×1,5 (1,5–7,5 %), TP = 2×SL, 12 saat' },
+  // [Opus 5.5 — 2026-12-24 15:00 hourly] Lab refill (1 slot): engulf-family shadow trades (n 838 deduped): ATR1h ≤ 5 % and
+  // |ch1h| ≤ 2 % → n 269, EV +0.120 USDT/trade, PF 2.51 (halves +10.68 / +21.71 USDT); ATR1h ≤ 5 % but |ch1h| > 2 % → n 68,
+  // EV −0.102, PF 0.53 (late entry on the spike). Real engulf trades agree: n 40, PF 2.18 vs n 4 above 2 %. L-engch1hcap capped
+  // at 5 % without the calm-coin filter and was retired; this caps the 1h move at 2 % inside the calm-coin band.
+  { id: 'L-englocap', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['atr1h', '<=', 5], ['ch1h', '<=', 2]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['atr1h', '<=', 5], ['ch1h', '>=', -2]], exit: { ...EX_ATR15, sl_max: 7.5 }, cooldownH: 12,
+    desc: 'L-engatrlo girişleri + son saat hareketi en çok 2 % (sıçramanın tepesinden girme); ATR stopu SL = ATR1h ×1,5 (1,5–7,5 %), TP = 1,5×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
