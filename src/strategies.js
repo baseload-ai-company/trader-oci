@@ -207,6 +207,13 @@ const STRATEGIES = [
   // at 5 % without the calm-coin filter and was retired; this caps the 1h move at 2 % inside the calm-coin band.
   { id: 'L-englocap', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['atr1h', '<=', 5], ['ch1h', '<=', 2]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['atr1h', '<=', 5], ['ch1h', '>=', -2]], exit: { ...EX_ATR15, sl_max: 7.5 }, cooldownH: 12,
     desc: 'L-engatrlo girişleri + son saat hareketi en çok 2 % (sıçramanın tepesinden girme); ATR stopu SL = ATR1h ×1,5 (1,5–7,5 %), TP = 1,5×SL, 8 saat' },
+  // [Opus 5.5 — 2026-12-26 08:00 hourly] Lab refill (1 slot): engulf-family trades (last 1 000 shadow + 204 real, deduped n 192)
+  // in calm coins (ATR1h ≤ 5 %) with |ch1h| ≤ 2 %: BTC 24h AGAINST the trade side → n 35, EV +0.125 USDT/trade, PF 2.80
+  // (halves +3.03 / +1.33 USDT); BTC 24h WITH the side → n 14, EV −0.051, PF 0.56. Same split in all calm engulf trades
+  // (PF 1.84 vs 0.51). Relative strength: the coin's own engulf against the market tide. Opposite of retired L-engup
+  // (BTC 24h > +1.5 % LONG only), not a repeat.
+  { id: 'L-engrs', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['atr1h', '<=', 5], ['ch1h', '<=', 2], ['btc.ch24', '<=', 0]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['atr1h', '<=', 5], ['ch1h', '>=', -2], ['btc.ch24', '>=', 0]], exit: { ...EX_ATR15, sl_max: 7.5 }, cooldownH: 12,
+    desc: 'L-englocap girişleri + BTC 24s işlem yönünün tersinde (coinin kendi gücü); ATR stopu SL = ATR1h ×1,5 (1,5–7,5 %), TP = 1,5×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
