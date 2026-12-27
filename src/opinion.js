@@ -34,7 +34,10 @@ function generate(s, tried, trades, strades, evBy, minN) {
 
   tr.push(`Aktif strateji ${act}, ${dt(s.activeSince, 'tr-TR')} itibarıyla. O günden beri ${real.n} gerçek işlem, net ${sgn(real.net, 4, trN)} USDT${real.n ? `, PF ${trN(real.pf)}` : ''}.`);
   en.push(`Active strategy is ${act}, since ${dt(s.activeSince, 'en-GB')}. Since then ${real.n} real trades, net ${sgn(real.net, 4, n2)} USDT${real.n ? `, PF ${n2(real.pf)}` : ''}.`);
-  if (h) {
+  if (h && h.ev == null) {
+    tr.push(`Geçiş gerekçesi: ${h.why || h.to}.`);
+    en.push(`Why it switched: ${h.from} was replaced by ${h.to} (wallet gate).`);
+  } else if (h) {
     tr.push(`Geçiş gerekçesi: ${h.from} yerine EV ${trN(h.ev, 4)} USDT/işlem, PF ${trN(h.pf)} ve ${h.n} gölge işlemle geldi.`);
     en.push(`Why it switched: replaced ${h.from} with EV ${n2(h.ev, 4)} USDT/trade, PF ${n2(h.pf)} over ${h.n} shadow trades.`);
   }

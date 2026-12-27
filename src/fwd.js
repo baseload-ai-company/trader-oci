@@ -1,7 +1,8 @@
 // Forward test (Ali, 14 Dec: "al."): the two-line retail MIRROR setup T2M-r2bnc-atr15 runs out-of-sample on live data as a
 // separate shadow book. bt (Aug–Nov, 66 coins): n 157, PF 1.56 (IS 1.54 / OOS 1.62), PF0 1.71 — the best line setup so far.
-// It never touches the wallet and is not a lab strategy: the engine cannot make it active, backup or regime, and the lab
-// kill rule (30 / PF 1.1) does not apply. Its own kill: 50 closed trades with PF < 1.2 → no new entries (open ones run out).
+// Since 27 Dec it also owns the wallet (engine CFG.walletFwd): every forward entry is mirrored into pos.json by openWallet()
+// and from there the engine runs exits, funding and the wallet kill rule (30 / PF 1.1). The forward book itself is unchanged.
+// It is not a lab strategy. Its own kill: 50 closed trades with PF < 1.2 → no new entries (open ones run out).
 // Paper only, like everything here.
 //
 // Same rules as bt/backtest.js so live and bt stay comparable:
@@ -16,7 +17,7 @@ const bn = require('./binance');
 const db = require('./store');
 const { exitFor, noiseOk } = require('./strategies');
 const { twoLine } = require('./twoline');
-const { _test: E } = require('./engine');
+const { _test: E, notionalFor, CFG: EC } = require('./engine');
 
 const ID = 'T2M-r2bnc-atr15';
 const DESC = 'AYNA · iki çizgi: 15 dk mum 1s uzun trend çizgisine değip trend yönünde kapandı (retail bounce) → ters yöne gir; çıkış atr15';
@@ -55,6 +56,22 @@ async function klinesSince(sym, start, now) {
     if (b.length < 1500) break;
   }
   return out;
+}
+
+// Wallet copy of a forward entry: engine sizing (base notional, loss cap), max positions and one position per coin.
+function openWallet(p) {
+  const s = db.read('state.json', null), pos = db.read('pos.json', []);
+  if (!s || s.active !== ID || pos.length >= EC.maxOpen || pos.some((x) => x.symbol === p.symbol)) return null;
+  const equity = s.wallet + pos.reduce((a, x) => a + x.qty * (x.last - x.entry) * x.dir, 0);
+  const notional = Math.min(notionalFor(s, equity), EC.maxLossUsd / (p.sl_pct / 100 + 2 * (EC.fee + EC.slip)));
+  const w = { ...p, id: `W${p.id}`, notional, qty: notional / p.entry, margin: notional / p.lev, feeIn: notional * EC.fee, funding: 0,
+    fundingCheckedTs: p.openedAt, supports: [ID], reason: `${ID}: ${DESC} · ATR1h ${p.sig.atr1h} %` };
+  db.write('pos.json', [...pos, w]);
+  s.lastRealOpen = p.openedAt;
+  db.write('state.json', s);
+  db.append('runs.jsonl', { t: new Date(p.openedAt).toISOString(), active: ID, wallet: rd(s.wallet), closed: [], opened: [`${p.symbol} ${p.side} ${p.lev}x SL ${p.sl_pct}% TP ${p.tp_pct}%`],
+    open: pos.length + 1, shadowOpen: db.read('spos.json', []).length, movers: (db.read('market.json', {}).market || []).length, full: false, changed: true });
+  return w;
 }
 
 async function run(now = Date.now()) {
@@ -99,6 +116,7 @@ async function run(now = Date.now()) {
           sig: { lt: r.lt, dL: rd(r.dL, 2), dS: rd(r.dS, 2), atr1h } };
         keep.push(p); out.opened.push(`${sym} ${p.side} SL ${ex.sl_pct}% TP ${ex.tp_pct}%`);
         cd[sym] = now;
+        if (openWallet(p)) out.wallet = (out.wallet || 0) + 1;
       } catch (e) { out.err = `${sym}: ${e.message}`; }
     }
     db.write('fcooldown.json', cd);

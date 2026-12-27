@@ -36,6 +36,10 @@ const CFG = {
   // n 17 (PF 0.96; a 17-trade bt window is that bad 27 % of the time) and fires in 52 % of random bt starts within 60
   // trades. Kill for proven ids: >= 50 trades, PF < 0.9 (bt: good strategy killed 27 %, losers caught 78 % within 120).
   provenKillN: 50, provenKillPF: 0.9, // revival of retired proven ids: retire.js REVIVED
+  // Wallet owner (27 Dec, Ali: "zarardasın"): the forward-tested T2M mirror setup (src/fwd.js) holds the wallet. bt n 157,
+  // PF 1.56 (IS 1.54 / OOS 1.62); live forward n 20, PF 1.57, +1.98 USDT. L-sweeptr live: wallet n 5, PF 0.40; shadow n 23,
+  // PF 0.77. While set, no lab strategy trades the wallet off-regime. Killed at 30 wallet trades with PF < 1.1 => FLAT. null = old rules.
+  walletFwd: 'T2M-r2bnc-atr15',
   lockN: 100, // lock (Ali, 8 Dec: "uygula"): the active strategy stays until 100 wallet trades; only the kill rule removes it earlier
 };
 // Regime slot: while BTC is up > CFG.regime.btcCh24 % over 24 h, the wallet trades only the regime strategy (L-engatr
@@ -46,7 +50,7 @@ const CFG = {
 // the kill rule judges it on its shadow book like any lab strategy.
 const isRegime = (id) => id === CFG.regime.id;
 const isProven = (id) => Object.prototype.hasOwnProperty.call(CFG.proven, id);
-const walletOk = (id) => isProven(id) && STRATEGIES.some((x) => x.id === id);
+const walletOk = (id) => !CFG.walletFwd && isProven(id) && STRATEGIES.some((x) => x.id === id);
 const { isRet } = require('./retire'); // retired.json, minus revived proven ids (entries before their revival date)
 const inRegime = (btc) => !!btc && btc.ch24 > CFG.regime.btcCh24;
 const offRegime = (sh) => sh.filter((t) => !(t.btc24 > CFG.regime.btcCh24));
@@ -344,6 +348,7 @@ function shadowEv(sh, id) {
 }
 
 function fastExit(s, now) {
+  if (s.active === CFG.walletFwd) return null; // judged by the kill rule only
   if (lockFor(s)) return null; // 100-trade lock: no fast exit, only the kill rule can end it early
   const rt = offRegime(db.lines('trades.jsonl')).filter((t) => t.strategy === s.active && t.openedAt >= s.activeSince).sort((a, b) => a.closedAt - b.closedAt);
   const tail = rt.slice(-CFG.exitStreak);
@@ -453,6 +458,17 @@ function backupFor(s, now) {
 // at once by the best live proven one (by bt PF), the 100-trade lock notwithstanding: the proof is the 4-month bt, not
 // 50 shadow trades. No proven strategy alive => FLAT off-regime (the regime slot still trades).
 function gate(s, now) {
+  if (CFG.walletFwd) {
+    const dead = isRet(db.read('retired.json', {}), CFG.walletFwd);
+    const to = dead ? FLAT : CFG.walletFwd;
+    if (s.active === to) return null;
+    const why = dead ? `KAPI: ${CFG.walletFwd} elendi; rejim dışı kasa FLAT` : `KAPI: kasa ileri testte artıda olan ${to} stratejisine geçti (bt n 157, PF 1.56; ileri test n 20, PF 1.57)`;
+    const note = { t: now, rule: 'GATE', active: s.active, switch: { from: s.active, to, why } };
+    s.history.push({ t: now, from: s.active, to, why, rule: 'GATE' });
+    Object.assign(s, { active: to, activeSince: now, entryEv: 0, probation: null });
+    db.append('evals.jsonl', note);
+    return note;
+  }
   if (walletOk(s.active)) return null;
   const sh = db.lines('strades.jsonl');
   const ret = db.read('retired.json', {});
@@ -559,4 +575,4 @@ async function hour() {
   return summary;
 }
 
-module.exports = { hour, _test: { lockFor, stableEv, replay, matches, indicators, leverageFor, stats, evaluate, fastExit, killRule, backupFor, gate, getState }, CFG, FLAT };
+module.exports = { hour, notionalFor, _test: { lockFor, stableEv, replay, matches, indicators, leverageFor, stats, evaluate, fastExit, killRule, backupFor, gate, getState }, CFG, FLAT };
