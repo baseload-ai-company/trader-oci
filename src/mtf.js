@@ -97,4 +97,4 @@ function analyse(k5, k15, k1h, px, p = P) {
   return out;
 }
 
-module.exports = { P, simulate, analyse, structure, pivot };
+module.exports = { P, simulate, analyse, structure, pivot, atrSeries };
