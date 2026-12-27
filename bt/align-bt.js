@@ -30,7 +30,8 @@ function run(k5, sts, s, book, keep) {
   }
 }
 const syms = fs.readFileSync(path.join(__dirname, 'symbols.txt'), 'utf8').split(/\s+/).filter(Boolean);
-const BOOKS = { 'tümü (SL %0.5–1.5)': (p) => p.ok, 'RRR ≥ 1': (p) => p.ok && p.rr >= 1, 'RRR ≥ 1.5': (p) => p.ok && p.rr >= 1.5, 'RRR ≥ 2': (p) => p.ok && p.rr >= 2, 'RRR ≥ 3': (p) => p.ok && p.rr >= 3,
+const T = (p) => p.slPct >= 0.5 && p.slPct <= 1.5; // dar stop
+const BOOKS = { 'tümü (SL %0.5–1.5)': (p) => T(p), 'RRR ≥ 1': (p) => T(p) && p.rr >= 1, 'RRR ≥ 1.5': (p) => T(p) && p.rr >= 1.5, 'RRR ≥ 2': (p) => T(p) && p.rr >= 2, 'RRR ≥ 3': (p) => T(p) && p.rr >= 3,
   'SL ≥ %1.5, RRR ≥ 1.5': (p) => p.slPct >= 1.5 && p.rr >= 1.5, 'SL sınırsız': () => true };
 let used = 0;
 for (const s of syms) { const k5 = load(s); if (k5.length < 1000) continue; used++; const st = states(k5, agg(k5, 9e5), agg(k5, 36e5)); for (const [n, f] of Object.entries(BOOKS)) run(k5, st, s, n, f); }

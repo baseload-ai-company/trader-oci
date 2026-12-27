@@ -265,7 +265,7 @@ async function publish() {
       msg += ` · arşiv (${Math.round(buf.length / 1024)} KB)`;
     } catch (e) { msg += ` · arşiv hatası: ${e.message}`; }
   }
-  if (new Date().getUTCMinutes() % 15 < 5 || !db.read('ta-ok.json', null)) { // every 15 min (new 15m bar): Teknik Analiz page
+  { // every run (5 min): the alignment entry list needs the last closed 5m bar
     try {
       const buf = Buffer.from(JSON.stringify(await require('./ta').build()));
       await putFile(token, 'ta.json', buf, `ta ${data.generated_utc}`);

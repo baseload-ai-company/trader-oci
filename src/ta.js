@@ -8,11 +8,12 @@
 // the page lists longs on the left and shorts on the right (natural hedge). Mirror = the opposite trade on its own
 // structure: its stop sits where the normal TP was and its TP is 1.5 × that risk (Ali 19 Dec: R:R must not break in
 // the mirror; a plain stop/TP swap turned a 2R plan into 0.5R). Analysis view only: never touches the wallet or the lab. Output: ta.json on
-// gh-pages, rebuilt every 15 minutes by publish().
+// gh-pages, rebuilt every 5 minutes by publish().
 const bn = require('./binance');
 const { Structure, setup, choch } = require('./structure');
 const mtf = require('./mtf');
 const { draw } = require('./mtf-draw');
+const align = require('./align');
 
 const BARS = 300, HIST = 999, TOPN = 60, MINQV = 50e6, KEEP = ['BTCUSDT', 'ETHUSDT'];
 const rd = (x, d = 6) => (x == null || !isFinite(x) ? null : +x.toPrecision(d));
@@ -53,6 +54,10 @@ async function addMtf(a, sym, k5) {
   if (pl.dir) Object.assign(pl, { entry: rd(pl.entry), stop: rd(pl.stop), tp: rd(pl.tp), from: Math.max(0, pl.from - (all.length - a.bars.length)) });
   if (r.zone) r.zone = { top: rd(r.zone.top), bot: rd(r.zone.bot) };
   try { a.fresh = fresh(all, closed(k15), closed(k1h), lv, Date.now()); } catch (e) { a.fresh = null; } // "En taze 5m dönüşü" listesi
+  try { // hizalanma girişi (27 Ara): 1H kısa + 15m + 5m son 5 dakikada hizalandı
+    const x = align.live(all, closed(k15), closed(k1h), lv), r2 = (v) => Math.round(v * 100) / 100;
+    a.align = x && { ...x, entry: rd(x.entry), stop: rd(x.stop), tp: rd(x.tp), rr: r2(x.rr), slPct: r2(x.slPct), tpPct: r2(x.tpPct) };
+  } catch (e) { a.align = null; }
   // çizim verisi (yalnız görüntü): indeksler grafikteki pencereye kaydırılır; hata olursa eski grafik çizilir
   try {
     const last = (k) => num(k[k.length - 1]), g = draw(all, closed(k15), last(k5), last(k15), last(k1h), closed(k1h)), off = all.length - a.bars.length;
@@ -140,6 +145,7 @@ const BT = {
     noteEn: 'Analysis view, not a trade signal. Fee-free PF 1.09, but 0.2 % cost per trade (stop 0.5–1.5 %) eats the edge: with fees + slippage PF 0.82, below 1 every month.' },
   // "En taze 5m dönüşü" listesi, dönüşYaşı ≤ 15 dk filtresiyle (bt/fresh-bt.js, 20 Dec): giriş 5m kapanış, yalnız UYGUN
   fresh: { id: 'En taze 5m dönüşü, dönüşYaşı ≤ 15 dk', n: 2075, pf: 0.82, is: 0.79, oos: 0.92, pf0: 1.08, long: 0.76, short: 0.86 },
+  align: { n: 2264, pf: 1.07, is: 1.07, oos: 1.08, pf0: 1.13, long: 1.17, short: 0.95, wr: 35 }, // bt/align-bt.js: SL ≥ %1.5, RRR ≥ 1.5
   mirror: { a: { id: '(a) ayna (eski çıkış, n çok az)', n: 4, pf: 0.14, is: 0.26, oos: 0, pf0: 0.14 }, b: { id: '(b) ayna (eski çıkış, n çok az)', n: 5, pf: 99, is: 99, oos: 99, pf0: 99 }, c: { id: '(c) ayna, stop normal hedefte, TP 1.5R', n: 2989, pf: 1.01, is: 0.98, oos: 1.07, pf0: 1.09 } },
 };
 
@@ -163,7 +169,9 @@ async function build() {
       }
     } catch (e) { /* one coin failing must not stop the page */ }
   }
-  return { generated_utc: new Date().toISOString(), tf: '5m', bars: BARS, scanned: syms.length, coins, bt: BT };
+  let alignFwd = null; // kâğıt girişler (src/align-fwd.js), kasadan ayrı
+  try { alignFwd = await require('./align-fwd').run(coins); } catch (e) { console.error('align-fwd HATA', e.message); }
+  return { alignFwd, generated_utc: new Date().toISOString(), tf: '5m', bars: BARS, scanned: syms.length, coins, bt: BT };
 }
 
 module.exports = { build, analyse, addMtf, fresh, BT };

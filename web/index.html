@@ -320,7 +320,7 @@ html[data-theme=light] .ta-c svg{background:#fbfcfe;border-radius:8px}
     <div class="ta-leg sub" id="taLeg"><span><i style="background:#2962ff40"></i>yükseliş OB</span><span><i style="background:#f2364540"></i>düşüş OB</span><span><i style="background:var(--tx);height:2px"></i>uzun çizgi: trend rengindeki son iki OB · kısa çizgi: pullback'i başlatan OB'den</span><span><i style="border-top:1px dashed #089981;height:0"></i>BOS / CHoCH</span><span><i style="background:#08998166"></i>TP</span><span><i style="background:#f2364566"></i>stop</span></div>
     <div class="ta-warn raw" id="taWarn" style="margin-top:12px"></div>
     <div class="ta-cols" style="margin-top:14px"><div class="ta-col"><h3><span class="ta-d L">LONG</span> kurulumlar</h3><div class="sub">En güçlü üstte. Sağdaki short'larla birlikte doğal hedge kurulabilir.</div><div class="scroll" id="taL"></div></div><div class="ta-col"><h3><span class="ta-d S">SHORT</span> kurulumlar</h3><div class="sub">En güçlü üstte. Puan: kırılım şimdi = 3, yaklaşan kırılım 0–2, eski kırılım zamanla düşer.</div><div class="scroll" id="taR"></div></div></div>
-    <div class="ta-disc">Kural: son 5 order block'tan en yeni 2'si bir renk (pullback), önceki 3'ü zıt renk (uzun trend) olmalı. (a) Uzun çizgi sağlamsa kısa çizgi kırılınca uzun trend yönüne işlem. (b) Uzun çizgi kırıldıysa ters yöne işlem: stop kırılımı yapan OB'nin ötesinde, hedef 5 OB'nin ilki. (c) CHoCH: kırılım kapanışında yeni yöne giriş, SL CHoCH bacağının en uç fitili, TP 2R. Bu sayfa bir analiz görünümüdür, yatırım tavsiyesi değildir. Veriler Binance USDT-M vadeli 5 dakikalık mumlardan 15 dakikada bir yenilenir.</div>
+    <div class="ta-disc">Kural: son 5 order block'tan en yeni 2'si bir renk (pullback), önceki 3'ü zıt renk (uzun trend) olmalı. (a) Uzun çizgi sağlamsa kısa çizgi kırılınca uzun trend yönüne işlem. (b) Uzun çizgi kırıldıysa ters yöne işlem: stop kırılımı yapan OB'nin ötesinde, hedef 5 OB'nin ilki. (c) CHoCH: kırılım kapanışında yeni yöne giriş, SL CHoCH bacağının en uç fitili, TP 2R. Bu sayfa bir analiz görünümüdür, yatırım tavsiyesi değildir. Veriler Binance USDT-M vadeli 5 dakikalık mumlardan 5 dakikada bir yenilenir.</div>
   </section>
 </main>
 </div>
@@ -986,11 +986,11 @@ function drawArchive() {
 $('arM').addEventListener('click', () => { archN += 200; drawArchive(); });
 
 
-// ---------- Teknik Analiz: ta.json (sunucu 15 dakikada bir yazar). Tek büyük grafik (TradingView düzeni), coin açılır menüden ----------
+// ---------- Teknik Analiz: ta.json (sunucu 5 dakikada bir yazar). Tek büyük grafik (TradingView düzeni), coin açılır menüden ----------
 let TA = null, taAt = 0, taMirror = false, taMode = 0, taSym = null, taAllOb = false; // taMode 0 Normal · 1 Mirror · 2 MTF Trend
 async function loadTA() {
-  if (TA && Date.now() - taAt < 5 * 60000) return drawTA();
-  $('taChart').innerHTML = '<div class="sub" style="padding:20px">yükleniyor…</div>';
+  if (TA && Date.now() - taAt < 55000) return drawTA();
+  if (!TA) $('taChart').innerHTML = '<div class="sub" style="padding:20px">yükleniyor…</div>';
   try {
     const r = await fetch(window.DATA_URL.replace(/data\.json(\?.*)?$/, 'ta.json'), { cache: 'no-store' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -1016,6 +1016,16 @@ function taFreshHtml() {
   const row = (c, i) => { const f = c.fresh, rr = Math.abs((f.tp - f.entry) / (f.entry - f.stop));
     return `<tr data-sym="${esc(c.sym)}" class="${c.sym === taSym ? 'on' : ''}"><td class="mono">${i + 1}</td><td><b>${esc(c.sym.replace('USDT', ''))}</b></td><td><span class="ta-d ${f.dir > 0 ? 'L' : 'S'}">${f.dir > 0 ? 'LONG' : 'SHORT'}</span></td><td>${LE(`${f.ageMin} dk önce`, `${f.ageMin} min ago`)}</td><td class="mono">${taFmt(f.entry)} USDT</td><td class="mono">${taFmt(f.stop)} USDT <span class="sub">(${pc(-f.dir * f.slPct)})</span></td><td class="mono">${taFmt(f.tp)} USDT <span class="sub">(${pc(f.dir * f.tpPct)})</span></td><td class="mono">1 : ${rr.toFixed(2)}</td><td class="${f.ok ? 'ok' : 'no'}">${f.ok ? LE('UYGUN', 'OK') : LE('SL uygun değil', 'SL not suitable')}</td></tr>`; };
   return `<h3>${LE('En taze 5m dönüşü', 'Freshest 5m turn')} <span class="sub" style="font-weight:400">· ${LE('1H ana yapı = 15m = 5m; giriş şimdi market fiyatından, SL 15m swing, TP 1.5R', '1H main = 15m = 5m; entry now at market, SL 15m swing, TP 1.5R')}</span></h3>${note}${fr.length ? `<div class="scroll"><table class="ta-t fr"><thead>${head}</thead><tbody>${fr.map(row).join('')}</tbody></table></div>` : `<div class="sub raw" style="padding:8px 0">${LE('Şu an 1H, 15m ve 5m yönü aynı olan coin yok.', 'No coin has 1H, 15m and 5m aligned right now.')}</div>`}`;
+}
+// "Hizalanma girişi" (27 Ara): 1H kısa + 15m + 5m son 5 dakikada hizalandı; önce girilebilir, sonra RRR büyükten küçüğe
+const taAlign = () => TA.coins.filter((c) => c.align).sort((a, b) => (b.align.ok ? 1 : 0) - (a.align.ok ? 1 : 0) || b.align.rr - a.align.rr);
+function taAlignHtml() {
+  const al = taAlign(), x = TA.bt && TA.bt.align, w = TA.alignFwd, pc = (v) => `${v > 0 ? '+' : ''}${v.toFixed(2)}%`;
+  const note = `<div class="ta-warn raw">${LE('Girilebilir: SL en az %1.5 ve RRR en az 1.5.', 'Enterable: SL at least 1.5% and RRR at least 1.5.')}${x ? ` Backtest: ${x.n} ${LE('işlem', 'trades')}, PF ${x.pf} (long ${x.long}, short ${x.short}).` : ''}${w ? ` ${LE('Kâğıt test', 'Paper test')}: ${w.n} ${LE('işlem', 'trades')}, PF ${w.n ? w.pf : '–'}, ${w.net > 0 ? '+' : ''}${w.net.toFixed(2)} USDT, ${w.open.length} ${LE('açık', 'open')}${w.open.length ? ` (${w.open.map((p) => esc(p.sym.replace('USDT', '')) + ' ' + p.side).join(', ')})` : ''}.` : ''}</div>`;
+  const head = `<tr><th>#</th><th>Coin</th><th>${LE('Yön', 'Side')}</th><th>RRR</th><th>Entry</th><th>SL</th><th>TP</th><th>${LE('Hizalandı', 'Aligned')}</th><th>${LE('Durum', 'Status')}</th></tr>`;
+  const row = (c, i) => { const f = c.align;
+    return `<tr data-sym="${esc(c.sym)}" class="${c.sym === taSym ? 'on' : ''}"><td class="mono">${i + 1}</td><td><b>${esc(c.sym.replace('USDT', ''))}</b></td><td><span class="ta-d ${f.dir > 0 ? 'L' : 'S'}">${f.dir > 0 ? 'LONG' : 'SHORT'}</span></td><td class="mono"><b>1 : ${f.rr.toFixed(2)}</b></td><td class="mono">${taFmt(f.entry)} USDT</td><td class="mono">${taFmt(f.stop)} USDT <span class="sub">(${pc(-f.dir * f.slPct)})</span></td><td class="mono">${taFmt(f.tp)} USDT <span class="sub">(${pc(f.dir * f.tpPct)})</span></td><td class="mono">${tsi(f.at)}</td><td class="${f.ok ? 'ok' : 'no'}">${f.ok ? LE('GİRİLEBİLİR', 'ENTERABLE') : f.slPct < 1.5 ? LE('SL çok dar', 'SL too tight') : LE('RRR düşük', 'RRR too low')}</td></tr>`; };
+  return `<h3>${LE('Son 5 dakikada hizalananlar', 'Aligned in the last 5 minutes')} <span class="sub" style="font-weight:400">· ${LE('1H kısa = 15m = 5m; RRR büyükten küçüğe; SL 15m swing, TP en yakın 1H seviyesi', 'short 1H = 15m = 5m; sorted by RRR; SL 15m swing, TP nearest 1H level')}</span></h3>${note}${al.length ? `<div class="scroll"><table class="ta-t fr"><thead>${head}</thead><tbody>${al.map(row).join('')}</tbody></table></div>` : `<div class="sub raw" style="padding:8px 0">${LE('Son 5 dakikada hizalanan coin yok.', 'No coin aligned in the last 5 minutes.')}</div>`}<div style="height:14px"></div>`;
 }
 const taRank = (dir) => TA.coins.map((c) => ({ c, p: taPick(c) })).filter((x) => (dir ? x.p.dir === dir : x.p.dir)).sort((a, b) => (taMode === 2 ? mtfRk(a.c) - mtfRk(b.c) : 0) || b.p.score - a.p.score);
 const LE = (tr, en) => (lang === 'en' ? en : tr);
@@ -1191,7 +1201,7 @@ function drawTA() {
   const hhmm = new Date(c.liveT).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
   const sig = p.at ? new Date(p.at).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }) : '';
   $('taMtf').hidden = true; // MTF: kart aynı bilgiyi veriyor, durum satırı gizli
-  $('taFresh').hidden = taMode !== 2; $('taFresh').innerHTML = taMode === 2 ? taFreshHtml() : '';
+  $('taFresh').hidden = taMode !== 2; $('taFresh').innerHTML = taMode === 2 ? taAlignHtml() + taFreshHtml() : '';
   $('taBt').hidden = taMode !== 2; $('taWarn').hidden = taMode === 2; $('taLeg').hidden = taMode === 2; // MTF: backtest warning above the chart, no OB / long-line legend
   if (taMode === 2) $('taMtf').innerHTML = mt ? [`${LE('1H ana trend', '1H main trend')} <b>${mtfDir(mt.main)}</b>`, `15m <b>${mtfDir(mt.m15)}</b>`, `5m <b>${mtfDir(mt.m5)}</b>`, `${LE('1H kısa (bilgi)', '1H short (info)')} <b>${mtfDir(mt.short1h)}</b>`,
     `<span class="st ${enter ? (p.dir > 0 ? 'L' : 'S') : ''}">${esc(mtfSt(mt.state))}</span>${enter ? ` <span class="mtf-loss">${LE('test: zarar ettiriyor', 'test: loses money')}</span>` : ''}`, `${LE('canlı R:R', 'live R:R')} <b>${mt.rrNow != null ? mt.rrNow.toFixed(2) : '–'}</b>`, `${LE('son sinyal', 'last signal')} <b>${mt.last || '–'}</b>`].join('<span>·</span>') : LE('MTF verisi yok', 'No MTF data');
@@ -1209,6 +1219,7 @@ $('taSeg').addEventListener('click', (e) => { const b = e.target.closest('button
 $('taSel').addEventListener('change', (e) => { taSym = e.target.value; drawTA(); });
 $('taAll').addEventListener('change', (e) => { taAllOb = e.target.checked; drawTA(); });
 document.addEventListener('click', (e) => { const r = e.target.closest('.ta-t tr'); if (!r || !r.dataset.sym) return; taSym = r.dataset.sym; drawTA(); $('taChart').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+setInterval(() => { if (document.body.dataset.view === 'ta' && !document.hidden) loadTA(); }, 60000);
 let taRW = innerWidth;
 addEventListener('resize', () => { if (Math.abs(innerWidth - taRW) > 40 && document.body.dataset.view === 'ta') { taRW = innerWidth; drawTA(); } });
 // dark / light theme (saved in the browser)

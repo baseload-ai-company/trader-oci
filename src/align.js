@@ -1,11 +1,12 @@
 // "Hizalanma girişi" (Ali, 27 Ara 2026): kısa 1H yapı (swing 5) yönü referans; 15m (swing 10) ve 5m (swing 5) aynı yönde.
 //   giriş = üçünün birden hizalandığı 5m mumun kapanışı (bir önceki 5m mumda hizalı değillerdi → olay son 5 dakikada oldu)
-//   SL    = son onaylı 15m dibi/tepesi ∓ 0.2 × ATR14(5m) (mtf.js ile aynı); mesafe %0.5–%1.5 dışıysa ok = false
+//   SL    = son onaylı 15m dibi/tepesi ∓ 0.2 × ATR14(5m) (mtf.js ile aynı)
 //   TP    = yön tarafındaki en yakın kırılmamış 1H swing tepesi/dibi; yoksa 1.5R (tgt = false)
+//   girilebilir (ok) = SL ≥ %1.5 ve RRR ≥ 1.5. bt/out/align.md (66 coin, Ağu–Kas): n 2264, PF 1.07, her ay > 1; SL %0.5–1.5 ile PF 0.79
 //   sıra  = RRR (TP mesafesi / SL mesafesi) büyükten küçüğe
 // Yalnız kapanmış mumlar (repaint yok); 15m/1H okuması mtf.simulate ile aynı. Mum: [t, o, h, l, c].
 const mtf = require('./mtf');
-const P = mtf.P, M15 = 9e5, H1 = 3.6e6, KEEP = 494; // canlıda çekilen 1H geçmişi kadar
+const P = mtf.P, M15 = 9e5, H1 = 3.6e6, KEEP = 494, MIN_SL = 1.5, MIN_RR = 1.5; // canlıda çekilen 1H geçmişi kadar
 
 // Her kapanmış 5m mum için: { d: hizalı yön | 0, isNew, sl, up: en yakın üst hedef, dn: en yakın alt hedef }
 function states(k5, k15, k1h, p = P) {
@@ -35,7 +36,7 @@ function planOf(s, px, p = P) {
   const risk = s.d * (px - s.sl);
   if (!(risk > 0)) return null;
   const lvl = s.d > 0 ? s.up : s.dn, tgt = lvl != null && s.d * (lvl - px) > 0, tp = tgt ? lvl : px + s.d * p.rr * risk, slPct = (risk / px) * 100;
-  return { dir: s.d, entry: px, stop: s.sl, tp, tgt, rr: (s.d * (tp - px)) / risk, slPct, tpPct: ((s.d * (tp - px)) / px) * 100, ok: slPct >= p.minRisk && slPct <= p.maxRisk };
+  return { dir: s.d, entry: px, stop: s.sl, tp, tgt, rr: (s.d * (tp - px)) / risk, slPct, tpPct: ((s.d * (tp - px)) / px) * 100, ok: slPct >= MIN_SL && (s.d * (tp - px)) / risk >= MIN_RR };
 }
 
 // Teknik Analiz sayfası: son kapanmış 5m mumda hizalandıysa plan (giriş = canlı fiyat), yoksa null. lv = oluşan mum.
