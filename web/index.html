@@ -998,22 +998,30 @@ async function loadTA() {
 }
 const taFmt = (x) => x == null ? '–' : x >= 100 ? x.toFixed(2) : x >= 1 ? x.toFixed(4) : x >= 0.01 ? x.toFixed(5) : x.toPrecision(4);
 const taPick = (c) => (c.mtf && c.mtf.plan ? c.mtf.plan : { dir: 0, setup: '', score: 0 }); // tablodaki MTF sinyali
-// Denge kutusu listesi: önce kırılanlar (yeni kırılan üstte), sonra kırılıma en yakın olanlar
-const DG_ST = { 'KIRILDI': ['KIRILDI', 'BROKEN OUT'], 'BEKLE': ['KIRILIM BEKLE', 'WAIT FOR BREAK'], 'KAÇTI': ['KAÇTI', 'MISSED'], 'BOZUK': ['YAPI BOZUK', 'STRUCTURE BROKEN'] };
-const dgSt = (g) => (g.state === 'BEKLE' && !g.pb ? LE('GERİ ÇEKİLME BEKLE', 'WAIT FOR PULLBACK') : g.state === 'BEKLE' && g.dist < 0 ? LE('15 dk KAPANIŞI BEKLE', 'WAIT FOR 15m CLOSE') : LE(...DG_ST[g.state]));
-const taOpts = () => TA.coins.filter((c) => c.denge && (c.denge.state === 'KIRILDI' || c.denge.state === 'BEKLE'))
-  .sort((a, b) => (a.denge.state === 'BEKLE') - (b.denge.state === 'BEKLE') || (a.denge.state === 'KIRILDI' ? b.denge.at - a.denge.at : a.denge.pb !== b.denge.pb ? (a.denge.pb ? -1 : 1) : a.denge.dist - b.denge.dist));
+// Denge kutusu listesi: şu anki fiyattan girilebilenler, R:R büyükten küçüğe
+const DG_ST = { 'GİRİLEBİLİR': 'ENTERABLE', 'KAÇTI': 'MISSED', 'SL DAR': 'SL TOO TIGHT', 'BOZUK': 'STRUCTURE BROKEN' };
+const dgSt = (g) => LE(g.state === 'BOZUK' ? 'YAPI BOZUK' : g.state, DG_ST[g.state]);
+const taOpts = () => TA.coins.filter((c) => c.denge && c.denge.ok).sort((a, b) => b.denge.rr - a.denge.rr);
 const taSide = (d) => `<span class="ta-d ${d > 0 ? 'L' : 'S'}">${d > 0 ? 'LONG' : 'SHORT'}</span>`;
 const taArr = (d) => `<span class="${d > 0 ? 'ok' : d < 0 ? 'no' : ''}">${d > 0 ? '▲' : d < 0 ? '▼' : '–'}</span>`;
 function taListHtml() {
   const op = taOpts(), nb = (s) => TA.coins.filter((c) => c.denge && c.denge.state === s).length, pc = (v) => `${v > 0 ? '+' : ''}${v.toFixed(2)}%`;
   const row = (c, i) => { const g = c.denge, m = c.mtf || {};
-    return `<tr data-sym="${esc(c.sym)}" class="${c.sym === taSym ? 'on' : ''}"><td class="mono">${i + 1}</td><td><b>${esc(c.sym.replace('USDT', ''))}</b></td><td>${taSide(g.dir)}</td><td class="${g.state === 'KIRILDI' ? 'ok' : ''}">${dgSt(g)}${g.at ? ` <span class="sub">${tsi(g.at)}</span>` : ''}</td><td class="mono">${g.dist < 0 ? LE(`%${(-g.dist).toFixed(2)} geçti`, `${(-g.dist).toFixed(2)}% past`) : g.at ? LE(`%${g.dist.toFixed(2)} geri döndü`, `${g.dist.toFixed(2)}% back inside`) : LE(`%${g.dist.toFixed(2)} kaldı`, `${g.dist.toFixed(2)}% to go`)}</td><td class="mono">${taFmt(g.entry)} USDT</td><td class="mono">${taFmt(g.sl)} USDT <span class="sub">(${pc(-g.dir * g.slPct)})</span></td><td class="mono">${taFmt(g.tp)} USDT <span class="sub">(${pc(g.dir * g.tpPct)})</span></td><td class="mono"><b>1 : ${g.rr.toFixed(2)}</b></td><td class="mono">${taArr(m.main)} ${taArr(m.m15)} ${taArr(m.m5)}</td></tr>`; };
-  const head = `<tr><th>#</th><th>Coin</th><th>${LE('Yön', 'Side')}</th><th>${LE('Durum', 'Status')}</th><th>${LE('Kırılıma mesafe', 'Distance to break')}</th><th>${LE('Giriş', 'Entry')}</th><th>SL</th><th>TP</th><th>R:R</th><th>1H · 15m · 5m</th></tr>`;
-  return `<h3>${LE('Coin seçenekleri', 'Coin options')} <span class="sub" style="font-weight:400">· ${LE('önce kırılanlar, sonra kırılıma en yakın olanlar, en altta bacağı hâlâ uzayanlar; satıra dokun, grafiği açılsın', 'broken out first, then closest to the break, legs still extending last; tap a row to open its chart')}</span></h3>`
-    + `<div class="ta-warn raw">${LE('Bu yöntemin backtesti henüz yok: liste aday gösterir, kazandırdığı kanıtlanmadı.', 'This method has no backtest yet: the list shows candidates, an edge is not proven.')}</div>`
+    return `<tr data-sym="${esc(c.sym)}" class="${c.sym === taSym ? 'on' : ''}"><td class="mono">${i + 1}</td><td><b>${esc(c.sym.replace('USDT', ''))}</b></td><td>${taSide(g.dir)}</td><td class="mono"><b>1 : ${g.rr.toFixed(2)}</b></td><td class="mono">${taFmt(g.entry)} USDT</td><td class="mono">${taFmt(g.stop)} USDT <span class="sub">(${pc(-g.dir * g.slPct)})</span></td><td class="mono">${taFmt(g.tp)} USDT <span class="sub">(${pc(g.dir * g.tpPct)})</span></td><td>${g.brk ? LE(`%${(-g.dist).toFixed(2)} geçti`, `${(-g.dist).toFixed(2)}% past`) : LE(`%${g.dist.toFixed(2)} kaldı`, `${g.dist.toFixed(2)}% to go`)}</td><td class="mono">${taArr(m.main)} ${taArr(m.m15)} ${taArr(m.m5)}</td></tr>`; };
+  const head = `<tr><th>#</th><th>Coin</th><th>${LE('Yön', 'Side')}</th><th>R:R</th><th>${LE('Giriş (şimdi)', 'Entry (now)')}</th><th>${LE('SL (denge)', 'SL (mid)')}</th><th>TP</th><th>${LE('Bacağın ucuna', 'To end of leg')}</th><th>1H · 15m · 5m</th></tr>`;
+  return `<h3>${LE('Coin seçenekleri', 'Coin options')} <span class="sub" style="font-weight:400">· ${LE('şu anki fiyattan, risk/ödül büyükten küçüğe; satıra dokun, grafiği açılsın', 'at the current price, best risk/reward first; tap a row to open its chart')}</span></h3>`
+    + `<div class="ta-warn raw">${LE('Bu yöntemin backtesti henüz yok: kazandırdığı kanıtlanmadı. SL dengeyle birlikte kayar; girdiğin andaki TP ve SL değerini al.', 'This method has no backtest yet: an edge is not proven. The SL moves with the mid; take the TP and SL as they are when you enter.')}</div>`
     + (op.length ? `<div class="scroll"><table class="ta-t fr"><thead>${head}</thead><tbody>${op.map(row).join('')}</tbody></table></div>` : `<div class="sub raw" style="padding:8px 0">${LE('Şu an kurala uyan coin yok.', 'No coin fits the rule right now.')}</div>`)
-    + `<div class="sub" style="margin-top:6px">${LE(`Elenen: ${nb('BOZUK')} coinde yapı bozuk, ${nb('KAÇTI')} coinde giriş kaçtı (canlı R:R 1.5 altı).`, `Left out: ${nb('BOZUK')} coins with broken structure, ${nb('KAÇTI')} missed (live R:R below 1.5).`)}</div>`;
+    + `<div class="sub" style="margin-top:6px">${LE(`Elenen: ${nb('BOZUK')} coinde yapı bozuk, ${nb('KAÇTI')} coinde risk/ödül 1.5 altı, ${nb('SL DAR')} coinde SL %1.5'ten yakın.`, `Left out: ${nb('BOZUK')} structure broken, ${nb('KAÇTI')} risk/reward below 1.5, ${nb('SL DAR')} SL closer than 1.5%.`)}</div>`;
+}
+// Claude'un kâğıt işlemleri: görünce açar, TP/SL kapanana kadar sabit
+function taPaperHtml() {
+  const w = TA.dengeFwd; if (!w) return '';
+  const row = (p) => { const d = p.side === 'LONG' ? 1 : -1, c = TA.coins.find((x) => x.sym === p.sym), px = c ? c.live[3] : p.last, v = d * (px / p.entry - 1) * 100;
+    return `<tr${c ? ` data-sym="${esc(p.sym)}"` : ''}><td><b>${esc(p.sym.replace('USDT', ''))}</b></td><td>${taSide(d)}</td><td class="mono">${tsi(p.openedAt)}</td><td class="mono">${taFmt(p.entry)} USDT</td><td class="mono">${taFmt(p.sl)} USDT</td><td class="mono">${taFmt(p.tp)} USDT</td><td class="mono">1 : ${p.rr.toFixed(2)}</td><td class="mono ${v >= 0 ? 'ok' : 'no'}">${v > 0 ? '+' : ''}${v.toFixed(2)}%</td></tr>`; };
+  return `<h3>${LE("Claude'un kâğıt işlemleri", "Claude's paper trades")} <span class="sub" style="font-weight:400">· ${LE('görünce açar; TP ve SL kapanana kadar sabit, SL iptal edilmez; coin başına 1, en fazla 10 pozisyon', 'opens on sight; TP and SL stay fixed until the close, the SL is never cancelled; 1 per coin, 10 at most')}</span></h3>`
+    + `<div class="sub" style="margin-bottom:6px">${LE('Kapanan', 'Closed')}: ${w.n} ${LE('işlem', 'trades')} · PF ${w.n ? w.pf : '–'} · ${w.net > 0 ? '+' : ''}${w.net.toFixed(2)} USDT · ${w.open.length} ${LE('açık', 'open')} · ${LE('işlem başına 6 USDT', '6 USDT per trade')}</div>`
+    + (w.open.length ? `<div class="scroll"><table class="ta-t fr"><thead><tr><th>Coin</th><th>${LE('Yön', 'Side')}</th><th>${LE('Açılış', 'Opened')}</th><th>${LE('Giriş', 'Entry')}</th><th>SL</th><th>TP</th><th>R:R</th><th>${LE('Şimdi', 'Now')}</th></tr></thead><tbody>${w.open.map(row).join('')}</tbody></table></div>` : '') + '<div style="height:16px"></div>';
 }
 // "Hizalanma girişi" (27 Ara): 1H kısa + 15m + 5m son 5 dakikada hizalandı; önce girilebilir, sonra RRR büyükten küçüğe
 const taAlign = () => TA.coins.filter((c) => c.align).sort((a, b) => (b.align.ok ? 1 : 0) - (a.align.ok ? 1 : 0) || b.align.rr - a.align.rr);
@@ -1029,8 +1037,8 @@ const LE = (tr, en) => (lang === 'en' ? en : tr);
 const MTF_EN = { 'GİRİLEBİLİR': 'ENTERABLE', 'KAÇTI': 'MISSED', 'BEKLE': 'WAIT', 'BOZULDU': 'BROKEN', 'YÖN YOK': 'NO TREND', 'KAPANDI': 'CLOSED' };
 const mtfSt = (s) => LE(s, MTF_EN[s] || s);
 const mtfDir = (d) => (d > 0 ? LE('yukarı', 'up') : d < 0 ? LE('aşağı', 'down') : LE('belirsiz', 'none'));
-// MTF Trend grafiği: TradingView "MTF Ana Trend Takibi v12" görünümü (denge kutuları dahil)
-// MTF kartı: TradingView v12'deki tablo. Veri c.mtf'den okunur, hesap yapılmaz.
+// MTF Trend grafiği: TradingView "MTF Ana Trend Takibi v13" görünümü (denge kutuları dahil)
+// MTF kartı: TradingView v13'teki tablo. Veri c.mtf'den okunur, hesap yapılmaz.
 function taMtfCard(c, p) {
   const m = c.mtf; if (!m) return '';
   const on = !!p.dir, enter = on && m.state === 'GİRİLEBİLİR', bt = TA.bt && TA.bt.mtf, usdt = (v) => on && v != null ? `${taFmt(v)} USDT` : '-';
@@ -1052,7 +1060,7 @@ function taMtfSvg(c, pk) {
   const X = (i) => (i - off + 0.5) * cw, G = '#089981', R = '#f23645', mut = '#6a6d78', tx = '#131722', px = c.live[3], F = 'font-family="Inter,sans-serif"';
   let lo = Math.min(...bars.map((b) => b[2]), c.live[2]), hi = Math.max(...bars.map((b) => b[1]), c.live[1]);
   if (pk.dir) for (const v of [pk.entry, pk.stop, pk.tp]) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
-  if (dg) for (const v of [dg.p1, dg.p2, dg.tp, dg.sl]) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  if (dg) for (const v of [dg.p1, dg.p2, dg.tp, dg.stop]) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
   if (!phone) { lo = Math.min(lo, d.lo.v); hi = Math.max(hi, d.hi.v); }
   // bekleme bölgesi yakınsa ölçeğe girer; uzaksa kenarda yalnız etiketi görünür (mumlar ezilmesin)
   const z = m.zone, rg = hi - lo, zNear = z && z.bot > lo - rg * 0.5 && z.top < hi + rg * 0.5;
@@ -1081,7 +1089,7 @@ function taMtfSvg(c, pk) {
   for (const e of d.choch) { if (e.i1 < off || !inY(e.lvl)) continue; const col = e.d > 0 ? G : R; g += `<line x1="${X(e.i0)}" x2="${X(e.i1)}" y1="${Y(e.lvl)}" y2="${Y(e.lvl)}" stroke="${col}" stroke-dasharray="4 3"/><text x="${X(e.i1)}" y="${Y(e.lvl) + (e.d > 0 ? 13 : -5)}" fill="${col}" font-size="10" text-anchor="middle" ${F}>CHoCH ${e.d > 0 ? '↑' : '↓'}</text>`; }
   lvl(d.hi.i, d.hi.v, R, LE('Tepe', 'High')); lvl(d.lo.i, d.lo.v, G, LE('Dip', 'Low'));
   lvl(Math.min(d.hi.i, d.lo.i), (d.hi.v + d.lo.v) / 2, mut, LE('Denge (0.5)', 'Mid (0.5)'), 1, '1 3');
-  if (dg) { lvl(dg.i1, dg.tp, '#2e9e3f', `${LE('Kutu', 'Box')} TP`, 3); lvl(dg.i1, dg.sl, '#880e4f', `${LE('Kutu', 'Box')} SL`, 3); }
+  if (dg) { lvl(dg.i1, dg.tp, '#2e9e3f', `${LE('Kutu', 'Box')} TP`, 3); lvl(dg.i1, dg.stop, '#880e4f', `${LE('Kutu', 'Box')} SL`, 3); }
   if (pk.dir) { const a = all - 20; lvl(a, pk.entry, '#2962ff', 'Entry', 2); lvl(a, pk.tp, '#2e9e3f', 'TP', 2); lvl(a, pk.stop, '#880e4f', 'SL', 2); }
   if (z) { const e = m.main > 0 ? z.top : z.bot, inside = px <= z.top && px >= z.bot, pc = (e / px - 1) * 100;
     labs.push({ y: zNear ? Y(e) : e < px ? H - BT - 14 : 14, col: '#f59e0b', solid: 1, t: inside ? LE('Bölgede: 15m ve 5m dönüşünü bekle', 'In zone: wait for 15m + 5m turn') : `${zNear ? '' : e < px ? '↓ ' : '↑ '}${LE('Bekle', 'Wait')} ${taFmt(e)} (${pc > 0 ? '+' : ''}${pc.toFixed(1)}%)` }); }
@@ -1100,7 +1108,7 @@ function taMtfSvg(c, pk) {
 }
 function drawTA() {
   if (!TA) return;
-  if (TA.coins.length && !('denge' in TA.coins[0])) { $('taChart').innerHTML = `<div class="sub raw" style="padding:20px">${LE('Sunucu yeni sürüme geçiyor; veriler yaklaşık 10 dakika içinde yenilenir.', 'The server is moving to the new version; data refreshes in about 10 minutes.')}</div>`; return; }
+  if (TA.coins.length && !('dengeFwd' in TA)) { $('taChart').innerHTML = `<div class="sub raw" style="padding:20px">${LE('Sunucu yeni sürüme geçiyor; veriler yaklaşık 10 dakika içinde yenilenir.', 'The server is moving to the new version; data refreshes in about 10 minutes.')}</div>`; return; }
   const op = taOpts();
   if (!taSym || !TA.coins.some((c) => c.sym === taSym)) taSym = op.length ? op[0].sym : TA.coins[0] && TA.coins[0].sym;
   const nm = (c) => esc(c.sym.replace('USDT', '')), o = (c, t) => `<option value="${esc(c.sym)}"${c.sym === taSym ? ' selected' : ''}>${t}</option>`;
@@ -1108,13 +1116,13 @@ function drawTA() {
   $('taSel').innerHTML = (op.length ? `<optgroup label="${LE('Seçenekler', 'Options')}">${op.map((c, i) => o(c, `${i + 1}. ${nm(c)} · ${c.denge.dir > 0 ? 'LONG' : 'SHORT'} · ${dgSt(c.denge)}`)).join('')}</optgroup>` : '')
     + (rest.length ? `<optgroup label="${LE('Diğerleri · yalnız grafik', 'Others · chart only')}">${rest.map((c) => o(c, `${nm(c)} · ${c.denge ? dgSt(c.denge) : LE('BACAK YOK', 'NO LEG')}`)).join('')}</optgroup>` : '');
   $('taInfo').textContent = LE(`${TA.scanned || TA.coins.length} coin tarandı · ${op.length} seçenek · 5 dk mum · güncellendi ${tsi(Date.parse(TA.generated_utc))} TSİ`, `${TA.scanned || TA.coins.length} coins scanned · ${op.length} options · 5 min candles · updated ${tsi(Date.parse(TA.generated_utc))} Istanbul`);
-  $('taList').innerHTML = taListHtml(); $('taFresh').innerHTML = taAlignHtml();
+  $('taList').innerHTML = taListHtml(); $('taFresh').innerHTML = taPaperHtml() + taAlignHtml();
   $('taTog').innerHTML = [['card', LE('Tablo', 'Table')], ['m15', LE('15 dk mumları', '15m candles')], ['h1', LE('1 saat mumları', '1H candles')]].map(([k, t]) => `<label class="sub ta-tg"><input type="checkbox" data-t="${k}"${taShow[k] ? ' checked' : ''}> ${t}</label>`).join('');
-  $('taDisc').textContent = LE('Kural: fiyat dengenin (son 200 mumun ortası) üstündeyse son yükselen, altındaysa son düşen bacak seçilir. Kırmızı kutu bacağın uçları, yeşil kutu 1:1 devamı; TP yeşilin ucu, SL denge. Geri çekilme onaylandıktan sonra 15 dakikalık kapanış bacağın ucunu aşınca kutu, TP ve SL sabitlenir; aynı yönde daha yeni bir bacak tamamlanırsa kutu ona geçer. Tablodaki karar ayrı MTF kuralıdır, kutuyla çelişebilir. Bu sayfa bir analiz görünümüdür, yatırım tavsiyesi değildir. Veriler Binance USDT-M vadeli 5 dakikalık mumlardan 5 dakikada bir yenilenir.', 'Rule: price above the mid (centre of the last 200 candles) uses the last rising leg, below it the last falling leg. The red box spans the leg, the green box extends it 1:1; TP = far end of the green box, SL = mid. After a confirmed pullback, once a 15-minute close passes the end of the leg, box, TP and SL are fixed; if a newer leg completes in the same direction, the box moves to it. The decision in the table is the separate MTF rule and can disagree with the box. Analysis view, not investment advice. Data: Binance USDT-M futures 5-minute candles, refreshed every 5 minutes.');
+  $('taDisc').textContent = LE('Kural: fiyat dengenin (son 200 mumun ortası) üstündeyse son tamamlanmış yükselen, altındaysa son tamamlanmış düşen bacak seçilir. Kırmızı kutu bacağın uçları, yeşil kutu 1:1 devamı; TP yeşilin ucu, SL o anki denge. Tablodaki karar ayrı MTF kuralıdır, kutuyla çelişebilir. Bu sayfa bir analiz görünümüdür, yatırım tavsiyesi değildir. Veriler Binance USDT-M vadeli 5 dakikalık mumlardan 5 dakikada bir yenilenir.', 'Rule: price above the mid (centre of the last 200 candles) uses the last completed rising leg, below it the last completed falling leg. The red box spans the leg, the green box extends it 1:1; TP = far end of the green box, SL = mid. The decision in the table is the separate MTF rule and can disagree with the box. Analysis view, not investment advice. Data: Binance USDT-M futures 5-minute candles, refreshed every 5 minutes.');
   const c = TA.coins.find((x) => x.sym === taSym); if (!c) return;
   const g = c.denge, on = g && g.state !== 'BOZUK', pct = (v) => { const x = (v / g.entry - 1) * 100; return `${x > 0 ? '+' : ''}${x.toFixed(2)}%`; };
   $('taPlan').innerHTML = `<span class="ta-sym">${nm(c)}</span>${on ? taSide(g.dir) : `<span class="ta-d N">${LE('POZİSYON YOK', 'NO POSITION')}</span>`}<span>${g ? dgSt(g) : LE('Kutu çizilecek bacak yok', 'No leg to draw a box')}</span><span class="ta-sc">24s ${c.ch24 > 0 ? '+' : ''}${c.ch24}%</span>`;
-  $('taKpi').innerHTML = on ? `<div><small>${g.state === 'BEKLE' ? LE('Giriş · bacağın ucu', 'Entry · end of leg') : LE('Giriş · canlı fiyat', 'Entry · live price')}</small><b>${taFmt(g.entry)} USDT</b></div><div><small>${LE('SL · denge', 'SL · mid')}</small><b class="r">${taFmt(g.sl)} USDT</b> <span class="sub">${pct(g.sl)}</span></div><div><small>TP</small><b class="g">${taFmt(g.tp)} USDT</b> <span class="sub">${pct(g.tp)}</span></div><div><small>${LE('Risk / ödül', 'Risk / reward')}</small><b>1 : ${g.rr.toFixed(2)}</b></div>` : '';
+  $('taKpi').innerHTML = on ? `<div><small>${LE('Giriş · şu anki fiyat', 'Entry · current price')}</small><b>${taFmt(g.entry)} USDT</b></div><div><small>${LE('SL · denge', 'SL · mid')}</small><b class="r">${taFmt(g.stop)} USDT</b> <span class="sub">${pct(g.stop)}</span></div><div><small>TP</small><b class="g">${taFmt(g.tp)} USDT</b> <span class="sub">${pct(g.tp)}</span></div><div><small>${LE('Risk / ödül', 'Risk / reward')}</small><b>1 : ${g.rr.toFixed(2)}</b></div>` : '';
   // kart grafikten ÖNCE yazılır: grafik genişliği kalan alana göre hesaplanır
   $('taCard').hidden = !(taShow.card && c.mtf); $('taCard').innerHTML = c.mtf ? taMtfCard(c, taPick(c)) : '';
   $('taChart').innerHTML = c.mtf && c.mtf.draw ? taMtfSvg(c, taPick(c)) : `<div style="padding:20px;color:#6a6d78">${LE('Bu coin için çizim verisi yok.', 'No chart data for this coin.')}</div>`;
