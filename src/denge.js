@@ -1,9 +1,10 @@
-// Denge kutusu (Ali, 28 Ara 2026) — TradingView "MTF Ana Trend Takibi v11" göstergesindeki kutu kuralının aynısı.
+// Denge kutusu (Ali, 28 Ara 2026) — TradingView "MTF Ana Trend Takibi v12" göstergesindeki kutu kuralının aynısı.
 //   denge = son 200 mumun (tepe + dip) / 2'si. Kapanış üstündeyse son yükselen, altındaysa son düşen bacak (swing 20) seçilir.
 //   kırmızı kutu = bacağın uçları, yeşil kutu = 1:1 devamı. TP = yeşilin ucu, SL = denge.
 //   yapı bozuk = bacaktan sonraki son dip (short: son tepe) kapanışla kırıldı, hedef zaten görüldü ya da denge bacağın dışında.
 //   geri çekilme (bacaktan sonraki zıt swing) onaylanmadan bacak bitmiş sayılmaz: uzayabilir, kırılım aranmaz.
 //   15m kapanışı bacağın ucunu aşınca kutu, TP ve SL sabitlenir; SL ya da TP görülünce bacak biter.
+//   kilitliyken aynı yönde daha yeni, geri çekilmesi onaylı ve geçerli bir bacak oluşursa kutu ona geçer.
 // Yalnız kapanmış 5m mumlar. Mum: [t, o, h, l, c]. Yalnız analiz: kasa ve laboratuvar etkilenmez.
 const { pivot } = require('./mtf');
 const WIN = 200, LEG = 20, M15 = 9e5, MIN_RR = 1.5; // MIN_RR: kırılımdan sonra canlı R:R bunun altındaysa KAÇTI (align.js ile aynı sınır)
@@ -19,12 +20,18 @@ function walk(k5) {
       if (pts.length > 10) pts.shift();
     }
     if (lock && (s.dir > 0 ? l <= s.sl || h >= s.tp : h >= s.sl || l <= s.tp)) { dead.push(s.i2); lock = false; }
-    if (lock) return;
-    s = null;
     if (i < WIN - 1) return;
     let hi = -Infinity, lo = Infinity;
     for (let q = i - WIN + 1; q <= i; q++) { hi = Math.max(hi, k5[q][2]); lo = Math.min(lo, k5[q][3]); }
     const mid = +((hi + lo) / 2).toPrecision(12), dir = Math.sign(c - mid);
+    if (lock) {
+      let y = -1; pts.forEach((p, k) => { if (k && p.d === s.dir) y = k; });
+      if (y < 1 || y >= pts.length - 1 || pts[y].i <= s.i2) return;
+      const a = pts[y - 1].v, b = pts[y].v, tp = +(2 * b - a).toPrecision(12);
+      if (!(mid > Math.min(a, b) && mid < Math.max(a, b) && s.dir * (c - tp) < 0 && tp > 0)) return;
+      lock = false;
+    }
+    s = null;
     let e = -1; pts.forEach((p, k) => { if (k && p.d === dir) e = k; });
     if (!dir || e < 1) return;
     const a = pts[e - 1], b = pts[e], n = pts[e + 1], tp = +(2 * b.v - a.v).toPrecision(12);
