@@ -59,7 +59,7 @@ async function addMtf(a, sym, k5) {
     const x = align.live(all, closed(k15), closed(k1h), lv), r2 = (v) => Math.round(v * 100) / 100;
     a.align = x && { ...x, entry: rd(x.entry), stop: rd(x.stop), tp: rd(x.tp), rr: r2(x.rr), slPct: r2(x.slPct), tpPct: r2(x.tpPct) };
   } catch (e) { a.align = null; }
-  try { // denge kutusu (28 Ara, TradingView v13): coin listesi + grafikteki kırmızı / yeşil kutu
+  try { // denge kutusu (28 Ara, TradingView v14): coin listesi + grafikteki kırmızı / yeşil kutu
     const x = denge.live(all, lv), sh = all.length - a.bars.length, r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
     a.denge = x && { ...x, i1: x.i1 - sh, i2: x.i2 - sh, p1: rd(x.p1), p2: rd(x.p2), tp: rd(x.tp), stop: rd(x.stop), entry: rd(x.entry), rr: r2(x.rr), dist: r2(x.dist), slPct: r2(x.slPct), tpPct: r2(x.tpPct) };
   } catch (e) { a.denge = null; }
