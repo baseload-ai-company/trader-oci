@@ -14,6 +14,7 @@ const { Structure, setup, choch } = require('./structure');
 const mtf = require('./mtf');
 const { draw } = require('./mtf-draw');
 const align = require('./align');
+const denge = require('./denge');
 
 const BARS = 300, HIST = 999, TOPN = 60, MINQV = 50e6, KEEP = ['BTCUSDT', 'ETHUSDT'];
 const rd = (x, d = 6) => (x == null || !isFinite(x) ? null : +x.toPrecision(d));
@@ -58,6 +59,10 @@ async function addMtf(a, sym, k5) {
     const x = align.live(all, closed(k15), closed(k1h), lv), r2 = (v) => Math.round(v * 100) / 100;
     a.align = x && { ...x, entry: rd(x.entry), stop: rd(x.stop), tp: rd(x.tp), rr: r2(x.rr), slPct: r2(x.slPct), tpPct: r2(x.tpPct) };
   } catch (e) { a.align = null; }
+  try { // denge kutusu (28 Ara, TradingView v11): coin listesi + grafikteki kırmızı / yeşil kutu
+    const x = denge.live(all, lv), sh = all.length - a.bars.length, r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
+    a.denge = x && { ...x, i1: x.i1 - sh, i2: x.i2 - sh, p1: rd(x.p1), p2: rd(x.p2), tp: rd(x.tp), sl: rd(x.sl), entry: rd(x.entry), rr: r2(x.rr), dist: r2(x.dist), slPct: r2(x.slPct), tpPct: r2(x.tpPct) };
+  } catch (e) { a.denge = null; }
   // çizim verisi (yalnız görüntü): indeksler grafikteki pencereye kaydırılır; hata olursa eski grafik çizilir
   try {
     const last = (k) => num(k[k.length - 1]), g = draw(all, closed(k15), last(k5), last(k15), last(k1h), closed(k1h)), off = all.length - a.bars.length;
