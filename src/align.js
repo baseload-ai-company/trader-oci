@@ -36,7 +36,7 @@ function planOf(s, px, p = P) {
   const risk = s.d * (px - s.sl);
   if (!(risk > 0)) return null;
   const lvl = s.d > 0 ? s.up : s.dn, tgt = lvl != null && s.d * (lvl - px) > 0, tp = tgt ? lvl : px + s.d * p.rr * risk, slPct = (risk / px) * 100;
-  return { dir: s.d, entry: px, stop: s.sl, tp, tgt, rr: (s.d * (tp - px)) / risk, slPct, tpPct: ((s.d * (tp - px)) / px) * 100, ok: slPct >= MIN_SL && (s.d * (tp - px)) / risk >= MIN_RR };
+  return { dir: s.d, entry: px, stop: s.sl, tp, tgt, rr: (s.d * (tp - px)) / risk, slPct, tpPct: ((s.d * (tp - px)) / px) * 100, ok: tp > 0 && slPct >= MIN_SL && (s.d * (tp - px)) / risk >= MIN_RR };
 }
 
 // Teknik Analiz sayfası: son kapanmış 5m mumda hizalandıysa plan (giriş = canlı fiyat), yoksa null. lv = oluşan mum.
