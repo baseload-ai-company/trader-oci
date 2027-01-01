@@ -220,6 +220,13 @@ const STRATEGIES = [
   // Without the calm filter the same ≥ 15 % split is PF 1.00 (n 137) — why retired L-engtop (LONG only, no calm filter) failed.
   { id: 'L-englotop', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['atr1h', '<=', 5], ['ch1h', '<=', 2], ['ch24', '>=', 15]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['atr1h', '<=', 5], ['ch1h', '>=', -2], ['ch24', '<=', -15]], exit: { ...EX_ATR15, sl_max: 7.5 }, cooldownH: 12,
     desc: 'L-englocap girişleri + coinin 24s hareketi işlem yönünde en az 15 % (iki yön, sakin coin); ATR stopu SL = ATR1h ×1,5 (1,5–7,5 %), TP = 1,5×SL, 8 saat' },
+  // [Opus 5.5 — 2027-01-01 23:00 hourly] Lab refill (1 slot, L-sweepcap retired): engulf-family ATR15 trades (shadow + real,
+  // deduped n 210, EV scaled to 6 USDT notional) in calm coins (ATR1h ≤ 5 %) with |ch1h| ≤ 2 % (n 62): ATR1h 3,5–5 % →
+  // n 30, EV +0.190 USDT/trade, PF 3.08 (halves +3.56 / +2.15 USDT; LONG n 25 PF 3.23, SHORT n 5 PF 2.40); ATR1h < 3,5 % →
+  // n 32, EV +0.015, PF 1.17 (halves +0.23 / +0.24). Above 5 % the family loses (5–7 % PF 0.90, > 7 % PF 0.82). New band,
+  // not a repeat of retired L-engbtcmid (BTC-filtered engulf, fixed 2.5 % stop, ATR 2.5–5 %).
+  { id: 'L-engmid', long: [['engulf', '==', 1], ['ema50', '==', 1], ['vr', '>=', 1.2], ['atr1h', '>=', 3.5], ['atr1h', '<=', 5], ['ch1h', '<=', 2]], short: [['engulf', '==', -1], ['ema50', '==', -1], ['vr', '>=', 1.2], ['atr1h', '>=', 3.5], ['atr1h', '<=', 5], ['ch1h', '>=', -2]], exit: { ...EX_ATR15, sl_max: 7.5 }, cooldownH: 12,
+    desc: 'L-englocap girişleri, yalnız ATR1h 3,5–5 % coinler (sakin ama stop gürültünün dışında); ATR stopu SL = ATR1h ×1,5 (5,25–7,5 %), TP = 1,5×SL, 8 saat' },
 ];
 
 const OPS = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
