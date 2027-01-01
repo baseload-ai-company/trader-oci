@@ -9,6 +9,15 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// Pozisyon bildirimi (src/push.js)
+self.addEventListener('push', (e) => {
+  let m = {}; try { m = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(m.title || 'Claude Trader', { body: m.body || '', tag: m.tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', vibrate: [200, 100, 200], requireInteraction: true }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then((w) => (w[0] ? w[0].navigate('./#acik').then((c) => c && c.focus()) : self.clients.openWindow('./#acik'))));
+});
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;

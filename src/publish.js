@@ -187,6 +187,7 @@ async function build() {
     rank_history: rankHistory(strades, now),
     opinion: opinion(s, tried, trades, strades, evBy, s.switchMinN || 10),
     fwd: require('./fwd').summary(now), // forward test T2M-r2bnc-atr15 (src/fwd.js), separate from the lab
+    push: { key: require('./push').keys().pub, subs: db.read('push-subs.json', []).length },
     charts: await charts(chartItems, now),
   };
 }

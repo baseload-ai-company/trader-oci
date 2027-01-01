@@ -228,6 +228,7 @@ html[data-theme=light] .ta-c svg{background:#fbfcfe;border-radius:8px}
     <div class="sub" id="kill"></div>
   </div>
   <div class="hdr-r">
+    <button class="dl" id="pushbtn" type="button">🔔 Bildirimleri aç</button>
     <button class="dl" id="appbtn" type="button">⬇ Uygulama olarak indir</button>
     <div class="sub mono" id="upd">yükleniyor…</div>
   </div>
@@ -1131,6 +1132,28 @@ $('taSel').addEventListener('change', (e) => { taSym = e.target.value; drawTA();
 $('taTog').addEventListener('change', (e) => { const k = e.target.dataset.t; if (!k) return; taShow[k] = e.target.checked; try { localStorage.setItem('ct-ta', JSON.stringify(taShow)); } catch (x) {} drawTA(); });
 document.addEventListener('click', (e) => { const r = e.target.closest('.ta-t tr'); if (!r || !r.dataset.sym) return; taSym = r.dataset.sym; drawTA(); $('taChart').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 setInterval(() => { if (document.body.dataset.view === 'ta' && !document.hidden) loadTA(); }, 60000);
+// Pozisyon bildirimi: abonelik adresi sunucuya kayıt konusu üzerinden gider (src/push.js)
+(function () {
+  const b = $('pushbtn'), ok = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const say = (tr, en) => { b.textContent = LE(tr, en); }, get = async () => (await navigator.serviceWorker.ready).pushManager;
+  const on = () => say('🔔 Bildirim açık ✓', '🔔 Alerts on ✓'), off = () => say('🔔 Bildirimleri aç', '🔔 Turn on alerts');
+  const reg = async (s) => { const r = await fetch('https://ntfy.sh/ct-trader-oci-sub-v1', { method: 'POST', body: JSON.stringify(s) }); if (!r.ok) throw new Error('HTTP ' + r.status); try { localStorage.setItem('ct-push', s.endpoint); } catch (e) {} };
+  const key = (k) => Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  if (ok) addEventListener('load', async () => { try { const s = await (await get()).getSubscription(); if (!s || Notification.permission !== 'granted') return; on(); let o = null; try { o = localStorage.getItem('ct-push'); } catch (e) {} if (o !== s.endpoint) await reg(s); } catch (e) {} });
+  b.addEventListener('click', async () => {
+    if (!ok) return say('Önce uygulamayı yükle, oradan aç', 'Install the app first, then open it there');
+    b.disabled = true;
+    try {
+      const pm = await get(), old = await pm.getSubscription();
+      if (old && Notification.permission === 'granted') { await old.unsubscribe(); try { localStorage.removeItem('ct-push'); } catch (e) {} off(); return; }
+      const k = lastData && lastData.push && lastData.push.key;
+      if (!k) return say('Sunucu hazırlanıyor, 5 dk sonra dene', 'Server is getting ready, try in 5 min');
+      if (await Notification.requestPermission() !== 'granted') return say('İzin kapalı: telefon ayarından aç', 'Blocked: allow it in phone settings');
+      const s = old || await pm.subscribe({ userVisibleOnly: true, applicationServerKey: key(k) });
+      await reg(s); say('✓ Kaydedildi, deneme bildirimi 5 dk içinde', '✓ Saved, test alert within 5 min');
+    } catch (e) { say('Olmadı: ' + e.message, 'Failed: ' + e.message); } finally { b.disabled = false; }
+  });
+})();
 let taRW = innerWidth;
 addEventListener('resize', () => { if (Math.abs(innerWidth - taRW) > 40 && document.body.dataset.view === 'ta') { taRW = innerWidth; drawTA(); } });
 // dark / light theme (saved in the browser)

@@ -18,6 +18,7 @@ async function main() {
     console.log(JSON.stringify(r));
     if (!r.full && !r.changed) db.append('runs.jsonl', r); // every 5-min run goes into the decision log
     try { console.log(new Date().toISOString(), 'ileri test:', JSON.stringify(await require('./fwd').run())); } catch (e) { console.error('ileri test HATA', e.message); } // T2M-r2bnc forward test (own shadow book)
+    try { console.log(new Date().toISOString(), 'bildirim:', JSON.stringify(await require('./push').run())); } catch (e) { console.error('bildirim HATA', e.message); }
     try { const gone = require('./retire').retire(r.active); if (gone.length) console.log(new Date().toISOString(), 'emekli:', gone.join(', ')); } catch (e) { console.error('retire HATA', e.message); }
     try { console.log(new Date().toISOString(), 'dashboard:', await publish()); } catch (e) { console.error('dashboard HATA', e.message); }
     if (r.full) try { console.log(new Date().toISOString(), 'square:', JSON.stringify(await require('./square').hourly())); } catch (e) { console.error('square HATA', e.message); }
